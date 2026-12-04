@@ -94,7 +94,7 @@ function isPublicRemoteAddress(address: string) {
 async function fetchRemoteImage(rawUrl: string) {
   let url: URL;
   try { url = new URL(rawUrl); } catch { throw new BadRequestException('Invalid image URL'); }
-  if (url.protocol !== 'https:' || url.username || url.password || (url.port && url.port !== '443'))
+  if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || (url.port && url.port !== (url.protocol === 'https:' ? '443' : '80')))
     throw new BadRequestException('Only public HTTPS image URLs are supported');
   const host = url.hostname.replace(/^\\[|\\]$/g, '');
   if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local'))
@@ -454,9 +454,10 @@ export class CmsController {
     }
     const mediaId = id(), filename = `${mediaId}.webp`;
     writeFileSync(join(dataDir, 'media', filename), output);
+    const remoteName = new URL(input.url).pathname.split('/').pop() || 'wordpress-image';
     const item = {
       id: mediaId,
-      name: decodeURIComponent(new URL(input.url).pathname.split('/').pop() || 'wordpress-image').slice(0, 200),
+      name: (decodeURIComponent(remoteName) || 'wordpress-image').slice(0, 200),
       filename, mime: 'image/webp', size: output.length, alt: input.alt, createdAt: now(),
     };
     db.insert(media).values(item).run();
