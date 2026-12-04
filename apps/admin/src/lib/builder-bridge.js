@@ -19,6 +19,14 @@
   toolbar.setAttribute('role','toolbar'); toolbar.setAttribute('aria-label','Selected module');
   toolbar.className='zpb-toolbar';
   document.body.append(toolbar);
+  const addButton=document.createElement('button');
+  addButton.type='button';addButton.className='zpb-add';
+  addButton.textContent='+';
+  addButton.title='Add module or row';
+  addButton.setAttribute('aria-label','Add module or row');
+  addButton.style.cssText='position:fixed;z-index:2147483646;display:none;left:0;top:0;transform:translate(-50%,-50%);width:38px;height:26px;border:0;border-radius:4px;background:#263445;color:#fff;font:700 20px/1 system-ui;cursor:pointer;box-shadow:0 2px 8px #0003';
+  document.body.append(addButton);
+  addButton.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(targetId)post('insert',{id:targetId});});
   let dragging='', targetId='';
   /** @type {HTMLElement | null} */
   let hovered=null;
@@ -45,16 +53,19 @@
   function place(){
     const el=hovered || document.querySelector('[data-zpb-selected]');
     const box=el?.getBoundingClientRect();
-    if(!active || editing || !(el instanceof HTMLElement) || !box || box.bottom<0 || box.top>innerHeight){toolbar.style.display='none';return;}
+    if(!active || editing || !(el instanceof HTMLElement) || !box || box.bottom<0 || box.top>innerHeight){toolbar.style.display='none';addButton.style.display='none';return;}
     targetId=el.dataset.zpBlock || '';
     toolbar.style.background=getComputedStyle(el).getPropertyValue('--zpb-color');
     toolbar.style.display='flex';
     toolbar.style.left=Math.max(0,Math.min(innerWidth-toolbar.offsetWidth,box.left))+'px';
     toolbar.style.top=Math.max(0,box.top-toolbar.offsetHeight)+'px';
+    addButton.style.display='grid';
+    addButton.style.left=Math.max(22,Math.min(innerWidth-22,box.left+box.width/2))+'px';
+    addButton.style.top=Math.max(18,Math.min(innerHeight-18,box.bottom))+'px';
   }
   addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
   document.addEventListener('pointerover',e=>{
-    if(!active || dragging || editing || (e.target instanceof Node && toolbar.contains(e.target)))return;
+    if(!active || dragging || editing || (e.target instanceof Node && (toolbar.contains(e.target)||addButton.contains(e.target))))return;
     const next=find(e.target);
     if(next===hovered)return;
     hovered?.removeAttribute('data-zpb-hover');
@@ -98,7 +109,7 @@
     reportStyle();
   });
   document.addEventListener('click', event=>{
-    if(!active || (event.target instanceof Node && (editing?.contains(event.target) || toolbar.contains(event.target)))) return;
+    if(!active || (event.target instanceof Node && (editing?.contains(event.target) || toolbar.contains(event.target) || addButton.contains(event.target)))) return;
     event.preventDefault(); event.stopImmediatePropagation();
     const el=find(event.target);
     if(el?.dataset.zpBlock) post('select',{id:el.dataset.zpBlock});
