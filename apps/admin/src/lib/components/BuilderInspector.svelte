@@ -79,12 +79,11 @@
     if(!blockAppearanceSchema.safeParse(appearance).success){error='This style cannot be saved. Use a supported CSS value or an image from the media library.';return;}
     onpatch({...block,appearance: next.length || appearance.keyframes?.length ? appearance : undefined},[device,pseudo,property].join(':'));
   }
-  const animationName='zp-entrance';
   const animationValue=$derived(rules[index]?.declarations['animation-name']||'');
-  const animationStyle=$derived(animationValue ? (animationValue===animationName?'custom':animationValue.replace(/^zp-entrance$/,'custom')) : 'none');
+  const animationStyle=$derived(animationValue.startsWith('zp-')?animationValue.slice(3):'none');
   const animationDuration=$derived(parseInt(rules[index]?.declarations['animation-duration']||'1000',10)||1000);
   const animationDelay=$derived(parseInt(rules[index]?.declarations['animation-delay']||'0',10)||0);
-  const animationOpacity=$derived(Number(rules[index]?.declarations['--zp-animation-opacity']??'0')||0);
+  const animationOpacity=$derived(Number(block.appearance?.keyframes?.find(frame=>frame.name===animationValue)?.steps.find(step=>step.selector==='from')?.declarations.opacity??'0')||0);
   const animationPresets:Record<string,{from:Record<string,string>;to:Record<string,string>}> = {
     fade:{from:{opacity:'0'},to:{opacity:'1'}},
     slide:{from:{opacity:'0',transform:'translateX(32px)'},to:{opacity:'1',transform:'translateX(0)'}},
@@ -97,14 +96,15 @@
   function setAnimation(effect:string,duration=animationDuration,delay=animationDelay,opacity=animationOpacity){
     const next=structuredClone($state.snapshot(rules));
     const current=next[index] || {selector,declarations:{},...(query?{conditions:[{type:'media' as const,query}]}:{})};
-    for(const property of ['animation-name','animation-duration','animation-delay','animation-timing-function','animation-fill-mode','--zp-animation-opacity']) delete current.declarations[property];
+    for(const property of ['animation-name','animation-duration','animation-delay','animation-timing-function','animation-fill-mode']) delete current.declarations[property];
     let keyframes=structuredClone($state.snapshot(block.appearance?.keyframes||[]));
     if(effect==='none'){
       if(index>=0){if(!current.backgroundMedia&&!Object.keys(current.declarations).length)next.splice(index,1);else next[index]=current;}
-      keyframes=keyframes.filter(frame=>frame.name!==animationName);
+      keyframes=keyframes.filter(frame=>!frame.name.startsWith('zp-'));
     }else{
       const preset=animationPresets[effect];
       if(!preset){error='Choose a supported animation.';return;}
+      const animationName='zp-'+effect;
       current.declarations['animation-name']=animationName;
       current.declarations['animation-duration']=Math.max(0,Math.min(10000,duration))+'ms';
       current.declarations['animation-delay']=Math.max(0,Math.min(10000,delay))+'ms';
@@ -113,8 +113,8 @@
       const start={...preset.from,opacity:String(Math.max(0,Math.min(1,opacity)))};
       const end={...preset.to,opacity:'1'};
       const frame={name:animationName,steps:[{selector:'from',declarations:start},{selector:'to',declarations:end}]};
-      const frameIndex=keyframes.findIndex(item=>item.name===animationName);
-      if(frameIndex>=0)keyframes[frameIndex]=frame;else keyframes.push(frame);
+      keyframes=keyframes.filter(item=>!item.name.startsWith('zp-'));
+      keyframes.push(frame);
       if(index<0)next.push(current);else next[index]=current;
     }
     const appearance={...block.appearance,scope:block.appearance?.scope||'zp-custom-'+crypto.randomUUID().replaceAll('-','').slice(0,16),rules:next,keyframes:keyframes.length?keyframes:undefined};
