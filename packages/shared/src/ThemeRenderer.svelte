@@ -583,7 +583,7 @@
   .zp-site :global(.zp-accordion details[open] > summary::after) {
     border-color: var(--zp-color-primary);
     background-color: var(--zp-color-primary);
-    background-image: linear-gradient white, linear-gradient white;
+    background-image: linear-gradient(var(--zp-color-background), var(--zp-color-background)), linear-gradient(var(--zp-color-background), var(--zp-color-background));
     transform: rotate(45deg);
   }
   .zp-site :global(.zp-accordion summary:focus-visible) {
