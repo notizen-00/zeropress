@@ -68,9 +68,6 @@
       </li>{/each}
   </ul>
 {/snippet}
-{#snippet renderCarouselSlide(slide: CoreBlock, level: number, key: string)}
-  {@render renderNodes([slide], level, key)}
-{/snippet}
 {#snippet renderNodes(nodes: CoreBlock[], level: number, key: string)}
   {#if level > 24}<p data-zp-error="nesting">Theme nesting exceeds its rendering limit.</p>
   {:else}{#each nodes as block (block.id)}
@@ -584,6 +581,9 @@
         {/if}
       </div>
     {/each}{/if}
+{/snippet}
+{#snippet renderCarouselSlide(slide: CoreBlock, level: number, key: string)}
+  {@render renderNodes([slide], level, key)}
 {/snippet}
 
 {@render renderNodes(blocks, depth, scope)}
