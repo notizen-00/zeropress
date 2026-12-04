@@ -79,5 +79,21 @@
   .filters input,.filters select{min-height:30px;padding:4px 6px;width:100%;border-radius:3px}.filters input{padding-left:28px}.filters select{width:auto;max-width:32%;cursor:pointer}
   .grid,.rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:12px}.grid button,.rows button{min-height:74px;display:grid;place-content:center;justify-items:center;gap:8px;padding:5px;overflow-wrap:anywhere}
   .rows{grid-template-columns:repeat(2,1fr)}.diagram{display:flex;gap:3px;width:68px;height:20px}.diagram i{flex:1;background:#16805e;border-radius:2px}.saved{display:flex;align-items:center;gap:8px;padding:9px;width:100%}
+  .preset-list{display:block;width:100%}
+  .preset-group{display:block;padding:2px 0 14px;margin:0 0 14px;border-bottom:1px solid var(--border)}
+  .preset-group:last-child{border-bottom:0;margin-bottom:0}
+  .preset-group h3{display:flex;align-items:center;gap:5px;margin:0 0 10px;font-size:12px;font-weight:500;color:var(--muted)}
+  .preset-group h3>span{display:inline-block;padding:1px 4px;border:1px solid #4776d7;border-radius:3px;color:#4776d7;line-height:1.2}
+  .preset-group h3>span.badge-grid{border-color:#d18b3d;color:#d18b3d}
+  .preset-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px;width:100%}
+  .preset-grid>button{box-sizing:border-box;display:flex;align-items:stretch;justify-content:stretch;min-width:0;width:100%;height:52px;padding:4px;border:1px solid var(--border);border-radius:3px;background:var(--surface)}
+  .preset-grid>button:hover,.preset-grid>button:focus-visible{border-color:var(--accent);background:var(--surface-soft);outline:none}
+  .layout-preview{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0;min-height:0;width:100%;height:100%;overflow:hidden}
+  .preview-row{display:flex;flex:1;gap:3px;min-width:0;min-height:0}
+  .preview-row i{display:block;flex:1;min-width:0;min-height:0;background:#d2d7e1;border-radius:1px}
+  .layout-preview.layout-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:3px}
+  .layout-preview.layout-grid .preview-row{display:contents}
+  .layout-preview.layout-grid .preview-row i{min-width:0;min-height:0}
+  @media(max-width:680px){.preset-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.preset-grid>button{height:48px}}
   @media(max-width:680px){dialog{inset:85px 12px auto;max-height:calc(100dvh - 100px)}.preset-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.preset-grid button{height:48px}}
 </style>
