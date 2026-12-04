@@ -104,9 +104,9 @@
           class="zp-carousel-slide"
           class:active={index === current}
           aria-hidden={index !== current}
+          inert={index !== current}
           aria-roledescription="slide"
           aria-label={`${index + 1} of ${slides.length}`}
-          hidden={settings.effect === 'slide' && index !== current}
         >
           <CoreBlocks
             blocks={[slide]}
