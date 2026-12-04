@@ -184,16 +184,16 @@
 </div></div>
 {#if tab==='Content'}
   {#each contentGroups as group (group.title)}
-    <details open={group.title===contentGroup||!!term||modified}><summary>{group.title}</summary>
+    <details><summary>{group.title}</summary>
       <BlockFields schema={group.schema} value={block.props} {datasets} prefix={block.id} onchange={props=>onpatch({...block,props})}/>
     </details>
   {/each}
   {#if block.type==='RichText' && !modified && matches(contentGroup)}
-    <details open><summary>{contentGroup}</summary>
+    <details><summary>{contentGroup}</summary>
     <div class="rich" use:rich></div>
     </details>
   {/if}
-  {#if elements}<details open={!!term||modified}><summary>{core?.type==='core/carousel'?'Slides & content':core?.type==='core/accordion'?'Accordion panels':core?.type==='core/accordion-item'?'Panel content':'Elements'}</summary>
+  {#if elements}<details><summary>{core?.type==='core/carousel'?'Slides & content':core?.type==='core/accordion'?'Accordion panels':core?.type==='core/accordion-item'?'Panel content':'Elements'}</summary>
     {#if core?.type==='core/carousel'}<p class="hint">Each module added directly here becomes one slide. Add a Group first when you want several modules (Hero, Image, Heading, Button, etc.) together on one slide.</p>{/if}
     {#if core?.type==='core/accordion'}<p class="hint">Each Accordion Item is one expandable panel. Select a panel to edit its title, then add any modules inside it—text, images, buttons, or layouts.</p>{/if}
     {#if core?.type==='core/accordion-item'}<p class="hint">Add and arrange modules inside this panel. They appear when the visitor expands the accordion item.</p>{/if}
@@ -201,14 +201,14 @@
     <button class="child" onclick={oninsert}><Icon name="plus" size={14}/>{core?.type==='core/carousel'?'Add slide content':core?.type==='core/accordion'?'Add accordion panel':core?.type==='core/accordion-item'?'Add panel module':'Add element'}</button>
   </details>{/if}
   {#if core?.type==='core/container' && matches('Section width full page wide content width')}
-    <details open><summary>Section width</summary>
+    <details><summary>Section width</summary>
       <label>Section width<select value={core.style?.width==='full'?'full':core.style?.width==='wide'?'wide':'content'} onchange={e=>setStyle('width',e.currentTarget.value==='content'?'':e.currentTarget.value)}>
         <option value="content">Content width</option><option value="wide">Wide content</option><option value="full">Full page</option>
       </select></label>
     </details>
   {/if}
   {#if core && matches('Background Background color Background image Gradient Parallax Background image size Background image position Background image repeat Background image blend') }
-    <details open={!!term||modified} class="background-editor">
+    <details class="background-editor">
       <summary>Background <span class="modified-dot">•</span></summary>
       <div class="background-tabs" role="tablist" aria-label="Background type">
         {#each [{id:'color',label:'Color',symbol:'◈'},{id:'gradient',label:'Gradient',symbol:'▧'},{id:'image',label:'Image',symbol:'▣'},{id:'video',label:'Video',symbol:'▷'},{id:'pattern',label:'Pattern',symbol:'▦'},{id:'mask',label:'Mask',symbol:'◐'}] as item}
@@ -243,32 +243,15 @@
     </details>
   {/if}
   {#if backgroundPicker}<MediaPicker libraryOnly onclose={()=>backgroundPicker=false} onselect={url=>{backgroundPicker=false;setBackground('background-image','',url);}}/>{/if}
-  {#if order}<details open={!!term}><summary>Order</summary><div class="order">
+  {#if order}<details><summary>Order</summary><div class="order">
     <button disabled={position<1} onclick={()=>onmove(-1)}>Move up</button>
     <button disabled={position>=count-1} onclick={()=>onmove(1)}>Move down</button>
   </div>{@render moveTo()}</details>{/if}
-  {#if meta}<details open={!!term||modified}><summary>Meta</summary>{@render layerName()}</details>{/if}
+  {#if meta}<details><summary>Meta</summary>{@render layerName()}</details>{/if}
   {#if !contentGroups.length && (block.type!=='RichText'||modified||!matches(contentGroup)) && !elements && !contentBackground && !order && !meta}<p>No matching settings.</p>{/if}
 {:else if tab==='Design'}
-  {#if matches('Animation Animation Style Fade Slide Bounce Zoom Flip Fold Roll None Duration Delay Starting Opacity') }
-    <details open class="layout-controls animation-controls">
-      <summary>Animation <span class="modified-dot">•</span></summary>
-      <label>Animation Style</label>
-      <div class="animation-grid">
-        {#each [{value:'none',label:'None',symbol:'⊘'},{value:'fade',label:'Fade',symbol:'▦'},{value:'slide',label:'Slide',symbol:'⇥'},{value:'bounce',label:'Bounce',symbol:'⌁'},{value:'zoom',label:'Zoom',symbol:'⊡'},{value:'flip',label:'Flip',symbol:'◧'},{value:'fold',label:'Fold',symbol:'◩'},{value:'roll',label:'Roll',symbol:'◎'}] as option}
-          <button type="button" class:active={animationStyle===option.value} aria-pressed={animationStyle===option.value} onclick={()=>setAnimation(option.value)}><span>{option.symbol}</span>{option.label}</button>
-        {/each}
-      </div>
-      {#if animationStyle!=='none'}
-        <label>Animation Duration<div class="unit-input"><input type="number" min="0" max="10000" step="50" value={animationDuration} oninput={e=>setAnimation(animationStyle,Number(e.currentTarget.value),animationDelay,animationOpacity)}/><span>ms</span></div></label>
-        <label>Animation Delay<div class="unit-input"><input type="number" min="0" max="10000" step="50" value={animationDelay} oninput={e=>setAnimation(animationStyle,animationDuration,Number(e.currentTarget.value),animationOpacity)}/><span>ms</span></div></label>
-        <label>Animation Starting Opacity<div class="unit-input"><input type="number" min="0" max="1" step="0.05" value={animationOpacity} oninput={e=>setAnimation(animationStyle,animationDuration,animationDelay,Number(e.currentTarget.value))}/><span>0–1</span></div></label>
-      {/if}
-      <p class="hint">Animation runs when the element is rendered. Visitors who prefer reduced motion will see the static layout.</p>
-    </details>
-  {/if}
   {#if core && matches('Layout Layout Style Flex Grid Horizontal Gap Vertical Gap Layout Direction Justify Content Align Items Layout Wrapping Align Content Grid Columns Justify Items')}
-    <details open class="layout-controls">
+    <details class="layout-controls">
       <summary>Layout <span class="modified-dot">•</span></summary>
       <label>Layout Style<select value={rules[index]?.declarations.display||'flex'} onchange={e=>design('display',e.currentTarget.value)}>
         <option value="flex">Flex</option><option value="grid">Grid</option>
@@ -312,26 +295,43 @@
     <label>State<select bind:value={pseudo}>{#each ['default','hover','focus-visible','active'] as s}<option>{s}</option>{/each}</select></label>
   </div>
   {#each fields as group (group.title)}
-    <details open={!!term||modified||group.title==='Text'}><summary>{group.title}</summary>
+    <details><summary>{group.title}</summary>
       {#each group.fields as field (field.property)}
         {@render designField(field)}
       {/each}
     </details>
   {/each}
-  {#if core && (groups.length || background)}<details open={!!term||modified}><summary>Theme presets (all devices)</summary>
+  {#if core && (groups.length || background)}<details><summary>Theme presets (all devices)</summary>
     {#each groups as group}{#each group.keys as key}{@render styleField(key)}{/each}{/each}
     {#if background}{@render styleField('background')}{/if}
   </details>{/if}
-  {#if responsive}<details open={!!term||modified}><summary>Custom CSS</summary>
+  {#if responsive}<details><summary>Custom CSS</summary>
     <label>CSS property<select bind:value={prop}>{#each ['padding','margin','gap','width','height','max-width','min-height','aspect-ratio','display','flex-direction','flex-wrap','flex-grow','flex-shrink','flex-basis','justify-content','align-items','grid-template-columns','grid-column','row-gap','column-gap','background','background-color','color','font-size','font-family','font-weight','line-height','letter-spacing','text-align','border','border-radius','box-shadow','position','top','opacity','transform','transition','filter','overflow'] as p}<option>{p}</option>{/each}</select></label>
     <label>CSS value<input bind:value={cssValue} placeholder="Inherited" /></label>
     <button onclick={()=>design(prop,cssValue)}>Apply value</button><button disabled={!override} onclick={()=>design(prop,'')}>Reset value</button>
   </details>{/if}
   {#if !fields.length && !(core && (groups.length || background)) && !responsive}<p>No matching settings.</p>{/if}
+  {#if matches('Animation Animation Style Fade Slide Bounce Zoom Flip Fold Roll None Duration Delay Starting Opacity') }
+    <details class="layout-controls animation-controls">
+      <summary>Animation <span class="modified-dot">•</span></summary>
+      <label>Animation Style</label>
+      <div class="animation-grid">
+        {#each [{value:'none',label:'None',symbol:'⊘'},{value:'fade',label:'Fade',symbol:'▦'},{value:'slide',label:'Slide',symbol:'⇥'},{value:'bounce',label:'Bounce',symbol:'⌁'},{value:'zoom',label:'Zoom',symbol:'⊡'},{value:'flip',label:'Flip',symbol:'◧'},{value:'fold',label:'Fold',symbol:'◩'},{value:'roll',label:'Roll',symbol:'◎'}] as option}
+          <button type="button" class:active={animationStyle===option.value} aria-pressed={animationStyle===option.value} onclick={()=>setAnimation(option.value)}><span>{option.symbol}</span>{option.label}</button>
+        {/each}
+      </div>
+      {#if animationStyle!=='none'}
+        <label>Animation Duration<div class="unit-input"><input type="number" min="0" max="10000" step="50" value={animationDuration} oninput={e=>setAnimation(animationStyle,Number(e.currentTarget.value),animationDelay,animationOpacity)}/><span>ms</span></div></label>
+        <label>Animation Delay<div class="unit-input"><input type="number" min="0" max="10000" step="50" value={animationDelay} oninput={e=>setAnimation(animationStyle,animationDuration,Number(e.currentTarget.value),animationOpacity)}/><span>ms</span></div></label>
+        <label>Animation Starting Opacity<div class="unit-input"><input type="number" min="0" max="1" step="0.05" value={animationOpacity} oninput={e=>setAnimation(animationStyle,animationDuration,animationDelay,Number(e.currentTarget.value))}/><span>0–1</span></div></label>
+      {/if}
+      <p class="hint">Animation runs when the element is rendered. Visitors who prefer reduced motion will see the static layout.</p>
+    </details>
+  {/if}
 {:else if tab==='Advanced'}
   {@const classes=core && matches('CSS classes') && (!modified||core.className)}
-  {#if classes && core}<details open={!!term||modified}><summary>CSS classes</summary><label>CSS classes<input value={core.className||''} onchange={e=>onpatch({...core,className:e.currentTarget.value})}/></label></details>{/if}
-  {#if meta}<details open={!!term||modified}><summary>Meta</summary>{@render layerName()}</details>{/if}
+  {#if classes && core}<details><summary>CSS classes</summary><label>CSS classes<input value={core.className||''} onchange={e=>onpatch({...core,className:e.currentTarget.value})}/></label></details>{/if}
+  {#if meta}<details><summary>Meta</summary>{@render layerName()}</details>{/if}
   {#if matches('Module ID') && !modified}<p>Module ID <code>{block.id}</code></p>{:else if !meta && !classes}<p>No matching settings.</p>{/if}
 {:else}<p>This classic block uses the active theme’s styles.</p>{/if}
 {#if error}<p role="alert">{error}</p>{/if}
