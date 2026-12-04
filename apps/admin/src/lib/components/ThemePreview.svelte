@@ -35,7 +35,7 @@
     onescape?: () => void;
     trapFocus?: boolean;
     zoom?: number;
-    builder?: {template?:boolean;active:boolean;selected:string;modules:[string,string][];xray:boolean;viewport:number;sheet:string;oncomputed:(id:string,values:Record<string,string>)=>void;onaction:(action:string,id:string,text?:string,point?:{x:number;y:number})=>void};
+    builder?: {template?:boolean;active:boolean;selected:string;modules:[string,string][];xray:boolean;viewport:number;sheet:string;replay:number;oncomputed:(id:string,values:Record<string,string>)=>void;onaction:(action:string,id:string,text?:string,point?:{x:number;y:number})=>void};
   } = $props();
   let html = $state(''),
     loading = $state(true),
@@ -58,7 +58,7 @@
   function syncBuilder() {
     if(!builder || !channel)return;
     const sheet=navigation?'':builder.sheet.replace(/url\("\/uploads\/([\w.-]+)"\)/g,(_,file)=>`url("${previewMedia}${file}")`);
-    frameElement?.contentWindow?.postMessage({type:'zp-builder-state', token:channel, template:!!builder.template, active:builder.active, selected:builder.selected, xray:builder.xray, sheet, modules:Array.from(builder.modules, ([id,type])=>[id,type])}, '*');
+    frameElement?.contentWindow?.postMessage({type:'zp-builder-state', token:channel, template:!!builder.template, active:builder.active, selected:builder.selected, xray:builder.xray, sheet, replay:builder.replay, modules:Array.from(builder.modules, ([id,type])=>[id,type])}, '*');
   }
   $effect(syncBuilder);
   const withBuilder = $derived(!!builder);

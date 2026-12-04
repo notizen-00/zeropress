@@ -19,6 +19,7 @@
   }=$props();
   let tab=$state('Content'),pseudo=$state('default'), prop=$state('padding'), cssValue=$state(''), error=$state('');
   let backgroundTab=$state('image'),backgroundPicker=$state(false),logoPicker=$state(false);
+  let borderSide=$state('all'),radiusLinked=$state(true);
   const block=$derived(node.block);
   const core=$derived(isCore(block)?block:null);
   const selector=$derived((core?.type==='core/accordion-item'?'> details > .zp-accordion-content':'> :not(style)')+(pseudo==='default'?'':':'+pseudo));
@@ -48,7 +49,7 @@
   type StyleKey=keyof NonNullable<CoreBlock['style']>;
   const styleGroups:{title:string;keys:StyleKey[]}[]=[
     {title:'Text',keys:['color','fontSize','textAlign']},{title:'Sizing',keys:['width']},
-    {title:'Spacing',keys:['padding','gap']},{title:'Border',keys:['borderRadius']}
+    {title:'Spacing',keys:['padding','gap']}
   ];
   const fieldLabel=(key:string)=>key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase());
   const groups=$derived(styleGroups.map(g=>({...g,keys:g.keys.filter(key=>(matches(g.title)||matches(fieldLabel(key)))&&(!modified||core?.style?.[key]!==undefined))})).filter(g=>g.keys.length));
@@ -67,20 +68,51 @@
     onpatch({...core,style:Object.keys(style).length?style:undefined});
   }
   function design(property:string,value:string,media?:string){
+    designValues({[property]:value},media);
+  }
+  function designValues(values:Record<string,string>,media?:string){
     error='';
-    if(value && !CSS.supports(property,value)){error='Enter a valid value for '+property+'.';return;}
+    for(const [property,value] of Object.entries(values))
+      if(value && !CSS.supports(property,value)){error='Enter a valid value for '+property+'.';return;}
     const next=structuredClone($state.snapshot(rules));
     const rule=next[index] || {selector,declarations:{},...(query?{conditions:[{type:'media' as const,query}]}:{})};
-    if(property==='background-image') {if(media)rule.backgroundMedia=media;else delete rule.backgroundMedia;}
-    if(value)rule.declarations[property]=value;else delete rule.declarations[property];
+    if('background-image' in values) {if(media)rule.backgroundMedia=media;else delete rule.backgroundMedia;}
+    for(const [property,value] of Object.entries(values)){
+      if(value)rule.declarations[property]=value;else delete rule.declarations[property];
+    }
     if(index<0){
-      if(!media && !value)return;
+      if(!media && !Object.values(values).some(Boolean))return;
       const before=query?-1:next.findIndex(r=>r.selector===selector && r.conditions?.length);
       next.splice(before<0?next.length:before,0,rule);
     }else if(!rule.backgroundMedia && !Object.keys(rule.declarations).length)next.splice(index,1);
     const appearance={...block.appearance,scope:block.appearance?.scope || 'zp-custom-'+crypto.randomUUID().replaceAll('-','').slice(0,16),rules:next};
     if(!blockAppearanceSchema.safeParse(appearance).success){error='This style cannot be saved. Use a supported CSS value or an image from the media library.';return;}
-    onpatch({...block,appearance: appearance.advanced || next.length || appearance.keyframes?.length ? appearance : undefined},[device,pseudo,property].join(':'));
+    onpatch({...block,appearance: appearance.advanced || next.length || appearance.keyframes?.length ? appearance : undefined},[device,pseudo,Object.keys(values).join(',')].join(':'));
+  }
+  const borderDeclarations=$derived(rules[index]?.declarations||{});
+  const borderValues={
+    radius:(property:string)=>borderDeclarations[property]||computed[property]||'0px',
+    property:(property:string,fallback='')=>borderDeclarations[property]||computed[property]||fallback
+  };
+  const borderStyleProperty=$derived(borderSide==='all'?'border-style':`border-${borderSide}-style`);
+  const borderWidthProperty=$derived(borderSide==='all'?'border-width':`border-${borderSide}-width`);
+  const borderColorProperty=$derived(borderSide==='all'?'border-color':`border-${borderSide}-color`);
+  const borderStyleValue=$derived(borderDeclarations[borderStyleProperty]||borderDeclarations['border-style']||computed[borderStyleProperty]||computed['border-style']||'none');
+  const borderWidthValue=$derived(borderDeclarations[borderWidthProperty]||borderDeclarations['border-width']||computed[borderWidthProperty]||computed['border-width']||'0px');
+  const borderColorValue=$derived(borderDeclarations[borderColorProperty]||borderDeclarations['border-color']||computed[borderColorProperty]||computed['border-color']||'#202c42');
+  function colorInputValue(value:string){
+    if(/^#[\da-f]{6}$/i.test(value))return value;
+    const rgb=value.match(/^rgba?\(\s*(\d+)\D+(\d+)\D+(\d+)/i);
+    return rgb?'#'+rgb.slice(1,4).map(v=>Number(v).toString(16).padStart(2,'0')).join(''):'#202c42';
+  }
+  function updateRadius(property:string,value:string){
+    const corners=['border-top-left-radius','border-top-right-radius','border-bottom-left-radius','border-bottom-right-radius'];
+    designValues(radiusLinked?Object.fromEntries(corners.map(corner=>[corner,value])):{[property]:value});
+  }
+  function updateBorderWidth(value:string){
+    const values:Record<string,string>={[borderWidthProperty]:value};
+    if(value && parseFloat(value)>0 && borderStyleValue==='none')values[borderStyleProperty]='solid';
+    designValues(values);
   }
   const animationValue=$derived(rules[index]?.declarations['animation-name']||'');
   const animationStyle=$derived(animationValue.startsWith('zp-')?animationValue.slice(3):'none');
@@ -336,6 +368,45 @@
       {/if}
     </details>
   {/if}
+  {#if matches('Border Border Radius Border Styles Border Width Border Color Border Style Top Right Bottom Left All sides') && (!modified || core?.style?.borderRadius!==undefined || ['border-radius','border-top-left-radius','border-top-right-radius','border-bottom-left-radius','border-bottom-right-radius','border-width','border-style','border-color','border-top-width','border-right-width','border-bottom-width','border-left-width','border-top-style','border-right-style','border-bottom-style','border-left-style','border-top-color','border-right-color','border-bottom-color','border-left-color'].some(property=>borderDeclarations[property]))}
+    <details class="border-controls" open={!!term}>
+      <summary>Border <span class="modified-dot">•</span></summary>
+      <div class="radius-section">
+        <div class="border-section-heading"><span>Border Radius <span class="modified-dot">•</span></span></div>
+        <div class="radius-editor">
+          {#each [
+            {property:'border-top-left-radius',label:'Top left radius',corner:'top-left'},
+            {property:'border-top-right-radius',label:'Top right radius',corner:'top-right'},
+            {property:'border-bottom-left-radius',label:'Bottom left radius',corner:'bottom-left'},
+            {property:'border-bottom-right-radius',label:'Bottom right radius',corner:'bottom-right'}
+          ] as corner}
+            <label class="radius-input" class:top-left={corner.corner==='top-left'} class:top-right={corner.corner==='top-right'} class:bottom-left={corner.corner==='bottom-left'} class:bottom-right={corner.corner==='bottom-right'}>
+              <span class="visually-hidden">{corner.label}</span>
+              <input aria-label={corner.label} type="number" min="0" max="999" value={parseFloat(borderValues.radius(corner.property))||0} oninput={e=>updateRadius(corner.property,e.currentTarget.value+'px')}/><span>px</span>
+            </label>
+          {/each}
+          <div class="radius-preview" aria-hidden="true" style={`border-radius:${borderValues.radius('border-top-left-radius')} ${borderValues.radius('border-top-right-radius')} ${borderValues.radius('border-bottom-right-radius')} ${borderValues.radius('border-bottom-left-radius')}`}><span class="radius-diagonal one"></span><span class="radius-diagonal two"></span></div>
+          <button class="radius-link" type="button" aria-label={radiusLinked?'Unlink corner radii':'Link corner radii'} title={radiusLinked?'Unlink corner radii':'Link corner radii'} aria-pressed={radiusLinked} onclick={()=>radiusLinked=!radiusLinked}>
+            {#if radiusLinked}<Icon name="link" size={19}/>{:else}<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1l-1.2 1.2M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1l1.2-1.2"/><path d="m4 4 16 16"/></svg>{/if}
+          </button>
+        </div>
+      </div>
+      <div class="border-section-heading"><span>Border Sides</span></div>
+      <div class="border-side-tabs" role="group" aria-label="Border sides">
+        {#each ['all','top','right','bottom','left'] as side}
+          <button type="button" class:active={borderSide===side} aria-pressed={borderSide===side} aria-label={side==='all'?'All sides':`${side[0].toUpperCase()+side.slice(1)} border`} title={side==='all'?'All sides':`${side[0].toUpperCase()+side.slice(1)} border`} onclick={()=>borderSide=side}>
+            <svg class="border-side-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14"/><path class:chosen={side==='all'||side==='top'} d="M5 5h14"/><path class:chosen={side==='all'||side==='right'} d="M19 5v14"/><path class:chosen={side==='all'||side==='bottom'} d="M5 19h14"/><path class:chosen={side==='all'||side==='left'} d="M5 5v14"/></svg>
+          </button>
+        {/each}
+      </div>
+      <div class="border-preview" aria-hidden="true" style={`border:0 solid transparent;${borderStyleProperty}:${borderStyleValue};${borderWidthProperty}:${borderWidthValue};${borderColorProperty}:${borderColorValue};border-radius:${borderValues.radius('border-top-left-radius')} ${borderValues.radius('border-top-right-radius')} ${borderValues.radius('border-bottom-right-radius')} ${borderValues.radius('border-bottom-left-radius')}`}></div>
+      <label>Border Width<div class="unit-input"><input aria-label="Border width" type="number" min="0" max="100" value={parseFloat(borderWidthValue)||0} oninput={e=>updateBorderWidth(e.currentTarget.value+'px')}/><span>px</span></div></label>
+      <label>Border Color<div class="unit-input border-color-control"><input aria-label="Pick border color" type="color" value={colorInputValue(borderColorValue)} oninput={e=>design(borderColorProperty,e.currentTarget.value)}/><input aria-label="Border color value" value={borderColorValue} oninput={e=>design(borderColorProperty,e.currentTarget.value)}/></div></label>
+      <label>Border Style<select aria-label="Border style" value={borderStyleValue} onchange={e=>design(borderStyleProperty,e.currentTarget.value)}>
+        {#each ['none','solid','dashed','dotted','double','groove','ridge','inset','outset'] as style}<option value={style}>{style[0].toUpperCase()+style.slice(1)}</option>{/each}
+      </select></label>
+    </details>
+  {/if}
   <div class="scope"><strong>{device==='mobile'?'Phone':device==='tablet'?'Tablet':'Desktop'}</strong>
     <label>State<select bind:value={pseudo}>{#each ['default','hover','focus-visible','active'] as s}<option>{s}</option>{/each}</select></label>
   </div>
@@ -504,6 +575,24 @@
   .option-buttons{display:flex;flex-wrap:wrap;gap:5px}
   .option-buttons button{display:grid;place-items:center;min-width:29px;height:29px;padding:0 5px;font-size:15px;color:var(--muted)}
   .option-buttons button.active{border-color:var(--accent);background:var(--surface-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .border-controls{padding-bottom:16px}
+  .border-controls label{margin:13px 0}
+  .border-section-heading{margin:4px 0 10px;color:var(--muted);font-size:12px}
+  .radius-section{margin-bottom:18px}
+  .radius-editor{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:36px 36px;gap:112px 24px;align-items:center;padding:10px 25px;border:1px solid var(--border);border-radius:4px}
+  .radius-input{z-index:1;display:flex!important;align-items:center;gap:5px;height:36px;margin:0!important;padding:0 10px;border:1px solid var(--border);border-radius:4px;background:var(--field);color:var(--muted)}
+  .radius-input input{width:100%;min-width:0;padding:0;border:0;background:transparent;outline:0;color:var(--ink);font-size:13px}
+  .radius-input span{font-size:11px}.radius-input.top-left{grid-area:1/1}.radius-input.top-right{grid-area:1/2}.radius-input.bottom-left{grid-area:2/1}.radius-input.bottom-right{grid-area:2/2}
+  .radius-preview{position:absolute;inset:50% 8% auto;height:86px;transform:translateY(-50%);overflow:hidden;border:2px solid var(--accent);border-radius:24px;background:var(--surface);pointer-events:none}
+  .radius-diagonal{position:absolute;top:50%;left:-8%;width:116%;height:1px;background:var(--border);transform:rotate(24deg)}.radius-diagonal.two{transform:rotate(-24deg)}
+  .radius-link{position:absolute;z-index:2;left:50%;top:50%;display:grid;place-items:center;width:34px;height:34px;transform:translate(-50%,-50%);border:0;border-radius:50%;background:var(--surface);color:var(--accent)}
+  .border-side-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--border);margin:0 0 14px}
+  .border-side-tabs button{display:grid;place-items:center;min-width:0;height:34px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--muted)}
+  .border-side-tabs button.active{border-bottom-color:var(--accent);color:var(--accent)}
+  .border-side-icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}.border-side-icon path{stroke:#aeb9ce;stroke-width:2.4}.border-side-icon path.chosen{stroke:currentColor;stroke-width:3.5}
+  .border-preview{display:grid;place-items:center;min-height:132px;margin:0 0 20px;border:0 solid transparent;border-radius:4px;background:var(--surface-soft)}
+  .border-color-control{padding:4px 8px;gap:8px}.border-color-control input[type=color]{width:24px;height:24px;padding:0;border:0;background:transparent;cursor:pointer}.border-color-control input:not([type=color]){width:auto;flex:1;border:0;background:transparent;outline:0;color:var(--muted)}
+  .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   .modified-dot{color:var(--accent);font-size:14px}
   details :global(.block-fields){gap:6px}
   details :global(.block-fields textarea){min-height:54px;height:54px;resize:vertical}

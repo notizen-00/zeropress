@@ -35,7 +35,7 @@
   let doc=$state.raw<BuilderDocument>(fromBlocks([])), item=$state.raw<Content>(), title=$state(''),revision=$state(0),version=$state(0);
   const ready=$derived(!!item || !!themeDraft);
   let theme=$state(''),datasets=$state.raw<Dataset[]>([]),pages=$state.raw<Content[]>([]);
-  let selected=$state(''),panel=$state(''),width=$state('desktop'),zoom=$state(1),wire=$state(false),preview=$state(false),inspect=$state(true);
+  let selected=$state(''),panel=$state(''),width=$state('desktop'),zoom=$state(1),wire=$state(false),preview=$state(false),inspect=$state(true),animationReplay=$state(0);
   let xray=$state(false), canvasWidth=$state(1200), mobileInspector=$state(false);
   let customWidth=$state<number>();
   const viewport=$derived(customWidth ?? (width==='desktop'?Math.max(1024,canvasWidth):width==='tablet'?768:390));
@@ -251,7 +251,7 @@
   function remove(){if(!node)return;stage('Remove module',next=>{const list=siblings(next,parent);list.splice(list.indexOf(selected),1);for(const id of Object.keys(copyBranch(next,selected).nodes))delete next.nodes[id];});}
   function duplicate(){if(node)add(copyBranch(doc,selected),'after');}
   function shift(delta:number){const list=siblings(doc,parent),index=list.indexOf(selected);if(index+delta<0||index+delta>=list.length)return;stage('Move module',next=>moveNode(next,selected,parent,index+(delta>0?2:-1)));}
-  function patch(block:Block,field='props'){stage('Edit '+label(block.id),next=>{next.nodes[block.id].block=structuredClone($state.snapshot(block));},block.id+':'+field);}
+  function patch(block:Block,field='props'){if(field.startsWith('animation:'))animationReplay++;stage('Edit '+label(block.id),next=>{next.nodes[block.id].block=structuredClone($state.snapshot(block));},block.id+':'+field);}
   function copyStyles(block:Block){
     styles=structuredClone({appearance:block.appearance,...isCore(block)?{style:block.style,className:block.className}:{}});
   }
@@ -368,7 +368,7 @@
 </aside>{/if}{/if}
 <main aria-label="Page canvas" bind:clientWidth={canvasWidth}>
 {#if wire && !preview}<section class="wire"><h2>Page wireframe</h2>{@render tree(doc.roots)}</section>
-{:else if ready && theme}{#key themeSource ? kind+":"+documentId : contentId}<ThemePreview themeId={theme} draft={!!themeSource} customization={previewCustomization} templateId={themeSource ? previewTemplate || 'builder-preview' : undefined} content={themeSource ? undefined : content} contentId={themeSource ? undefined : contentId} {width} {zoom} fill builder={{template:!!themeSource,active:!preview,selected,modules,xray,viewport,sheet,onaction:canvas,oncomputed:(id,values)=>{computed.id=id;computed.values=values;}}} onescape={()=>{preview=false;contextMenu?.hidePopover();}}/>{/key}{/if}
+{:else if ready && theme}{#key themeSource ? kind+":"+documentId : contentId}<ThemePreview themeId={theme} draft={!!themeSource} customization={previewCustomization} templateId={themeSource ? previewTemplate || 'builder-preview' : undefined} content={themeSource ? undefined : content} contentId={themeSource ? undefined : contentId} {width} {zoom} fill builder={{template:!!themeSource,active:!preview,selected,modules,xray,viewport,sheet,replay:animationReplay,onaction:canvas,oncomputed:(id,values)=>{computed.id=id;computed.values=values;}}} onescape={()=>{preview=false;contextMenu?.hidePopover();}}/>{/key}{/if}
 {#if !preview && !doc.roots.length}<button class="first-section" onclick={()=>void show('Layouts')}><Icon name="plus" size={16}/> Add section</button>{/if}
 </main>
 {#if !preview && inspect}<aside class="inspector" class:mobile-open={mobileInspector} aria-label="Settings panel">

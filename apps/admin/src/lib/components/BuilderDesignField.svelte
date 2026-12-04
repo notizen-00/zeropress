@@ -30,7 +30,6 @@
       {property:'padding',label:'Padding',range:[0,160,1,'px']},{property:'margin',label:'Margin',range:[-80,160,1,'px']},
       {property:'gap',label:'Gap',range:[0,96,1,'px']}
     ]},
-    {title:'Border',fields:[{property:'border-radius',label:'Corner radius',range:[0,100,1,'px']}]}
   ];
 </script>
 <script lang="ts">
