@@ -222,6 +222,16 @@ export function ensureThemeRegistry() {
     registerVersion(bundle, checksum(files), directory);
   }
   const settings = db.select().from(options).where(eq(options.key, 'settings')).get()!.value;
+  if (!db.select().from(themeSettings).where(eq(themeSettings.themeId, settings.theme)).get()) {
+    const fallbackTheme = builtinThemes[0]?.manifest.id;
+    if (fallbackTheme) {
+      settings.theme = fallbackTheme;
+      db.update(options)
+        .set({ value: settings })
+        .where(eq(options.key, 'settings'))
+        .run();
+    }
+  }
   if (!db.select().from(options).where(eq(options.key, 'theme-engine-migration-v1')).get()) {
     const state = db
         .select()
