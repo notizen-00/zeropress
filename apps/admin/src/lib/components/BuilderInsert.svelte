@@ -28,7 +28,7 @@
     image:'media',gallery:'imageplus',video:'play',audio:'activity',file:'file',embed:'link',
     container:'template',group:'layers',row:'divider',columns:'template',grid:'dashboard',
     button:'external',separator:'divider',spacer:'maximize',accordion:'list',search:'search',
-    faq:'help',testimonials:'comments',pricing:'list',cta:'up',hero:'template',table:'dashboard',
+    faq:'help',accordion:'list', 'accordion-item':'list',testimonials:'comments',pricing:'list',cta:'up',hero:'template',table:'dashboard',
   };
   const results=$derived(catalog.filter(([,v])=>(category==='All'||category===v.category)&&v.title.toLowerCase().includes(search.trim().toLowerCase())));
   function open(dialog:HTMLDialogElement){
