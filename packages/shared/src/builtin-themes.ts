@@ -6,7 +6,6 @@ import {
   type ThemeBundle,
   type ThemeTemplate,
 } from './theme';
-import { materialYouTheme } from '../../../themes';
 import { kampusTheme } from './kampus-theme';
 
 const block = (
@@ -302,5 +301,4 @@ export const builtinThemes: ThemeBundle[] = [
   assets: [],
   css: '',
 }));
-builtinThemes.push(materialYouTheme);
 builtinThemes.push(kampusTheme);
