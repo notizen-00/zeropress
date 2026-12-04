@@ -301,16 +301,15 @@
     </details>
   {/if}
   {#if backgroundPicker}<MediaPicker libraryOnly onclose={()=>backgroundPicker=false} onselect={url=>{backgroundPicker=false;setBackground('background-image','',url);}}/>{/if}
-  {#if core && (groups.length || background)}<details><summary>Theme presets (all devices)</summary>
+  {#if core && groups.length}<details><summary>Theme presets (all devices)</summary>
     {#each groups as group}{#each group.keys as key}{@render styleField(key)}{/each}{/each}
-    {#if background}{@render styleField('background')}{/if}
   </details>{/if}
   {#if responsive}<details><summary>Custom CSS</summary>
     <label>CSS property<select bind:value={prop}>{#each ['padding','margin','gap','width','height','max-width','min-height','aspect-ratio','display','flex-direction','flex-wrap','flex-grow','flex-shrink','flex-basis','justify-content','align-items','grid-template-columns','grid-column','row-gap','column-gap','background','background-color','color','font-size','font-family','font-weight','line-height','letter-spacing','text-align','border','border-radius','box-shadow','position','top','opacity','transform','transition','filter','overflow'] as p}<option>{p}</option>{/each}</select></label>
     <label>CSS value<input bind:value={cssValue} placeholder="Inherited" /></label>
     <button onclick={()=>design(prop,cssValue)}>Apply value</button><button disabled={!override} onclick={()=>design(prop,'')}>Reset value</button>
   </details>{/if}
-  {#if !fields.length && !(core && (groups.length || background)) && !responsive}<p>No matching settings.</p>{/if}
+  {#if !fields.length && !(core && groups.length) && !responsive}<p>No matching settings.</p>{/if}
   {#if matches('Animation Animation Style Fade Slide Bounce Zoom Flip Fold Roll None Duration Delay Starting Opacity') }
     <details class="layout-controls animation-controls">
       <summary>Animation <span class="modified-dot">•</span></summary>
