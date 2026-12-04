@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fromBlocks,parseBuilder,copyBranch,moveNode,insertBranch,toBlocks,renderBlockCss} from '../packages/shared/src/builder';
-import {newCoreBlock} from '../packages/shared/src/theme';
+import {newCoreBlock,coreBlockSchema} from '../packages/shared/src/theme';
 test('builder preserves classic content, stable moves and independent nested clones',()=>{
   const a=newCoreBlock('core/container','section'), b=newCoreBlock('core/paragraph','copy');
   a.children=[b];
@@ -43,4 +43,18 @@ test('template edits preserve nested page content and scoped advanced styles acr
   assert.deepEqual(toBlocks(parseBuilder(stored,true)),[section]);
   const css=renderBlockCss(section.appearance);
   for(const part of ['display:none!important','position:fixed','left:12px','opacity:0.8','animation-timeline:view()'])assert.ok(css.includes(part));
+});
+
+test('navigation modules preserve mega-menu media and reject unsafe URLs',()=>{
+  const block=newCoreBlock('core/navigation','menu');
+  block.props={location:'primary',builder:true,brand:'Atlas',logo:'/uploads/logo.webp',linkStyle:'underline',items:[
+    {id:'learn',label:'Learn',url:'/learn/',icon:'★',mega:true,columns:3,children:[
+      {id:'design',label:'Design',url:'/design/',image:'/uploads/design.webp',description:'Design courses'},
+    ]},
+  ]};
+  assert.deepEqual(toBlocks(parseBuilder(fromBlocks([block]))),[coreBlockSchema.parse(block)]);
+  for(const url of ['javascript:alert(1)','data:image/svg+xml,bad','//external.test']){
+    const invalid=structuredClone(block);invalid.props.items[0].children[0].image=url;
+    assert.equal(coreBlockSchema.safeParse(invalid).success,false);
+  }
 });

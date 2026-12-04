@@ -47,7 +47,7 @@
           (block.type === 'core/custom' && block.props.source))
       )
         return true;
-      if (types.includes(block.type) && !(block.type === 'core/search' && block.props.compact) && !(block.type === 'core/navigation' && !block.props.responsive))
+      if (types.includes(block.type) && !(block.type === 'core/search' && block.props.compact))
         return true;
       if (block.type === 'core/query-loop' && block.children?.length) {
         const limit = block.props.limit || context.settings.postsPerPage,

@@ -80,7 +80,7 @@
     for(const el of document.querySelectorAll(template?'[data-zp-block]':'[data-zp-body] .zp-blocks [data-zp-block]')) {
       if (!(el instanceof HTMLElement)) continue;
       const reference=el.parentElement?.closest('[data-zp-reference]');
-      const editable=!template || !reference || reference.dataset.zpBlock==='builder-document';
+      const editable=!template || !reference || reference.getAttribute('data-zp-block')==='builder-document';
       const type=editable && modules.get(el.dataset.zpBlock);
       if(active && type) el.dataset.zpbItem=type==='core/container'?'section':type==='core/columns'?'row':'module';
       else el.removeAttribute('data-zpb-item');

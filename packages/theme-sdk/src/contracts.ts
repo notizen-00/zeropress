@@ -351,6 +351,32 @@ const querySchema = z
     template: templateIdSchema.optional(),
   })
   .strict();
+export type NavigationItem = {
+  id: string;
+  label: string;
+  url: string;
+  children?: NavigationItem[];
+  icon?: string;
+  image?: string;
+  mega?: boolean;
+  columns?: number;
+  description?: string;
+};
+export const navigationItemSchema: z.ZodType<NavigationItem> = z.lazy(() =>
+  z
+    .object({
+      id: z.string().min(1).max(100),
+      label: z.string().min(1).max(100),
+      url: themeUrlSchema,
+      children: z.array(navigationItemSchema).max(30).optional(),
+      icon: z.string().max(12).optional(),
+      image: themeUrlSchema.optional(),
+      mega: z.boolean().optional(),
+      columns: z.number().int().min(2).max(6).optional(),
+      description: z.string().max(200).optional(),
+    })
+    .strict(),
+);
 export const coreBlockRegistry = {
   'core/heading': {
     title: 'Heading',
@@ -523,7 +549,21 @@ export const coreBlockRegistry = {
     title: 'Navigation',
     category: 'Theme',
     props: z
-      .object({ location: themeIdSchema.default('primary'), responsive: z.boolean().optional() })
+      .object({
+        location: themeIdSchema.default('primary'), responsive: z.boolean().optional(),
+        builder: z.boolean().optional(),
+        items: z.lazy(() => z.array(navigationItemSchema).max(30)).optional(),
+        logo: themeUrlSchema.optional(), brand: short.optional(), logoUrl: themeUrlSchema.optional(),
+        logoWidth: z.number().min(24).max(500).optional(),
+        layout: z.enum(['left','center','right']).optional(),
+        linkStyle: z.enum(['plain','underline','underline-hover','pill','outline']).optional(),
+        textColor: z.string().regex(/^#[a-fA-F0-9]{6}$/).optional(),
+        activeColor: z.string().regex(/^#[a-fA-F0-9]{6}$/).optional(),
+        dropdownColor: z.string().regex(/^#[a-fA-F0-9]{6}$/).optional(),
+        dropdownBackground: z.string().regex(/^#[a-fA-F0-9]{6}$/).optional(),
+        fontSize: z.number().min(10).max(48).optional(),
+        gap: z.number().min(0).max(100).optional(),
+      })
       .strict(),
     defaults: { location: 'primary' },
   },
@@ -1101,22 +1141,6 @@ export function localizeBlockProps(props: Record<string, any>, context?: ThemeRe
     );
   return visit(props);
 }
-export type NavigationItem = {
-  id: string;
-  label: string;
-  url: string;
-  children?: NavigationItem[];
-};
-export const navigationItemSchema: z.ZodType<NavigationItem> = z.lazy(() =>
-  z
-    .object({
-      id: z.string().min(1).max(100),
-      label: z.string().min(1).max(100),
-      url: themeUrlSchema,
-      children: z.array(navigationItemSchema).max(30).optional(),
-    })
-    .strict(),
-);
 export const themeIdentitySchema = z
   .object({
     logo: themeUrlSchema.default(''),

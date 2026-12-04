@@ -50,6 +50,9 @@
       day: 'numeric',
       timeZone: context?.settings.timezone || 'UTC',
     });
+  function richMenu(items:NavigationItem[]):boolean{
+    return items.some(item=>item.mega||item.icon||item.image||item.description||richMenu(item.children||[]));
+  }
   function query(props: Record<string, any>, related = false) {
     const limit = props.limit || context?.settings.postsPerPage || 12,
       offset = (props.offset || 0) + ((context?.page || 1) - 1) * limit;
@@ -284,10 +287,11 @@
             this={p.heading && !context?.item ? 'h1' : 'p'}
             class="zp-tagline">{context?.settings.tagline}</svelte:element
           >
-        {:else if block.type === 'core/navigation' && p.responsive && context?.theme && context.theme.config.settings.material?.navigation !== 'wrap'}<PublicNavigation
-            items={context.theme.draft.navigations[p.location] || []}
+        {:else if block.type === 'core/navigation' && (p.builder || p.items !== undefined || richMenu(context?.theme?.draft.navigations[p.location]||[]) || (p.responsive && context?.theme && context.theme.config.settings.material?.navigation !== 'wrap'))}<PublicNavigation
+            items={p.items ?? context?.theme?.draft.navigations[p.location] ?? []}
+            settings={{...p,builder:true}}
             {context}
-            chevrons={!context.theme.config.settings.material}
+            chevrons={!context?.theme?.config.settings.material}
           />
         {:else if block.type === 'core/navigation'}{#if context?.theme?.draft.navigations[p.location]?.length}<nav
               aria-label={`${p.location} navigation`}

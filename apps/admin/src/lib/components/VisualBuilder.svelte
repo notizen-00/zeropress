@@ -200,6 +200,7 @@
   }
   function insert(type:CoreBlockType){
     const block=newCoreBlock(type,crypto.randomUUID());
+    if(type==='core/navigation')block.props={...block.props,builder:true,responsive:true};
     if(type==='core/container')block.style={...block.style,width:'wide'};
     if(type==='core/accordion'){
       const create=(kind:CoreBlockType)=>newCoreBlock(kind,crypto.randomUUID());

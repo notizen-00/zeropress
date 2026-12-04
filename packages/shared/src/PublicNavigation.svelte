@@ -1,37 +1,52 @@
 <script lang="ts">
   import { themeText, type NavigationItem, type ThemeRenderContext } from './theme';
-  let { items, context, chevrons = false }: { items: NavigationItem[]; context?: ThemeRenderContext; chevrons?: boolean } = $props();
+  let { items, context, chevrons = false, settings = {} }: { items: NavigationItem[]; context?: ThemeRenderContext; chevrons?: boolean; settings?: Record<string,any> } = $props();
   const label = (value: string) =>
     value.startsWith('i18n:') ? themeText(context, value.slice(5)) : value;
+  const url=(value:string)=>value.startsWith('asset:')?(context?.theme?.assetBase||'')+value.slice(6):value;
+  const current=(value:string)=>value==='/' ? context?.route?.kind==='front-page' : value===context?.path;
 </script>
+{#snippet itemLabel(item:NavigationItem)}
+  {#if item.image}<img class="menu-image" src={url(item.image)} alt="" loading="lazy"/>{/if}
+  {#if item.icon}<span aria-hidden="true">{item.icon}</span>{/if}
+  <span>{label(item.label)}{#if item.description}<small>{item.description}</small>{/if}</span>
+{/snippet}
 
 {#snippet links(nodes: NavigationItem[])}
   <ul>
     {#each nodes as item (item.id)}
-      <li>
+      <li class:mega={item.mega} style:--menu-columns={item.columns||3}>
         {#if item.children?.length}
           <details>
             <summary>
-              {label(item.label)}
+              {@render itemLabel(item)}
               {#if chevrons}<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>{/if}
             </summary>
             <ul>
-              <li><a href={item.url}>{label(item.label)}</a></li>
+              <li><a href={url(item.url)} aria-current={current(item.url)?'page':undefined}>{@render itemLabel(item)}</a></li>
               {#each item.children as child}<li>
-                  {#if child.children?.length}{@render links([child])}{:else}<a href={child.url}
-                      >{label(child.label)}</a
+                  {#if child.children?.length}{@render links([child])}{:else}<a href={url(child.url)}
+                      >{@render itemLabel(child)}</a
                     >{/if}
                 </li>{/each}
             </ul>
           </details>
-        {:else}<a href={item.url}>{label(item.label)}</a>{/if}
+        {:else}<a href={url(item.url)} aria-current={current(item.url)?'page':undefined}>{@render itemLabel(item)}</a>{/if}
       </li>
     {/each}
   </ul>
 {/snippet}
 
 {#if items.length}
-  <div class="zp-navigation" class:chevrons data-zp-navigation>
+  <div class="zp-navigation" class:chevrons class:builder-menu={settings.builder} data-link-style={settings.linkStyle||'plain'} data-layout={settings.layout||'left'} data-zp-navigation
+    style:--menu-text={settings.textColor||'var(--zp-color-foreground, #202c42)'}
+    style:--menu-active={settings.activeColor||'var(--zp-color-primary, #315bc5)'}
+    style:--menu-panel-text={settings.dropdownColor||'var(--zp-color-foreground, #202c42)'}
+    style:--menu-panel={settings.dropdownBackground||'var(--zp-color-background, #fff)'}
+    style:--menu-font={(settings.fontSize||14)+'px'} style:--menu-gap={(settings.gap??12)+'px'}>
+    {#if settings.logo || settings.brand}<a class="menu-brand" href={url(settings.logoUrl||'/')}>
+      {#if settings.logo}<img src={url(settings.logo)} alt={settings.brand||context?.settings.title||'Home'} style:width={(settings.logoWidth||120)+'px'}/>{:else}{settings.brand}{/if}
+    </a>{/if}
     <button
       type="button"
       class="zp-menu-button"
@@ -54,6 +69,34 @@
 {/if}
 
 <style>
+  .menu-image{width:28px;height:28px;object-fit:contain;flex-shrink:0}
+  small{display:block;font-size:.8em;font-weight:400}
+  .builder-menu{display:flex;align-items:center;flex-wrap:wrap;gap:16px;position:relative;width:100%}
+  .menu-brand{flex-shrink:0}.menu-brand img{max-width:100%;height:auto;max-height:100px;object-fit:contain}
+  .builder-menu > [data-zp-nav-content]{margin-inline-start:auto}
+  .builder-menu[data-layout=center]{justify-content:center}
+  .builder-menu[data-layout=center] > [data-zp-nav-content]{margin-inline-start:0}
+  .builder-menu[data-layout=right]{flex-direction:row-reverse}
+  .builder-menu :global(nav > ul){gap:var(--menu-gap)}
+  .builder-menu :global(a),.builder-menu :global(summary){color:var(--menu-text);font-size:var(--menu-font);border-radius:0;gap:8px}
+  .builder-menu :global(a:hover),.builder-menu :global(a[aria-current]),.builder-menu :global(summary:hover){color:var(--menu-active);background:transparent}
+  .builder-menu[data-link-style=underline] :global(nav > ul > li > a),
+  .builder-menu[data-link-style=underline] :global(nav > ul > li > details > summary),
+  .builder-menu[data-link-style=underline-hover] :global(nav > ul > li > a:hover),
+  .builder-menu[data-link-style=underline-hover] :global(nav > ul > li > details > summary:hover),
+  .builder-menu[data-link-style=underline-hover] :global(a[aria-current]){text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:2px}
+  .builder-menu[data-link-style=pill] :global(a:hover),.builder-menu[data-link-style=pill] :global(a[aria-current]){border-radius:999px;background:var(--menu-active);color:var(--menu-panel)}
+  .builder-menu[data-link-style=outline] :global(nav > ul > li > a),.builder-menu[data-link-style=outline] :global(nav > ul > li > details > summary){border:1px solid currentColor;border-radius:4px}
+  .builder-menu :global(details > ul){background:var(--menu-panel);color:var(--menu-panel-text);border-radius:4px;border:1px solid currentColor}
+  .builder-menu :global(details > ul a),.builder-menu :global(details > ul summary){color:var(--menu-panel-text)}
+  .builder-menu :global(.mega){position:static}
+  .builder-menu :global(.mega > details[open] > ul){grid-template-columns:repeat(var(--menu-columns),minmax(0,1fr));width:min(900px,90vw);max-width:90vw;inset-inline-end:0;padding:20px}
+  .builder-menu dialog{background:var(--menu-panel);color:var(--menu-panel-text)}
+  .builder-menu dialog :global(.mega > details[open] > ul){grid-template-columns:1fr;width:100%;max-width:100%}
+  @media(max-width:1023px){
+    .builder-menu :global(.mega > details[open] > ul){position:static;grid-template-columns:1fr;width:100%;max-width:100%}
+  }
+
   .zp-navigation :global(ul) {
     list-style: none;
     margin: 0;

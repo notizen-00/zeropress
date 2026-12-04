@@ -144,7 +144,7 @@
         const document = new DOMParser().parseFromString(await response.text(), 'text/html');
         const nonce = crypto.randomUUID().replaceAll('-', '');
         for (const script of document.querySelectorAll('script')) {
-          if (script.hasAttribute('data-zp-interactions')) script.setAttribute('nonce', nonce);
+          if (script.hasAttribute('data-zp-interactions') || script.hasAttribute('data-zp-material-interactions')) script.setAttribute('nonce', nonce);
           else if (script.type !== 'application/json') script.remove();
         }
         for (const link of document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')) {

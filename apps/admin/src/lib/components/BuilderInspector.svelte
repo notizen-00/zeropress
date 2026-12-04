@@ -6,6 +6,7 @@
   import type {Snippet} from 'svelte';
   import BlockFields from './BlockFields.svelte';
   import Icon from './Icon.svelte';
+  import NavigationItems from './NavigationItems.svelte';
   import MediaPicker from './MediaPicker.svelte';
   import {Editor} from '@tiptap/core';
   import StarterKit from '@tiptap/starter-kit';
@@ -17,7 +18,7 @@
     index:number;count:number;onmove:(delta:number)=>void;moveTo:Snippet;
   }=$props();
   let tab=$state('Content'),pseudo=$state('default'), prop=$state('padding'), cssValue=$state(''), error=$state('');
-  let backgroundTab=$state('image'),backgroundPicker=$state(false);
+  let backgroundTab=$state('image'),backgroundPicker=$state(false),logoPicker=$state(false);
   const block=$derived(node.block);
   const core=$derived(isCore(block)?block:null);
   const selector=$derived((core?.type==='core/accordion-item'?'> details > .zp-accordion-content':'> :not(style)')+(pseudo==='default'?'':':'+pseudo));
@@ -32,10 +33,10 @@
   const term=$derived(search.trim().toLowerCase());
   const matches=(name:string)=>name.toLowerCase().includes(term);
   const contentGroup=$derived(['core/heading','core/paragraph','RichText'].includes(block.type)?'Text':'Module properties');
-  const contentSchema=$derived(z.toJSONSchema(isCore(block)?coreBlockRegistry[block.type].props:legacyBlockProps[block.type],{target:'draft-7'}));
+  const contentSchema=$derived(z.toJSONSchema(isCore(block)?(block.type==='core/navigation'?coreBlockRegistry['core/navigation'].props.omit({items:true}):coreBlockRegistry[block.type].props):legacyBlockProps[block.type],{target:'draft-7'}));
   const linkKeys=['href','target','rel'];
   const contentGroups=$derived.by(()=>{
-    if(block.type==='RichText')return [];
+    if(block.type==='RichText'||block.type==='core/navigation')return [];
     const defaults:Record<string,unknown>=core?coreBlockRegistry[core.type].defaults:{};
     return [contentGroup,'Link'].map(title=>{
       const fields=Object.entries(contentSchema.properties||{}).filter(([key])=>
@@ -177,6 +178,11 @@
     ['fade','Fade (%)',[0,100,100]],['scale','Scale (%)',[70,100,100]],
     ['rotate','Rotate (degrees)',[90,0,0]],['blur','Blur (px)',[10,0,0]],
   ] as const;
+  function navigationProp(key:string,value:unknown){
+    const props={...block.props,builder:true,[key]:value};
+    if(value===undefined)delete props[key];
+    onpatch({...block,props},'navigation:'+key);
+  }
   function rich(element:HTMLElement) {
     const editor=new Editor({element,extensions:[StarterKit.configure({link:{openOnClick:false},trailingNode:false}),Image],content:$state.snapshot(block.props.doc),onUpdate:({editor})=>onpatch({...block,props:{...block.props,doc:editor.getJSON()}})});
     $effect(()=>{const content=block.props.doc; if(content && JSON.stringify(content)!==JSON.stringify(editor.getJSON())) editor.commands.setContent($state.snapshot(content),{emitUpdate:false});});
@@ -205,6 +211,25 @@
   <button aria-label="Show modified settings" title="Show modified settings" aria-pressed={modified} onclick={()=>modified=!modified}><Icon name="filter" size={13}/></button>
 </div></div>
 {#if tab==='Content'}
+  {#if block.type==='core/navigation'}
+    <details open><summary>Menu</summary>
+      <label>Menu source<select value={block.props.items?'custom':'assigned'} onchange={e=>navigationProp('items',e.currentTarget.value==='custom'?[]:undefined)}><option value="assigned">Assigned menu</option><option value="custom">Build custom menu</option></select></label>
+      {#if block.props.items}
+        <NavigationItems items={block.props.items} onupdate={items=>navigationProp('items',items)}/>
+      {:else}
+        <label>Navigation location<input value={block.props.location||'primary'} onchange={e=>navigationProp('location',e.currentTarget.value)}/></label>
+        <a href="/appearance?tab=menus" target="_blank" rel="noopener">Edit assigned menus</a>
+      {/if}
+    </details>
+    <details><summary>Brand</summary>
+      <label>Brand name<input value={block.props.brand||''} onchange={e=>navigationProp('brand',e.currentTarget.value)}/></label>
+      <label>Logo image URL<input value={block.props.logo||''} onchange={e=>navigationProp('logo',e.currentTarget.value)}/></label>
+      <button type="button" onclick={()=>logoPicker=true}>Choose brand image</button>
+      <label>Brand link<input value={block.props.logoUrl||'/'} onchange={e=>navigationProp('logoUrl',e.currentTarget.value)}/></label>
+      <label>Logo width<input type="number" min="24" max="500" value={block.props.logoWidth||120} onchange={e=>navigationProp('logoWidth',e.currentTarget.valueAsNumber)}/></label>
+    </details>
+    {#if logoPicker}<MediaPicker onclose={()=>logoPicker=false} onselect={url=>{logoPicker=false;navigationProp('logo',url);}}/>{/if}
+  {/if}
   {#each contentGroups as group (group.title)}
     <details><summary>{group.title}</summary>
       <BlockFields schema={group.schema} value={block.props} {datasets} prefix={block.id} onchange={props=>onpatch({...block,props})}/>
@@ -236,6 +261,18 @@
   {#if meta}<details><summary>Meta</summary>{@render layerName()}</details>{/if}
   {#if !contentGroups.length && (block.type!=='RichText'||modified||!matches(contentGroup)) && !elements && !contentBackground && !order && !meta}<p>No matching settings.</p>{/if}
 {:else if tab==='Design'}
+  {#if block.type==='core/navigation'}
+    <details open><summary>Menu styling</summary>
+      <label>Menu layout<select aria-label="Menu layout" value={block.props.layout||'left'} onchange={e=>navigationProp('layout',e.currentTarget.value)}>{#each ['left','center','right'] as value}<option>{value}</option>{/each}</select></label>
+      <label>Link style<select aria-label="Link style" value={block.props.linkStyle||'plain'} onchange={e=>navigationProp('linkStyle',e.currentTarget.value)}>{#each ['plain','underline','underline-hover','pill','outline'] as value}<option>{value}</option>{/each}</select></label>
+      {#each [['textColor','Text color','#202c42'],['activeColor','Active link color','#315bc5'],['dropdownColor','Dropdown text color','#202c42'],['dropdownBackground','Dropdown background','#ffffff']] as [key,label,value]}
+        <label>{label}<input type="color" value={block.props[key]||value} oninput={e=>navigationProp(key,e.currentTarget.value)}/></label>
+      {/each}
+      <label>Menu font size<input type="number" min="10" max="48" value={block.props.fontSize||14} onchange={e=>navigationProp('fontSize',e.currentTarget.valueAsNumber)}/></label>
+      <label>Menu gap<input type="number" min="0" max="100" value={block.props.gap??12} onchange={e=>navigationProp('gap',e.currentTarget.valueAsNumber)}/></label>
+    </details>
+  {/if}
+
   {#if core && matches('Layout Layout Style Flex Grid Horizontal Gap Vertical Gap Layout Direction Justify Content Align Items Layout Wrapping Align Content Grid Columns Justify Items')}
     <details class="layout-controls">
       <summary>Layout <span class="modified-dot">•</span></summary>

@@ -4477,12 +4477,141 @@
                 },
                 "responsive": {
                   "type": "boolean"
+                },
+                "builder": {
+                  "type": "boolean"
+                },
+                "items": {
+                  "maxItems": 30,
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/__schema0"
+                  }
+                },
+                "logo": {
+                  "type": "string",
+                  "maxLength": 2048,
+                  "pattern": "^(?:$|#[a-zA-Z][a-zA-Z0-9_.:-]{0,159}|[hH][tT][tT][pP][sS]?:\\/\\/[^\\s\\\\<>\"']+|\\/(?!\\/)[^\\s\\\\<>\"']*|asset:assets\\/(?:images|fonts)\\/[a-zA-Z0-9_-]+\\.(?:webp|png|jpe?g|avif|woff2))$"
+                },
+                "brand": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "logoUrl": {
+                  "type": "string",
+                  "maxLength": 2048,
+                  "pattern": "^(?:$|#[a-zA-Z][a-zA-Z0-9_.:-]{0,159}|[hH][tT][tT][pP][sS]?:\\/\\/[^\\s\\\\<>\"']+|\\/(?!\\/)[^\\s\\\\<>\"']*|asset:assets\\/(?:images|fonts)\\/[a-zA-Z0-9_-]+\\.(?:webp|png|jpe?g|avif|woff2))$"
+                },
+                "logoWidth": {
+                  "type": "number",
+                  "minimum": 24,
+                  "maximum": 500
+                },
+                "layout": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "center",
+                    "right"
+                  ]
+                },
+                "linkStyle": {
+                  "type": "string",
+                  "enum": [
+                    "plain",
+                    "underline",
+                    "underline-hover",
+                    "pill",
+                    "outline"
+                  ]
+                },
+                "textColor": {
+                  "type": "string",
+                  "pattern": "^#[a-fA-F0-9]{6}$"
+                },
+                "activeColor": {
+                  "type": "string",
+                  "pattern": "^#[a-fA-F0-9]{6}$"
+                },
+                "dropdownColor": {
+                  "type": "string",
+                  "pattern": "^#[a-fA-F0-9]{6}$"
+                },
+                "dropdownBackground": {
+                  "type": "string",
+                  "pattern": "^#[a-fA-F0-9]{6}$"
+                },
+                "fontSize": {
+                  "type": "number",
+                  "minimum": 10,
+                  "maximum": 48
+                },
+                "gap": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
                 }
               },
               "required": [
                 "location"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "definitions": {
+                "__schema0": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "url": {
+                      "type": "string",
+                      "maxLength": 2048,
+                      "pattern": "^(?:$|#[a-zA-Z][a-zA-Z0-9_.:-]{0,159}|[hH][tT][tT][pP][sS]?:\\/\\/[^\\s\\\\<>\"']+|\\/(?!\\/)[^\\s\\\\<>\"']*|asset:assets\\/(?:images|fonts)\\/[a-zA-Z0-9_-]+\\.(?:webp|png|jpe?g|avif|woff2))$"
+                    },
+                    "children": {
+                      "maxItems": 30,
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/definitions/__schema0"
+                      }
+                    },
+                    "icon": {
+                      "type": "string",
+                      "maxLength": 12
+                    },
+                    "image": {
+                      "type": "string",
+                      "maxLength": 2048,
+                      "pattern": "^(?:$|#[a-zA-Z][a-zA-Z0-9_.:-]{0,159}|[hH][tT][tT][pP][sS]?:\\/\\/[^\\s\\\\<>\"']+|\\/(?!\\/)[^\\s\\\\<>\"']*|asset:assets\\/(?:images|fonts)\\/[a-zA-Z0-9_-]+\\.(?:webp|png|jpe?g|avif|woff2))$"
+                    },
+                    "mega": {
+                      "type": "boolean"
+                    },
+                    "columns": {
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 6
+                    },
+                    "description": {
+                      "type": "string",
+                      "maxLength": 200
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "url"
+                  ],
+                  "additionalProperties": false
+                }
+              }
             },
             "children": {
               "type": "array",
