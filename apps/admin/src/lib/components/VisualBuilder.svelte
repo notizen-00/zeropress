@@ -174,7 +174,10 @@
   function openDocument(){
     const current=documents[documentId];
     if(!current){doc=fromBlocks([]);title=documentId||'Document';return;}
-    doc=fromBlocks(current.blocks);title=current.name;
+    // Theme templates may contain page-only placeholders from older theme drafts.
+    // They are not editable builder modules; remove them before opening the document.
+    const editableBlocks = current.blocks.filter((block) => block.type !== 'core/post-content');
+    doc=fromBlocks(editableBlocks);title=current.name;
     dirty=false;conflict=false;past=[];future=[];selected='';error='';message='Saved';
     try{recovery=JSON.parse(sessionStorage.getItem(cache)||'null');library=JSON.parse(localStorage.getItem(libKey)||'[]').slice(0,20);}catch{}
   }
