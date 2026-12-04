@@ -16,7 +16,7 @@
     datasets?: Dataset[];
     depth?: number;
     scope?: string;
-    renderSlide: Snippet<[CoreBlock]>;
+    renderSlide: Snippet<[CoreBlock, number, string]>;
   } = $props();
 
   const legacySlides = $derived((block.props.images || []).map((image: {src: string; alt: string}, index: number) => ({
@@ -109,7 +109,7 @@
           aria-roledescription="slide"
           aria-label={`${index + 1} of ${slides.length}`}
         >
-          {@render renderSlide(slide)}
+          {@render renderSlide(slide, depth + 1, `${scope}-${block.id}-${slide.id}`)}
         </div>
       {/each}
     </div>
