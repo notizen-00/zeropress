@@ -522,6 +522,37 @@
     cursor: pointer;
     min-height: 44px;
   }
+  .zp-site :global(.zp-accordion) {
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--zp-color-border);
+  }
+  .zp-site :global(.zp-accordion-item),
+  .zp-site :global(.zp-accordion > details) {
+    border-bottom: 1px solid var(--zp-color-border);
+    padding: 0;
+  }
+  .zp-site :global(.zp-accordion summary) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 4px;
+    font-weight: 600;
+    list-style: none;
+  }
+  .zp-site :global(.zp-accordion summary::-webkit-details-marker) { display: none; }
+  .zp-site :global(.zp-accordion summary::after) {
+    content: '+';
+    flex: 0 0 auto;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1;
+  }
+  .zp-site :global(.zp-accordion details[open] > summary::after) { content: '−'; }
+  .zp-site :global(.zp-accordion-content) { padding: 0 4px 16px; }
+  .zp-site :global(.zp-accordion-content > :first-child) { margin-top: 0; }
+  .zp-site :global(.zp-accordion-content > :last-child) { margin-bottom: 0; }
   .zp-site :global(label) {
     display: flex;
     flex-direction: column;
