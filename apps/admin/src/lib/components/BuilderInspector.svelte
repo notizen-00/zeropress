@@ -117,10 +117,12 @@
     <div class="rich" use:rich></div>
     </details>
   {/if}
-  {#if elements}<details open={!!term||modified}><summary>{core?.type==='core/carousel'?'Slides & content':'Elements'}</summary>
+  {#if elements}<details open={!!term||modified}><summary>{core?.type==='core/carousel'?'Slides & content':core?.type==='core/accordion'?'Accordion panels':core?.type==='core/accordion-item'?'Panel content':'Elements'}</summary>
     {#if core?.type==='core/carousel'}<p class="hint">Each module added directly here becomes one slide. Add a Group first when you want several modules (Hero, Image, Heading, Button, etc.) together on one slide.</p>{/if}
+    {#if core?.type==='core/accordion'}<p class="hint">Each Accordion Item is one expandable panel. Select a panel to edit its title, then add any modules inside it—text, images, buttons, or layouts.</p>{/if}
+    {#if core?.type==='core/accordion-item'}<p class="hint">Add and arrange modules inside this panel. They appear when the visitor expands the accordion item.</p>{/if}
     {#each childrenOfNode as child}<button class="child" onclick={()=>onpick(child.id)}>{child.title}<Icon name="right" size={12}/></button>{/each}
-    <button class="child" onclick={oninsert}><Icon name="plus" size={14}/>{core?.type==='core/carousel'?'Add slide content':'Add element'}</button>
+    <button class="child" onclick={oninsert}><Icon name="plus" size={14}/>{core?.type==='core/carousel'?'Add slide content':core?.type==='core/accordion'?'Add accordion panel':core?.type==='core/accordion-item'?'Add panel module':'Add element'}</button>
   </details>{/if}
   {#if core?.type==='core/container' && matches('Section width full page wide content width')}
     <details open><summary>Section width</summary>
