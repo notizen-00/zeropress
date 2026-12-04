@@ -408,7 +408,7 @@ export class CmsController {
     let output: Buffer, metadata: Metadata;
     try {
       metadata = await sharp(buffer, { limitInputPixels: 40000000 }).metadata();
-      if (!['jpeg', 'png', 'webp', 'gif', 'avif'].includes(metadata.format || ''))
+      if (!['jpeg', 'png', 'webp', 'gif', 'avif', 'heif'].includes(metadata.format || ''))
         throw new Error();
       output = await sharp(buffer, { limitInputPixels: 40000000 })
         .rotate()
@@ -460,7 +460,7 @@ export class CmsController {
     const item = {
       id: mediaId,
       name: (displayName || 'wordpress-image').slice(0, 200),
-      filename, mime: 'image/webp', size: output.length, alt: input.alt, createdAt: now(),
+      filename, mime: 'image/avif', size: output.length, alt: input.alt, createdAt: now(),
     };
     db.insert(media).values(item).run();
     log(req.user.id, 'media.imported', item.name);
