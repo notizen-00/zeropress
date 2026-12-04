@@ -775,9 +775,28 @@ export const coreBlockRegistry = {
     title: 'Carousel',
     category: 'Interactive',
     props: z
-      .object({ images: z.array(z.object({ src: themeUrlSchema, alt: short }).strict()).max(20) })
+      .object({
+        autoplay: z.boolean().default(false),
+        interval: z.number().int().min(1000).max(15000).default(5000),
+        loop: z.boolean().default(true),
+        showArrows: z.boolean().default(true),
+        showIndicators: z.boolean().default(true),
+        pauseOnHover: z.boolean().default(true),
+        height: z.enum(['auto', 'small', 'medium', 'large', 'full']).default('auto'),
+        effect: z.enum(['slide', 'fade']).default('slide'),
+      })
       .strict(),
-    defaults: { images: [] },
+    defaults: {
+      autoplay: false,
+      interval: 5000,
+      loop: true,
+      showArrows: true,
+      showIndicators: true,
+      pauseOnHover: true,
+      height: 'auto',
+      effect: 'slide',
+    },
+    container: true,
   },
   'core/pattern': {
     title: 'Synced pattern',
