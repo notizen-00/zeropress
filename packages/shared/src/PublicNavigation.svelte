@@ -38,11 +38,12 @@
 {/snippet}
 
 {#if items.length}
-  <div class="zp-navigation" class:chevrons class:builder-menu={settings.builder} data-link-style={settings.linkStyle||'plain'} data-layout={settings.layout||'left'} data-zp-navigation
+  <div class="zp-navigation" class:chevrons class:builder-menu={settings.builder} class:nav-sticky={settings.floating === "sticky"} class:nav-floating={settings.floating === "floating"} data-link-style={settings.linkStyle||'plain'} data-layout={settings.layout||'left'} data-zp-navigation
     style:--menu-text={settings.textColor||'var(--zp-color-foreground, #202c42)'}
     style:--menu-active={settings.activeColor||'var(--zp-color-primary, #315bc5)'}
     style:--menu-panel-text={settings.dropdownColor||'var(--zp-color-foreground, #202c42)'}
     style:--menu-panel={settings.dropdownBackground||'var(--zp-color-background, #fff)'}
+    style:--nav-top={(settings.floatTop??16)+'px'} style:--nav-inset={(settings.floatInset??24)+'px'} style:--nav-surface={settings.surfaceColor||'var(--zp-color-background, #fff)'} style:--nav-radius={(settings.radius??28)+'px'} style:--nav-shadow={settings.shadow==='strong'?'0 18px 48px #10182826':settings.shadow==='none'?'none':'0 8px 28px #10182816'}
     style:--menu-font={(settings.fontSize||14)+'px'} style:--menu-gap={(settings.gap??12)+'px'}>
     {#if settings.logo || settings.brand}<a class="menu-brand" href={url(settings.logoUrl||'/')}>
       {#if settings.logo}<img src={url(settings.logo)} alt={settings.brand||context?.settings.title||'Home'} style:width={(settings.logoWidth||120)+'px'}/>{:else}{settings.brand}{/if}
@@ -70,6 +71,10 @@
 
 <style>
   .zp-navigation{display:flex;align-items:center;width:100%;max-width:none;min-width:0;box-sizing:border-box}
+  .zp-navigation.nav-sticky{position:sticky;top:var(--nav-top);z-index:50}
+  .zp-navigation.nav-floating{position:fixed;top:var(--nav-top);left:var(--nav-inset);right:var(--nav-inset);width:auto;max-width:none;z-index:1000;background:var(--nav-surface);border-radius:var(--nav-radius);box-shadow:var(--nav-shadow);padding:8px clamp(12px,2vw,28px);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+  .zp-navigation.nav-floating .builder-menu{width:100%}
+  @media(max-width:767px){.zp-navigation.nav-floating{left:12px;right:12px;top:8px;padding:6px 10px;border-radius:18px}}
   .menu-image{width:28px;height:28px;object-fit:contain;flex-shrink:0}
   small{display:block;font-size:.8em;font-weight:400}
   .builder-menu{display:flex;align-items:center;flex-wrap:wrap;gap:16px;position:relative;width:100%;max-width:none;min-width:0;box-sizing:border-box}
