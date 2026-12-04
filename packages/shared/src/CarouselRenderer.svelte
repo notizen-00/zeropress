@@ -1,19 +1,14 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import type { Dataset } from './index';
-  import type { CoreBlock, ThemeRenderContext } from './theme';
+  import type { CoreBlock } from './theme';
 
   let {
     block,
-    context,
-    datasets = [],
     depth = 0,
     scope = 'carousel',
     renderSlide,
   }: {
     block: CoreBlock;
-    context?: ThemeRenderContext;
-    datasets?: Dataset[];
     depth?: number;
     scope?: string;
     renderSlide: Snippet<[CoreBlock, number, string]>;
