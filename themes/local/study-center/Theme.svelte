@@ -80,7 +80,7 @@
         <div class="legal"><span>© {new Date(context.generatedAt).getFullYear()} {context.settings.title}</span><a href="/feed.xml">RSS feed</a></div>
       </div></footer>
     {:else}
-      <div class="page-block">{@render blocks([block])}</div>
+      <div class="page-block" class:home-section={home}>{@render blocks([block])}</div>
     {/if}
   {/each}
 </div>
@@ -161,6 +161,7 @@
   footer a:not(.brand) { text-decoration:none; display:block; margin-block:8px; }footer a:hover { text-decoration:underline; }
   .legal { border-top:1px solid #30414e; display:flex; justify-content:space-between; align-items:center; min-height:65px; }
   .page-block { width:min(calc(100% - 40px),var(--zp-content-width)); margin-inline:auto; }
+  .page-block.home-section { width:100%; max-width:none; margin-inline:0; }
   .page-block :global(main) { padding-block:40px; }
   .study :global(.row) { display:flex; flex-wrap:wrap; gap:var(--zp-spacing-lg); }
   .study :global(.columns),.study :global(.grid) { display:grid; grid-template-columns:repeat(var(--zp-columns,2),minmax(0,1fr)); gap:var(--zp-spacing-lg); }
