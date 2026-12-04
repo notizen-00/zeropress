@@ -514,19 +514,21 @@ export function renderMarkupCss(props: ScopedStyles, wrapper = '') {
         return key + ':' + resolved + (backgroundProperties.has(key) ? '!important' : '');
       })
       .join(';');
+  // Block styles must also work inside custom theme Layout components, which do not
+  // necessarily render the default .zp-site wrapper.
+  const root = wrapper ? `${wrapper}.${props.scope}` : `.zp-site .${props.scope}`;
   const rules = props.rules
     .map((rule) => {
       const selectors = rule.selector
         .split(/,(?![^()]*\))/)
         .flatMap((selector) => {
-          const trimmed = selector.trim(),
-            scope = `.zp-site ${wrapper}.${props.scope}`;
+          const trimmed = selector.trim();
           return trimmed
             ? [
-                `${scope} ${trimmed}`,
-                ...(/^[.#:[\]]/.test(trimmed) ? [`${scope}${trimmed}`] : []),
+                `${root} ${trimmed}`,
+                ...(/^[.#:[\]]/.test(trimmed) ? [`${root}${trimmed}`] : []),
               ]
-            : [scope];
+            : [root];
         })
         .join(',');
       return (rule.conditions || []).reduceRight(
@@ -541,6 +543,6 @@ export function renderMarkupCss(props: ScopedStyles, wrapper = '') {
         `@keyframes ${names.get(frame.name)}{${frame.steps.map((step) => `${step.selector}{${declarations(step.declarations)}}`).join('')}}`,
     )
     .join('');
-  const scope = `.zp-site .${props.scope}`;
+  const scope = root;
   return `${scope}{position:relative;isolation:isolate;contain:style}${keyframes}${rules}@media(prefers-reduced-motion:reduce){${scope},${scope} *{animation:none!important;transition:none!important;transform:none!important;translate:none!important;scale:none!important;opacity:1!important;scroll-behavior:auto!important}}`;
 }
