@@ -196,14 +196,76 @@
       notify(e.message, true);
     }
   }
+  function xmlValue(node: Element, name: string) {
+    return node.getElementsByTagName(name)[0]?.textContent?.trim() || '';
+  }
+  function wordpressBlocks(html: string) {
+    const parsed = new DOMParser().parseFromString(html || '', 'text/html');
+    const blocks: any[] = [];
+    const addText = (text: string, type = 'Paragraph', level = 2) => {
+      const value = text.replace(/\s+/g, ' ').trim();
+      if (value) blocks.push({ id: crypto.randomUUID(), type, version: 1, props: type === 'Heading' ? { text: value, level } : { text: value } });
+    };
+    const walk = (node: Node) => {
+      if (node.nodeType === Node.TEXT_NODE) { addText(node.textContent || ''); return; }
+      if (!(node instanceof HTMLElement)) return;
+      const tag = node.tagName.toLowerCase();
+      if (tag === 'img') {
+        const src = node.getAttribute('src') || '';
+        if (/^https?:\/\//i.test(src)) blocks.push({ id: crypto.randomUUID(), type: 'Image', version: 1, props: { src, alt: node.getAttribute('alt') || '' } });
+        return;
+      }
+      if (['script', 'style', 'noscript'].includes(tag)) return;
+      if (['p','h1','h2','h3','h4','h5','h6','blockquote','li'].includes(tag)) {
+        if (tag.startsWith('h')) addText(node.textContent || '', 'Heading', Number(tag.slice(1)));
+        else if (tag === 'blockquote') blocks.push({ id: crypto.randomUUID(), type: 'Quote', version: 1, props: { text: (node.textContent || '').trim() } });
+        else addText(node.textContent || '');
+        node.querySelectorAll('img').forEach((img) => walk(img));
+        return;
+      }
+      [...node.childNodes].forEach(walk);
+    };
+    [...parsed.body.childNodes].forEach(walk);
+    return blocks.slice(0, 200);
+  }
+  function parseWordPressExport(xml: string) {
+    const doc = new DOMParser().parseFromString(xml, 'application/xml');
+    if (doc.querySelector('parsererror') || !doc.getElementsByTagName('rss').length)
+      throw new Error('This is not a valid WordPress WXR export (.xml).');
+    const entries = [...doc.getElementsByTagName('item')].flatMap((item) => {
+      const wpType = xmlValue(item, 'wp:post_type');
+      if (!['post', 'page'].includes(wpType) || xmlValue(item, 'wp:status') === 'trash') return [];
+      const title = xmlValue(item, 'title') || 'Untitled';
+      const rawSlug = xmlValue(item, 'wp:post_name') || title.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const slug = rawSlug.slice(0, 160) || ('imported-' + crypto.randomUUID().slice(0, 8));
+      const categories = [...item.getElementsByTagName('category')]
+        .filter((term) => ['category', 'post_tag'].includes(term.getAttribute('domain') || ''))
+        .map((term) => term.textContent?.trim() || '').filter(Boolean);
+      return [{
+        type: wpType, title: title.slice(0, 200), slug, status: 'draft',
+        excerpt: xmlValue(item, 'excerpt:encoded').replace(/<[^>]*>/g, '').slice(0, 1000),
+        blocks: wordpressBlocks(xmlValue(item, 'content:encoded')),
+        customFields: {}, featuredImage: '', template: '',
+        categories: [...new Set(categories)].slice(0, 20), tags: [],
+        seoTitle: '', seoDescription: '', parentId: null, scheduledAt: null,
+      }];
+    });
+    if (!entries.length) throw new Error('No WordPress posts or pages were found in this export.');
+    return { version: 1, content: entries };
+  }
   async function prepareImport(file: File | null) {
     if (!file) return;
     try {
-      if (file.size > 5000000) throw new Error('Choose a JSON file smaller than 5 MB');
-      const data = JSON.parse(await file.text());
-      if (data.version !== 1 || !Array.isArray(data.content))
-        throw new Error('Choose a ZeroPress version 1 export');
-      previewImport = data;
+      if (file.size > 5000000) throw new Error('Choose an export file smaller than 5 MB');
+      const text = await file.text();
+      if (file.name.toLowerCase().endsWith('.xml') || text.trimStart().startsWith('<?xml') || text.includes('<rss')) {
+        previewImport = parseWordPressExport(text);
+      } else {
+        const data = JSON.parse(text);
+        if (data.version !== 1 || !Array.isArray(data.content))
+          throw new Error('Choose a ZeroPress JSON export or WordPress WXR XML export');
+        previewImport = data;
+      }
     } catch (e: any) {
       notify(e.message, true);
     } finally {
@@ -479,13 +541,13 @@
     <section class="panel tool-card">
       <span class="icon-tile"><Icon name="upload" size={23} /></span>
       <h2>Import content</h2>
-      <p>Import content from a ZeroPress export. Imported posts and pages are saved as drafts.</p>
+      <p>Import a ZeroPress JSON backup or a WordPress WXR (.xml) export. Posts and pages are saved as drafts.</p>
       <button class="btn" onclick={() => importInput?.click()}>
         <Icon name="upload" size={15} />Import content
       </button><input
         class="file-input"
         type="file"
-        accept=".json"
+        accept=".json,.xml,application/xml,text/xml"
         bind:this={importInput}
         onchange={(e) => prepareImport(e.currentTarget.files?.[0] || null)}
       />
@@ -737,14 +799,13 @@
           <Icon name="close" />
         </button>
       </div>
-      <h2 id="import-title">A new chapter for your content.</h2>
+      <h2 id="import-title">Import content into ZeroPress</h2>
       <p class="muted">
         Import {previewImport.content.length} content entries as drafts. Existing content stays saved.
         Duplicate permalinks stop the import so you can resolve them first.
       </p>
       <p class="field-hint">
-        Content type definitions and relationships are included. Media, users, settings, and
-        datasets need a separate migration.
+        WordPress imports preserve titles, slugs, excerpts, categories and basic text, headings, quotes, and image blocks. Imported items are drafts; media files, users, comments, menus, and plugins are not migrated.
       </p>
       <div class="modal-actions">
         <button class="btn" onclick={() => (previewImport = null)}>Cancel</button><button
