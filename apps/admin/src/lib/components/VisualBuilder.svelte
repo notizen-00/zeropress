@@ -198,6 +198,16 @@
   function insert(type:CoreBlockType){
     const block=newCoreBlock(type,crypto.randomUUID());
     if(type==='core/container')block.style={...block.style,width:'wide'};
+    if(type==='core/accordion'){
+      const create=(kind:CoreBlockType)=>newCoreBlock(kind,crypto.randomUUID());
+      block.props={...block.props,allowMultiple:false};
+      block.children=Array.from({length:3},(_,index)=>{
+        const item=create('core/accordion-item');
+        item.props={...item.props,title:['First item','Second item','Third item'][index],content:''};
+        item.children=[create('core/paragraph')];
+        return item;
+      });
+    }
     add(fromBlocks([block]));
   }
   function layoutPreset(preset:string){
