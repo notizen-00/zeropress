@@ -1,8 +1,7 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import type { Snippet } from 'svelte';
   import type { Dataset } from './index';
   import type { CoreBlock, ThemeRenderContext } from './theme';
-  import CoreBlocks from './CoreBlocks.svelte';
 
   let {
     block,
@@ -10,12 +9,14 @@
     datasets = [],
     depth = 0,
     scope = 'carousel',
+    renderSlide,
   }: {
     block: CoreBlock;
     context?: ThemeRenderContext;
     datasets?: Dataset[];
     depth?: number;
     scope?: string;
+    renderSlide: Snippet<[CoreBlock]>;
   } = $props();
 
   const legacySlides = $derived((block.props.images || []).map((image: {src: string; alt: string}, index: number) => ({
@@ -108,13 +109,7 @@
           aria-roledescription="slide"
           aria-label={`${index + 1} of ${slides.length}`}
         >
-          <CoreBlocks
-            blocks={[slide]}
-            {context}
-            {datasets}
-            depth={depth + 1}
-            scope={`${scope}-${block.id}-${slide.id}`}
-          />
+          {@render renderSlide(slide)}
         </div>
       {/each}
     </div>
