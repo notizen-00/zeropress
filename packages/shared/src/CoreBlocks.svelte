@@ -544,7 +544,7 @@
         {:else if block.type === 'core/accordion'}
           <div class="zp-accordion" data-allow-multiple={p.allowMultiple ? 'true' : 'false'}>
             {#if block.children?.length}
-              {@render renderNodes(block.children, level + 1, key + '-' + block.id)}
+              {@render renderNodes(block.children, level + 1, p.allowMultiple ? '' : key + '-' + block.id)}
             {:else}
               {#each p.items || [] as item}<details name={!p.allowMultiple ? key + '-' + block.id : undefined}>
                   <summary>{item.title}</summary>
@@ -553,7 +553,7 @@
             {/if}
           </div>
         {:else if block.type === 'core/accordion-item'}
-          <details class="zp-accordion-item">
+          <details class="zp-accordion-item" name={key || undefined}>
             <summary>{p.title}</summary>
             <div class="zp-accordion-content">
               {#if block.children?.length}
