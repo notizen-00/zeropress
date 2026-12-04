@@ -197,7 +197,7 @@
             {datasets}
             depth={level}
             scope={key}
-            renderSlide={(slide) => renderNodes([slide], level + 1, `${key}-${block.id}-${slide.id}`)}
+            renderSlide={renderCarouselSlide}
           />
         {:else if block.type === 'core/gallery'}<div
             class="zp-gallery"
