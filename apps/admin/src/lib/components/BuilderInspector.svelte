@@ -369,7 +369,7 @@
     </details>
   {/if}
   {#if matches('Border Border Radius Border Styles Border Width Border Color Border Style Top Right Bottom Left All sides') && (!modified || core?.style?.borderRadius!==undefined || ['border-radius','border-top-left-radius','border-top-right-radius','border-bottom-left-radius','border-bottom-right-radius','border-width','border-style','border-color','border-top-width','border-right-width','border-bottom-width','border-left-width','border-top-style','border-right-style','border-bottom-style','border-left-style','border-top-color','border-right-color','border-bottom-color','border-left-color'].some(property=>borderDeclarations[property]))}
-    <details class="border-controls" open={!!term}>
+    <details class="border-controls" open>
       <summary>Border <span class="modified-dot">•</span></summary>
       <div class="radius-section">
         <div class="border-section-heading"><span>Border Radius <span class="modified-dot">•</span></span></div>
