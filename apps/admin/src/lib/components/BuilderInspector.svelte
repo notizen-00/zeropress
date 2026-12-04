@@ -355,7 +355,19 @@
   {/if}
   {#if backgroundPicker}<MediaPicker libraryOnly onclose={()=>backgroundPicker=false} onselect={url=>{backgroundPicker=false;setBackground('background-image','',url);}}/>{/if}
   {#if core && groups.length}<details><summary>Theme presets (all devices)</summary>
-    {#each groups as group}{#each group.keys as key}{@render styleField(key)}{/each}{/each}
+    {#each groups as group}{#each group.keys as key}
+        {#if key==='width'}
+          <label>Width
+            <select value={['content','wide','full'].includes(core?.style?.width||'')?core?.style?.width||'':'custom'} onchange={e=>setStyle('width',e.currentTarget.value==='custom'?'100%':e.currentTarget.value)}>
+              <option value="">Theme default</option><option value="full">Full width (100%)</option><option value="wide">Wide</option><option value="content">Content</option><option value="custom">Custom CSS width…</option>
+            </select>
+            {#if core?.style?.width && !['content','wide','full'].includes(core.style.width)}
+              <div class="unit-input"><input aria-label="Custom width" value={core.style.width} placeholder="100%, 1200px, 100vw" onchange={e=>setStyle('width',e.currentTarget.value.trim())}/><span>CSS</span></div>
+            {/if}
+            <span class="hint">Supports px, %, vw, vh, rem, em, ch and more. Example: 100% or 100vw.</span>
+          </label>
+        {:else}{@render styleField(key)}{/if}
+      {/each}{/each}
   </details>{/if}
   {#if responsive}<details><summary>Custom CSS</summary>
     <label>CSS property<select bind:value={prop}>{#each ['padding','margin','gap','width','height','max-width','min-height','aspect-ratio','display','flex-direction','flex-wrap','flex-grow','flex-shrink','flex-basis','justify-content','align-items','grid-template-columns','grid-column','row-gap','column-gap','background','background-color','color','font-size','font-family','font-weight','line-height','letter-spacing','text-align','border','border-radius','box-shadow','position','top','opacity','transform','transition','filter','overflow'] as p}<option>{p}</option>{/each}</select></label>
