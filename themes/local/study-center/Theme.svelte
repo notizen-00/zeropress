@@ -14,20 +14,11 @@
   const menus = $derived(context.theme?.draft.navigations);
   const identity = $derived(context.theme?.draft.identity);
   const articles = $derived(context.content.filter(item => item.type === 'post').slice(0, 3));
-  const paths = [
-    { id: 'design', title: 'Design studio', text: 'Study how layout, type and color work together.', exercise: 'Choose a printed page. Sketch its grid, then try the same layout with a different typeface.', icon: 'M4 16 15 5l4 4L8 20H4z M13 7l4 4' },
-    { id: 'technology', title: 'Technology lab', text: 'Take an idea from a sketch to a working prototype.', exercise: 'Pick one everyday task. Outline the input and result, then build the smallest working version.', icon: 'm8 6-6 6 6 6 m8-12 6 6-6 6 m-3-15-2 18' },
-    { id: 'business', title: 'Business school', text: 'Practice making decisions with real constraints.', exercise: 'Interview one prospective customer. Write down the problem in their words before proposing a solution.', icon: 'M3 8h18v12H3z M8 8V5h8v3 M3 12l9 3 9-3' },
-    { id: 'teaching', title: 'Teaching practice', text: 'Turn a skill you know into a lesson others can use.', exercise: 'Write a single learning objective. Design a five-minute activity that lets someone demonstrate it.', icon: 'm2 9 10-5 10 5-10 5z M6 12v5l6 3 6-3v-5' },
-  ];
-  const pathLinks = paths.map(path => ({ id: path.id, label: path.title, url: '/#' + path.id }));
-  const library = $derived(articles.map(item => ({ id: item.id, label: item.title, url: contentPath(item, context.contentTypes) })));
   const guideLinks = [{ id: 'guide', label: 'Learning guide', url: '/#guide' }, { id: 'programs', label: 'All programs', url: '/#programs' }];
   const siteLinks = $derived(menus?.primary?.length ? menus.primary : guideLinks);
   const nav = $derived<NavigationItem[]>([
-    { id: 'programs', label: 'Programs', url: '/#programs', children: pathLinks },
-    { id: 'paths', label: 'Learning paths', url: '/#programs' },
-    ...(library.length ? [{ id: 'library', label: 'Library', url: '/#library', children: library }] : []),
+    { id: 'programs', label: 'Programs', url: '/#programs' },
+    { id: 'library', label: 'Library', url: '/#library' },
     { id: 'guide', label: 'Learning guide', url: '/#guide' },
     { id: 'resources', label: 'Resources', url: '/', children: siteLinks },
   ]);
@@ -81,23 +72,10 @@
         </div>
       </section>
     {:else if block.type === 'core/template-part' && block.props.slug === 'footer'}
-      {#if home}
-        <section id="programs" class="programs">
-          <div class="wrap"><h2>Explore our learning paths</h2>
-            <div class="path-grid">{#each paths as path}
-              <details class="path" id={path.id}><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d={path.icon}/></svg><strong>{path.title}</strong><span>{path.text}</span><b>First exercise <i>＋</i></b></summary><p>{path.exercise}</p></details>
-            {/each}</div>
-          </div>
-        </section>
-        {#if library.length}<section id="library" class="wrap resources"><h2>From the library</h2>
-          <div class="article-grid">{#each articles as item}<a href={contentPath(item,context.contentTypes)}><strong>{item.title}</strong>{#if item.excerpt}<p>{item.excerpt}</p>{/if}<span>Read article →</span></a>{/each}</div>
-        </section>{/if}
-        <section class="guide wrap" id="guide"><div><h2>Plan your first lesson</h2><p>Choose a learning path, open its first exercise, and set aside time to practice.</p></div><a class="action" href="#programs">Choose a path →</a></section>
-      {/if}
       <footer><div class="wrap">
         <div class="footer-cols"><div>{@render brand()}<p>{context.settings.tagline || 'A place for practical, independent learning.'}</p></div>
-          <div><h3>Programs</h3>{#each pathLinks as item}<a href={href(item.url)}>{item.label}</a>{/each}</div>
-          <div><h3>Learning center</h3>{#each guideLinks as item}<a href={href(item.url)}>{item.label}</a>{/each}</div>
+          <div><h3>Explore</h3><a href={href('/#programs')}>Programs</a><a href={href('/#library')}>Library</a></div>
+          <div><h3>Learning center</h3><a href={href('/#guide')}>Learning guide</a><a href={href('/#programs')}>All programs</a></div>
           <div><h3>Resources</h3>{#each menus?.footer?.length ? menus.footer : siteLinks as item}<a href={href(item.url)}>{item.label}</a>{/each}</div>
         </div>
         {@render blocks([block])}
