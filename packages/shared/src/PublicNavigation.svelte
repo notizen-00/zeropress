@@ -69,11 +69,12 @@
 {/if}
 
 <style>
+  .zp-navigation{display:flex;align-items:center;width:100%;max-width:none;min-width:0;box-sizing:border-box}
   .menu-image{width:28px;height:28px;object-fit:contain;flex-shrink:0}
   small{display:block;font-size:.8em;font-weight:400}
-  .builder-menu{display:flex;align-items:center;flex-wrap:wrap;gap:16px;position:relative;width:100%}
+  .builder-menu{display:flex;align-items:center;flex-wrap:wrap;gap:16px;position:relative;width:100%;max-width:none;min-width:0;box-sizing:border-box}
   .menu-brand{flex-shrink:0}.menu-brand img{max-width:100%;height:auto;max-height:100px;object-fit:contain}
-  .builder-menu > [data-zp-nav-content]{margin-inline-start:auto}
+  .builder-menu > [data-zp-nav-content]{margin-inline-start:auto;min-width:0}
   .builder-menu[data-layout=center]{justify-content:center}
   .builder-menu[data-layout=center] > [data-zp-nav-content]{margin-inline-start:0}
   .builder-menu[data-layout=right]{flex-direction:row-reverse}
@@ -94,6 +95,7 @@
   .builder-menu dialog{background:var(--menu-panel);color:var(--menu-panel-text)}
   .builder-menu dialog :global(.mega > details[open] > ul){grid-template-columns:1fr;width:100%;max-width:100%}
   @media(max-width:1023px){
+    .zp-navigation{width:100%;max-width:100%}
     .builder-menu :global(.mega > details[open] > ul){position:static;grid-template-columns:1fr;width:100%;max-width:100%}
   }
 
