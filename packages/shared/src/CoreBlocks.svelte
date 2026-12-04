@@ -9,6 +9,7 @@
   } from './theme';
   import { contentPath, slugify, type Dataset } from './index';
   import CoreBlocks from './CoreBlocks.svelte';
+  import CarouselRenderer from './CarouselRenderer.svelte';
   import BlockRenderer from './BlockRenderer.svelte';
   import CustomFieldValues from './CustomFieldValues.svelte';
   import PublicNavigation from './PublicNavigation.svelte';
@@ -187,12 +188,18 @@
                 fetchpriority={p.priority ? 'high' : undefined}
               />{#if p.caption}<figcaption>{p.caption}</figcaption>{/if}
             </figure>{/if}
-        {:else if block.type === 'core/gallery' || block.type === 'core/carousel'}<div
-            class:zp-carousel={block.type === 'core/carousel'}
+        {:else if block.type === 'core/carousel'}<CarouselRenderer
+            {block}
+            {context}
+            {datasets}
+            depth={level}
+            scope={key}
+          />
+        {:else if block.type === 'core/gallery'}<div
             class="zp-gallery"
             style={`--zp-columns:${p.columns || 3}`}
             role="region"
-            aria-label={block.type === 'core/carousel' ? 'Image carousel' : 'Image gallery'}
+            aria-label="Image gallery"
           >
             {#each p.images as image}<a
                 href={url(image.src)}
