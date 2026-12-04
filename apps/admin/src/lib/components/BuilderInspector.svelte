@@ -207,42 +207,6 @@
       </select></label>
     </details>
   {/if}
-  {#if core && matches('Background Background color Background image Gradient Parallax Background image size Background image position Background image repeat Background image blend') }
-    <details class="background-editor">
-      <summary>Background <span class="modified-dot">•</span></summary>
-      <div class="background-tabs" role="tablist" aria-label="Background type">
-        {#each [{id:'color',label:'Color',symbol:'◈'},{id:'gradient',label:'Gradient',symbol:'▧'},{id:'image',label:'Image',symbol:'▣'},{id:'video',label:'Video',symbol:'▷'},{id:'pattern',label:'Pattern',symbol:'▦'},{id:'mask',label:'Mask',symbol:'◐'}] as item}
-          <button type="button" class:active={backgroundTab===item.id} aria-pressed={backgroundTab===item.id} title={item.label} onclick={()=>backgroundTab=item.id}><span>{item.symbol}</span></button>
-        {/each}
-      </div>
-      {#if backgroundTab==='color'}
-        <label>Background Color<div class="unit-input"><input type="color" value={/^#[0-9a-f]{6}$/i.test(backgroundColor)?backgroundColor:'#ffffff'} oninput={e=>setBackground('background-color',e.currentTarget.value)}/><input aria-label="Background color value" value={backgroundColor} placeholder="Choose a color" oninput={e=>setBackground('background-color',e.currentTarget.value)}/></div></label>
-      {:else if backgroundTab==='gradient'}
-        <label>Gradient CSS<input value={backgroundGradient.startsWith('linear-gradient')?backgroundGradient:''} placeholder="linear-gradient(90deg, #254563, #edf3f7)" onchange={e=>setBackground('background-image',e.currentTarget.value)}/></label>
-        <p class="hint">Use CSS linear-gradient syntax. A gradient overlays the background color.</p>
-      {:else if backgroundTab==='image'}
-        <label>Background Image</label>
-        {#if backgroundImage}
-          <div class="background-preview"><img src={backgroundImage} alt="Background preview"/><div><button type="button" onclick={()=>backgroundPicker=true}>Replace Image</button><button type="button" onclick={()=>setBackground('background-image','')}>Remove</button></div></div>
-        {:else}
-          <button type="button" class="background-add" onclick={()=>backgroundPicker=true}><Icon name="plus" size={16}/> Add Background Image</button>
-        {/if}
-        <label class="check-line"><input type="checkbox" checked={backgroundParallax} onchange={e=>setBackground('background-attachment',e.currentTarget.checked?'fixed':'scroll')}/> Use Parallax Effect</label>
-        <label>Background Image Size<select value={backgroundSize} onchange={e=>setBackground('background-size',e.currentTarget.value)}><option value="cover">Cover</option><option value="contain">Contain</option><option value="auto">Actual size</option></select></label>
-        <label>Background Image Position<select value={backgroundPosition} onchange={e=>setBackground('background-position',e.currentTarget.value)}>{#each ['center','top','bottom','left','right','left top','left center','left bottom','right top','right center','right bottom','center top','center bottom'] as option}<option value={option}>{option.replace(/\b\w/g,c=>c.toUpperCase())}</option>{/each}</select></label>
-        <label>Background Image Repeat<select value={backgroundRepeat} onchange={e=>setBackground('background-repeat',e.currentTarget.value)}><option value="no-repeat">No Repeat</option><option value="repeat">Repeat</option><option value="repeat-x">Repeat X (horizontal)</option><option value="repeat-y">Repeat Y (vertical)</option><option value="space">Space</option><option value="round">Round</option></select></label>
-        <label>Background Image Blend<select value={backgroundBlend} onchange={e=>setBackground('background-blend-mode',e.currentTarget.value)}>{#each ['normal','multiply','screen','overlay','darken','lighten','color-dodge','color-burn','hard-light','soft-light','difference','exclusion','hue','saturation','color','luminosity'] as option}<option value={option}>{option.replace(/\b\w/g,c=>c.toUpperCase())}</option>{/each}</select></label>
-      {:else if backgroundTab==='video'}
-        <p class="hint">Video backgrounds are not supported by the current block renderer yet.</p>
-      {:else if backgroundTab==='pattern'}
-        <p class="hint">Pattern backgrounds are not supported by the current block renderer yet.</p>
-      {:else}
-        <p class="hint">Background masks are not supported by the current block renderer yet.</p>
-      {/if}
-      <button type="button" class="background-reset" onclick={clearBackground}>Reset Background</button>
-    </details>
-  {/if}
-  {#if backgroundPicker}<MediaPicker libraryOnly onclose={()=>backgroundPicker=false} onselect={url=>{backgroundPicker=false;setBackground('background-image','',url);}}/>{/if}
   {#if order}<details><summary>Order</summary><div class="order">
     <button disabled={position<1} onclick={()=>onmove(-1)}>Move up</button>
     <button disabled={position>=count-1} onclick={()=>onmove(1)}>Move down</button>
@@ -301,6 +265,42 @@
       {/each}
     </details>
   {/each}
+  {#if core && matches('Background Background color Background image Gradient Parallax Background image size Background image position Background image repeat Background image blend') }
+    <details class="background-editor">
+      <summary>Background <span class="modified-dot">•</span></summary>
+      <div class="background-tabs" role="tablist" aria-label="Background type">
+        {#each [{id:'color',label:'Color',symbol:'◈'},{id:'gradient',label:'Gradient',symbol:'▧'},{id:'image',label:'Image',symbol:'▣'},{id:'video',label:'Video',symbol:'▷'},{id:'pattern',label:'Pattern',symbol:'▦'},{id:'mask',label:'Mask',symbol:'◐'}] as item}
+          <button type="button" class:active={backgroundTab===item.id} aria-pressed={backgroundTab===item.id} title={item.label} onclick={()=>backgroundTab=item.id}><span>{item.symbol}</span></button>
+        {/each}
+      </div>
+      {#if backgroundTab==='color'}
+        <label>Background Color<div class="unit-input"><input type="color" value={/^#[0-9a-f]{6}$/i.test(backgroundColor)?backgroundColor:'#ffffff'} oninput={e=>setBackground('background-color',e.currentTarget.value)}/><input aria-label="Background color value" value={backgroundColor} placeholder="Choose a color" oninput={e=>setBackground('background-color',e.currentTarget.value)}/></div></label>
+      {:else if backgroundTab==='gradient'}
+        <label>Gradient CSS<input value={backgroundGradient.startsWith('linear-gradient')?backgroundGradient:''} placeholder="linear-gradient(90deg, #254563, #edf3f7)" onchange={e=>setBackground('background-image',e.currentTarget.value)}/></label>
+        <p class="hint">Use CSS linear-gradient syntax. A gradient overlays the background color.</p>
+      {:else if backgroundTab==='image'}
+        <label>Background Image</label>
+        {#if backgroundImage}
+          <div class="background-preview"><img src={backgroundImage} alt="Background preview"/><div><button type="button" onclick={()=>backgroundPicker=true}>Replace Image</button><button type="button" onclick={()=>setBackground('background-image','')}>Remove</button></div></div>
+        {:else}
+          <button type="button" class="background-add" onclick={()=>backgroundPicker=true}><Icon name="plus" size={16}/> Add Background Image</button>
+        {/if}
+        <label class="check-line"><input type="checkbox" checked={backgroundParallax} onchange={e=>setBackground('background-attachment',e.currentTarget.checked?'fixed':'scroll')}/> Use Parallax Effect</label>
+        <label>Background Image Size<select value={backgroundSize} onchange={e=>setBackground('background-size',e.currentTarget.value)}><option value="cover">Cover</option><option value="contain">Contain</option><option value="auto">Actual size</option></select></label>
+        <label>Background Image Position<select value={backgroundPosition} onchange={e=>setBackground('background-position',e.currentTarget.value)}>{#each ['center','top','bottom','left','right','left top','left center','left bottom','right top','right center','right bottom','center top','center bottom'] as option}<option value={option}>{option.replace(/\b\w/g,c=>c.toUpperCase())}</option>{/each}</select></label>
+        <label>Background Image Repeat<select value={backgroundRepeat} onchange={e=>setBackground('background-repeat',e.currentTarget.value)}><option value="no-repeat">No Repeat</option><option value="repeat">Repeat</option><option value="repeat-x">Repeat X (horizontal)</option><option value="repeat-y">Repeat Y (vertical)</option><option value="space">Space</option><option value="round">Round</option></select></label>
+        <label>Background Image Blend<select value={backgroundBlend} onchange={e=>setBackground('background-blend-mode',e.currentTarget.value)}>{#each ['normal','multiply','screen','overlay','darken','lighten','color-dodge','color-burn','hard-light','soft-light','difference','exclusion','hue','saturation','color','luminosity'] as option}<option value={option}>{option.replace(/\b\w/g,c=>c.toUpperCase())}</option>{/each}</select></label>
+      {:else if backgroundTab==='video'}
+        <p class="hint">Video backgrounds are not supported by the current block renderer yet.</p>
+      {:else if backgroundTab==='pattern'}
+        <p class="hint">Pattern backgrounds are not supported by the current block renderer yet.</p>
+      {:else}
+        <p class="hint">Background masks are not supported by the current block renderer yet.</p>
+      {/if}
+      <button type="button" class="background-reset" onclick={clearBackground}>Reset Background</button>
+    </details>
+  {/if}
+  {#if backgroundPicker}<MediaPicker libraryOnly onclose={()=>backgroundPicker=false} onselect={url=>{backgroundPicker=false;setBackground('background-image','',url);}}/>{/if}
   {#if core && (groups.length || background)}<details><summary>Theme presets (all devices)</summary>
     {#each groups as group}{#each group.keys as key}{@render styleField(key)}{/each}{/each}
     {#if background}{@render styleField('background')}{/if}
