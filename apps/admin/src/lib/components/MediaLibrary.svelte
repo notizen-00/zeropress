@@ -122,7 +122,7 @@
   <button class="btn" onclick={() => (showUpload = !showUpload)}>Add New Media File</button><input
     class="file-input"
     type="file"
-    accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+    accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heif,image/heic"
     multiple
     bind:this={input}
     onchange={(e) => upload(e.currentTarget.files)}
