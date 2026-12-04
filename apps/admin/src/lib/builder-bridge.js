@@ -101,10 +101,10 @@
     post('computed',{id:selected,values});
   }
   function replayAnimation(){
-    if(!active || !selected || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    if(!active || !selected)return;
     const root=[...document.querySelectorAll('[data-zp-block]')].find(el=>el.dataset.zpBlock===selected);
     if(!root)return;
-    for(const target of root.querySelectorAll(':scope > :not(style)')){
+    for(const target of [root,...root.querySelectorAll('*')]){
       const style=getComputedStyle(target);
       if(style.animationName==='none' || style.animationDuration==='0s')continue;
       target.style.setProperty('animation-name','none','important');

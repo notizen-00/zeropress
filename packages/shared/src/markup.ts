@@ -558,5 +558,5 @@ export function renderMarkupCss(props: ScopedStyles, wrapper = '') {
     )
     .join('');
   const scope = root;
-  return `${scope}{position:relative;isolation:isolate;contain:style}${keyframes}${rules}@media(prefers-reduced-motion:reduce){${scope},${scope} *{animation:none!important;transition:none!important;transform:none!important;translate:none!important;scale:none!important;opacity:1!important;scroll-behavior:auto!important}}`;
+  return `${scope}{position:relative;isolation:isolate;contain:style}${keyframes}${rules}@media(prefers-reduced-motion:reduce){html:not([data-zpb-editing]) ${scope},html:not([data-zpb-editing]) ${scope} *{animation:none!important;transition:none!important;transform:none!important;translate:none!important;scale:none!important;opacity:1!important;scroll-behavior:auto!important}}`;
 }

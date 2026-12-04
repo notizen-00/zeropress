@@ -20,6 +20,7 @@
   let tab=$state('Content'),pseudo=$state('default'), prop=$state('padding'), cssValue=$state(''), error=$state('');
   let backgroundTab=$state('image'),backgroundPicker=$state(false),logoPicker=$state(false);
   let borderSide=$state('all'),radiusLinked=$state(true),marginLinked=$state(false),paddingLinked=$state(true);
+  let spacingOpen=$state(false),borderOpen=$state(false);
   const block=$derived(node.block);
   const core=$derived(isCore(block)?block:null);
   const selector=$derived((core?.type==='core/accordion-item'?'> details > .zp-accordion-content':'> :not(style)')+(pseudo==='default'?'':':'+pseudo));
@@ -382,7 +383,7 @@
     </details>
   {/if}
   {#if spacingVisible}
-    <details class="spacing-controls" open>
+    <details class="spacing-controls" bind:open={spacingOpen}>
       <summary>Spacing <span class="modified-dot">•</span></summary>
       {#each [{kind:'margin',label:'Margin',sides:['top','bottom','left','right']},{kind:'padding',label:'Padding',sides:['top','bottom','left','right']}] as section}
         <section class="spacing-section">
@@ -406,7 +407,7 @@
     </details>
   {/if}
   {#if matches('Border Border Radius Border Styles Border Width Border Color Border Style Top Right Bottom Left All sides') && (!modified || core?.style?.borderRadius!==undefined || ['border-radius','border-top-left-radius','border-top-right-radius','border-bottom-left-radius','border-bottom-right-radius','border-width','border-style','border-color','border-top-width','border-right-width','border-bottom-width','border-left-width','border-top-style','border-right-style','border-bottom-style','border-left-style','border-top-color','border-right-color','border-bottom-color','border-left-color'].some(property=>borderDeclarations[property]))}
-    <details class="border-controls" open>
+    <details class="border-controls" bind:open={borderOpen}>
       <summary>Border <span class="modified-dot">•</span></summary>
       <div class="radius-section">
         <div class="border-section-heading"><span>Border Radius <span class="modified-dot">•</span></span></div>
@@ -515,6 +516,7 @@
         {/each}
       </div>
       {#if animationStyle!=='none'}
+        <button type="button" class="animation-preview-button" onclick={()=>onpatch(block,'animation:replay')}>Preview animation <Icon name="play" size={14}/></button>
         <label>Animation Duration<div class="unit-input"><input type="number" min="0" max="10000" step="50" value={animationDuration} oninput={e=>setAnimation(animationStyle,Number(e.currentTarget.value),animationDelay,animationOpacity)}/><span>ms</span></div></label>
         <label>Animation Delay<div class="unit-input"><input type="number" min="0" max="10000" step="50" value={animationDelay} oninput={e=>setAnimation(animationStyle,animationDuration,Number(e.currentTarget.value),animationOpacity)}/><span>ms</span></div></label>
         <label>Animation Starting Opacity<div class="unit-input"><input type="number" min="0" max="1" step="0.05" value={animationOpacity} oninput={e=>setAnimation(animationStyle,animationDuration,animationDelay,Number(e.currentTarget.value))}/><span>0–1</span></div></label>
@@ -601,6 +603,7 @@
   .animation-grid button span{font-size:19px;line-height:1.2}
   .animation-grid button.active{border-color:var(--accent);background:var(--surface-soft);color:var(--accent)}
   .animation-grid button:hover{border-color:var(--border)}
+  .animation-preview-button{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:34px;margin:0 0 10px;border:1px solid var(--accent);color:var(--accent)}
   .layout-controls{margin-top:8px}
   .layout-controls>label{margin:12px 0}
   .layout-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
