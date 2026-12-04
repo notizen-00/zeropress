@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {fromBlocks,parseBuilder,copyBranch,moveNode,insertBranch,toBlocks} from '../packages/shared/src/builder';
+import {fromBlocks,parseBuilder,copyBranch,moveNode,insertBranch,toBlocks,renderBlockCss} from '../packages/shared/src/builder';
 import {newCoreBlock} from '../packages/shared/src/theme';
 test('builder preserves classic content, stable moves and independent nested clones',()=>{
   const a=newCoreBlock('core/container','section'), b=newCoreBlock('core/paragraph','copy');
@@ -33,3 +33,14 @@ test('background images survive copying with their own scope and must use upload
   }
 });
 
+
+test('template edits preserve nested page content and scoped advanced styles across serialization',()=>{
+  const section=newCoreBlock('core/container','section');
+  section.children=[newCoreBlock('core/post-content','body')];
+  section.appearance={scope:'zp-custom-1111111111111111',rules:[],advanced:{hidden:['phone'],position:'fixed',x:12,fade:[0,100,80]}};
+  const stored=JSON.parse(JSON.stringify(fromBlocks([section])));
+  assert.throws(()=>parseBuilder(stored));
+  assert.deepEqual(toBlocks(parseBuilder(stored,true)),[section]);
+  const css=renderBlockCss(section.appearance);
+  for(const part of ['display:none!important','position:fixed','left:12px','opacity:0.8','animation-timeline:view()'])assert.ok(css.includes(part));
+});

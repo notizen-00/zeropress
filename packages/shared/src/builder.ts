@@ -47,11 +47,11 @@ export function toBlocks(doc: BuilderDocument): Block[] {
   return blocks;
 }
 
-export function parseBuilder(value: unknown): BuilderDocument {
+export function parseBuilder(value: unknown, template = false): BuilderDocument {
   if (!value || typeof value !== 'object' || !('nodes' in value) || !value.nodes ||
       typeof value.nodes !== 'object' || Object.keys(value.nodes).length > 500) throw new Error('Invalid builder document');
   for (const entry of Object.values(value.nodes)) {
-    if (entry?.block && ('children' in entry.block || entry.block.type==='core/post-content'))
+    if (entry?.block && ('children' in entry.block || (!template && entry.block.type==='core/post-content')))
       throw new Error('Use child IDs and page modules in builder documents');
   }
   const doc = schema.parse(value);
@@ -71,8 +71,8 @@ export function copyBranch(doc: BuilderDocument, key: string): BuilderDocument {
   collect(key);
   return structuredClone({schemaVersion: 1, roots: [key], nodes: Object.fromEntries([...included].map(id => [id,doc.nodes[id]]))});
 }
-export function insertBranch(doc: BuilderDocument, branch: BuilderDocument, parent: string|null, index: number) {
-  const source = parseBuilder(branch);
+export function insertBranch(doc: BuilderDocument, branch: BuilderDocument, parent: string|null, index: number, template = false) {
+  const source = parseBuilder(branch, template);
   const ids = new Map(Object.keys(source.nodes).map(key => [key,crypto.randomUUID()]));
   for (const [key, node] of Object.entries(source.nodes)) {
     const fresh = ids.get(key)!;

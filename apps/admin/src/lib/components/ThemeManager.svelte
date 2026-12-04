@@ -29,7 +29,7 @@
     log = $state(''),
     files = $state<Record<string, any>>({}),
     filename = $state('manifest.json'),
-    fileInput: HTMLInputElement,
+    fileInput = $state<HTMLInputElement>(),
     updateId = $state('');
   let importing = $state(false);
   const tab = $derived(page.url.searchParams.get('tab') || 'themes');
@@ -115,7 +115,7 @@
       error = cause.message;
     } finally {
       busy = false;
-      fileInput.value = '';
+      if(fileInput)fileInput.value = '';
       updateId = '';
     }
   }
@@ -180,7 +180,36 @@
     void goto(`/appearance?tab=${target}&theme=${theme.id}`);
   }
 </script>
+{#snippet publicationStatus()}
+{#if job}<div class="publication-status panel">
+    <strong>Publication: {job.activation?.status || job.status}</strong><progress
+      max="100"
+      value={job.progress}
+    ></progress><span
+      >{job.activation?.error || job.reason || 'Building the candidate release…'}</span
+    >{#if ['queued', 'building'].includes(job.status)}<button
+        class="button small"
+        onclick={async () => {
+          try {
+            await send(`v1/builds/${job.jobId}/cancel`, {});
+            job = await api(`v1/builds/${job.jobId}`);
+          } catch (cause: any) {
+            error = cause.message;
+          }
+        }}>Cancel</button
+      >{/if}{#if log}<details>
+        <summary>Build log</summary>
+        <pre>{log}</pre>
+      </details>{/if}
+  </div>{/if}
+{/snippet}
 
+{#if tab === 'editor' && canDesign}
+  {@render publicationStatus()}
+  {#if error}<p role="alert">{error} <a href="/appearance">Back to Appearance</a></p>
+  {:else if draftState}{#key selected}<SiteEditor themeId={selected} initial={draftState} onpublished={published} />{/key}
+  {:else}<p role="status">Opening site editor…</p>{/if}
+{:else}
 <div class="page-heading">
   <div>
     <h1>
@@ -209,7 +238,7 @@
       disabled={busy}
       onclick={() => {
         updateId = '';
-        fileInput.click();
+        fileInput?.click();
       }}>Add theme ZIP</button
     ><button class="button" disabled={busy} onclick={() => (importing = !importing)}
       >Import design</button
@@ -235,27 +264,7 @@
 {#if error}<div class="notice error" role="alert">
     {error}<button class="button small" onclick={load}>Reload</button>
   </div>{/if}
-{#if job}<div class="publication-status panel">
-    <strong>Publication: {job.activation?.status || job.status}</strong><progress
-      max="100"
-      value={job.progress}
-    ></progress><span
-      >{job.activation?.error || job.reason || 'Building the candidate release…'}</span
-    >{#if ['queued', 'building'].includes(job.status)}<button
-        class="button small"
-        onclick={async () => {
-          try {
-            await send(`v1/builds/${job.jobId}/cancel`, {});
-            job = await api(`v1/builds/${job.jobId}`);
-          } catch (cause: any) {
-            error = cause.message;
-          }
-        }}>Cancel</button
-      >{/if}{#if log}<details>
-        <summary>Build log</summary>
-        <pre>{log}</pre>
-      </details>{/if}
-  </div>{/if}
+{@render publicationStatus()}
 {#if loading}<div class="loading-panel" role="status">Loading themes…</div>
 {:else if tab === 'themes'}
   <div class="theme-count">
@@ -327,10 +336,10 @@
           initial={draftState}
           onpublished={published}
         />
-      {:else if tab === 'patterns' || (canDesign && ['editor', 'widgets'].includes(tab))}<SiteEditor
+      {:else if tab === 'patterns' || (canDesign && tab === 'widgets')}<SiteEditor
           themeId={selected}
           initial={draftState}
-          startKind={tab === 'patterns' ? 'patterns' : tab === 'widgets' ? 'widgets' : 'templates'}
+          startKind={tab === 'patterns' ? 'patterns' : 'widgets'}
           onpublished={published}
         />
       {:else if tab === 'files' && canDesign}<div class="theme-files panel">
@@ -348,6 +357,7 @@
               : JSON.stringify(files[filename], null, 2)}</pre>
         </div>{/if}
     {/key}{:else}<p role="status">Loading draft…</p>{/if}
+{/if}
 {/if}
 {#if preview}<div class="modal-backdrop">
     <div
@@ -431,7 +441,7 @@
           disabled={busy}
           onclick={() => {
             updateId = details.id;
-            fileInput.click();
+            fileInput?.click();
           }}>Upload update</button
         >{#if !details.active && !details.id.startsWith('zeropress-')}<button
             class="button danger"

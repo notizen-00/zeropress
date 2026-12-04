@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { advancedCss,type Advanced } from './builder-advanced';
 export const markupTags = [
   'div',
   'section',
@@ -490,12 +491,13 @@ export function renderMarkup(input: unknown, rows: Record<string, unknown>[] = [
 }
 
 type ScopedStyles = {
+  advanced?: Advanced;
   scope: string;
   rules: (z.infer<typeof markupRulesSchema>[number] & { backgroundMedia?: string })[];
   keyframes?: z.infer<typeof markupKeyframesSchema>;
 };
 export function renderBlockCss(appearance: ScopedStyles) {
-  return renderMarkupCss(appearance, '.zp-node');
+  return renderMarkupCss(appearance, '.zp-node') + (appearance.advanced ? advancedCss('.zp-node.'+appearance.scope,appearance.advanced) : '');
 }
 export function renderMarkupCss(props: ScopedStyles, wrapper = '') {
   const names = new Map(

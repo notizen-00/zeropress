@@ -2,7 +2,7 @@
   const script = document.currentScript;
   if (!(script instanceof HTMLScriptElement) || !script.dataset.origin) return;
   const token = script.dataset.channel, origin = script.dataset.origin;
-  let selected = '', modules = new Map(), active = false;
+  let selected = '', modules = new Map(), active = false, template = false;
   /** @type {HTMLElement | null} */
   let editing = null;
   let originalText = '';
@@ -12,8 +12,8 @@
   const post = (action, data) => parent.postMessage({type:'zp-builder',token,action,...data}, origin);
   /** @param {EventTarget | null} target */
   const find = target => {
-    const el = target instanceof Element && target.closest('[data-zp-block]');
-    return el instanceof HTMLElement && el.closest('[data-zp-body] .zp-blocks') && modules.has(el.dataset.zpBlock) ? el : null;
+    const el = target instanceof Element && target.closest('[data-zpb-item]');
+    return el instanceof HTMLElement && modules.has(el.dataset.zpBlock) ? el : null;
   };
   const toolbar=document.createElement('div');
   toolbar.setAttribute('role','toolbar'); toolbar.setAttribute('aria-label','Selected module');
@@ -58,10 +58,10 @@
     toolbar.style.background=getComputedStyle(el).getPropertyValue('--zpb-color');
     toolbar.style.display='flex';
     toolbar.style.left=Math.max(0,Math.min(innerWidth-toolbar.offsetWidth,box.left))+'px';
-    toolbar.style.top=Math.max(0,box.top-toolbar.offsetHeight)+'px';
+    toolbar.style.top=Math.max(0,(box.top>=toolbar.offsetHeight?box.top-toolbar.offsetHeight:box.bottom))+'px';
     addButton.style.display='grid';
     addButton.style.left=Math.max(22,Math.min(innerWidth-22,box.left+box.width/2))+'px';
-    addButton.style.top=Math.max(18,Math.min(innerHeight-18,box.bottom))+'px';
+    addButton.style.top=Math.max(18,Math.min(innerHeight-18,box.bottom+14+(box.top<toolbar.offsetHeight?toolbar.offsetHeight:0)))+'px';
   }
   addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
   document.addEventListener('pointerover',e=>{
@@ -77,12 +77,14 @@
   document.addEventListener('dragover',e=>{if(active && dragging && find(e.target))e.preventDefault();});
   document.addEventListener('drop',e=>{const target=find(e.target)?.dataset.zpBlock;if(active && dragging && target){e.preventDefault();post('drop',{id:dragging,text:target});dragging='';}});
   function mark() {
-    for(const el of document.querySelectorAll('[data-zp-body] .zp-blocks [data-zp-block]')) {
+    for(const el of document.querySelectorAll(template?'[data-zp-block]':'[data-zp-body] .zp-blocks [data-zp-block]')) {
       if (!(el instanceof HTMLElement)) continue;
-      const type=modules.get(el.dataset.zpBlock);
+      const reference=el.parentElement?.closest('[data-zp-reference]');
+      const editable=!template || !reference || reference.dataset.zpBlock==='builder-document';
+      const type=editable && modules.get(el.dataset.zpBlock);
       if(active && type) el.dataset.zpbItem=type==='core/container'?'section':type==='core/columns'?'row':'module';
       else el.removeAttribute('data-zpb-item');
-      el.toggleAttribute('data-zpb-selected', active && selected===el.dataset.zpBlock);
+      el.toggleAttribute('data-zpb-selected', active && !!type && selected===el.dataset.zpBlock);
     }
     place();
   }
@@ -101,8 +103,9 @@
   addEventListener('resize',reportStyle);
   addEventListener('message',event=>{
     if(event.source!==parent || event.origin!==origin || event.data?.token!==token || event.data.type!=='zp-builder-state') return;
-    selected=event.data.selected; modules=new Map(event.data.modules); active=event.data.active;
+    template=event.data.template===true; selected=event.data.selected; modules=new Map(event.data.modules); active=event.data.active;
     if(designSheet.textContent!==event.data.sheet)designSheet.textContent=event.data.sheet;
+    document.documentElement.toggleAttribute('data-zpb-editing',active);
     document.documentElement.toggleAttribute('data-zpb-xray',active && event.data.xray===true);
     if(!active){hovered?.removeAttribute('data-zpb-hover');hovered=null;}
     mark();

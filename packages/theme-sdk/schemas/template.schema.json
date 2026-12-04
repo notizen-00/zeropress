@@ -709,6 +709,7 @@
             "core/pricing",
             "core/faq",
             "core/accordion",
+            "core/accordion-item",
             "core/tabs",
             "core/search",
             "core/carousel",
@@ -820,6 +821,249 @@
             "scope": {
               "type": "string",
               "pattern": "^zp-custom-[a-f0-9]{16}$"
+            },
+            "advanced": {
+              "type": "object",
+              "properties": {
+                "hidden": {
+                  "maxItems": 3,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "phone",
+                      "tablet",
+                      "desktop"
+                    ]
+                  }
+                },
+                "overflowX": {
+                  "type": "string",
+                  "enum": [
+                    "visible",
+                    "hidden",
+                    "scroll",
+                    "auto"
+                  ]
+                },
+                "overflowY": {
+                  "type": "string",
+                  "enum": [
+                    "visible",
+                    "hidden",
+                    "scroll",
+                    "auto"
+                  ]
+                },
+                "position": {
+                  "type": "string",
+                  "enum": [
+                    "relative",
+                    "absolute",
+                    "fixed"
+                  ]
+                },
+                "origin": {
+                  "type": "string",
+                  "enum": [
+                    "top left",
+                    "top center",
+                    "top right",
+                    "center left",
+                    "center center",
+                    "center right",
+                    "bottom left",
+                    "bottom center",
+                    "bottom right"
+                  ]
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "zIndex": {
+                  "type": "integer",
+                  "minimum": -99999,
+                  "maximum": 99999
+                },
+                "sticky": {
+                  "type": "string",
+                  "enum": [
+                    "top",
+                    "bottom",
+                    "both"
+                  ]
+                },
+                "stickyTop": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "stickyBottom": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "trigger": {
+                  "type": "string",
+                  "enum": [
+                    "top",
+                    "middle",
+                    "bottom"
+                  ]
+                },
+                "timeline": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "enum": [
+                      "vertical",
+                      "horizontal",
+                      "fade",
+                      "scale",
+                      "rotate",
+                      "blur"
+                    ]
+                  },
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      }
+                    ],
+                    "additionalItems": false,
+                    "minItems": 4,
+                    "maxItems": 4
+                  }
+                },
+                "vertical": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "horizontal": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "fade": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "scale": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "rotate": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "blur": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              },
+              "additionalProperties": false
             },
             "rules": {
               "maxItems": 200,

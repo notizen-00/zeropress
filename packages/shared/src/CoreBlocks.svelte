@@ -96,6 +96,7 @@
       <div
         class={`zp-node ${block.appearance?.scope || ''} ${semanticClass ? '' : block.className || ''}`}
         data-zp-block={block.id}
+        data-zp-reference={['core/template-part','core/pattern','core/widget-area','core/post-content'].includes(block.type) ? '' : undefined}
         data-zp-full-section={block.type === 'core/container' && block.style?.width === 'full' ? '' : undefined}
         data-zp-wide-section={block.type === 'core/container' && block.style?.width === 'wide' ? '' : undefined}
         data-zp-body={block.type === 'core/post-content' ? '' : undefined}

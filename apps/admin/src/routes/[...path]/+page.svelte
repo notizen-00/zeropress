@@ -298,6 +298,8 @@
       void refresh();
     }}
   />
+{:else if section === 'appearance' && page.url.searchParams.get('tab') === 'editor' && ['administrator','designer'].includes(session.user.role)}
+  <ThemeManager onupdate={refresh} />
 {:else if section === 'builder' && segments.length === 2}
   {#key segments[1]}{#await import('$lib/components/VisualBuilder.svelte')}<p role="status">Opening visual builder…</p>{:then component}<component.default contentId={segments[1]} />{/await}{/key}
 {:else}

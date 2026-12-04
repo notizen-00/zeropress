@@ -79,7 +79,7 @@
     }else if(!rule.backgroundMedia && !Object.keys(rule.declarations).length)next.splice(index,1);
     const appearance={...block.appearance,scope:block.appearance?.scope || 'zp-custom-'+crypto.randomUUID().replaceAll('-','').slice(0,16),rules:next};
     if(!blockAppearanceSchema.safeParse(appearance).success){error='This style cannot be saved. Use a supported CSS value or an image from the media library.';return;}
-    onpatch({...block,appearance: next.length || appearance.keyframes?.length ? appearance : undefined},[device,pseudo,property].join(':'));
+    onpatch({...block,appearance: appearance.advanced || next.length || appearance.keyframes?.length ? appearance : undefined},[device,pseudo,property].join(':'));
   }
   const animationValue=$derived(rules[index]?.declarations['animation-name']||'');
   const animationStyle=$derived(animationValue.startsWith('zp-')?animationValue.slice(3):'none');
@@ -122,9 +122,9 @@
     const appearance={...block.appearance,scope:block.appearance?.scope||'zp-custom-'+crypto.randomUUID().replaceAll('-','').slice(0,16),rules:next,keyframes:keyframes.length?keyframes:undefined};
     if(!blockAppearanceSchema.safeParse(appearance).success){error='Animation settings could not be saved.';return;}
     error='';
-    onpatch({...block,appearance:next.length||keyframes.length?appearance:undefined},'animation:'+effect);
+    onpatch({...block,appearance:appearance.advanced||next.length||keyframes.length?appearance:undefined},'animation:'+effect);
   }
-  const backgroundIndex=$derived(rules.findLastIndex(r=>r.selector==='' && (query?r.conditions?.length===1 && r.conditions[0].type==='media' && r.conditions[0].query===query:!r.conditions?.length)));
+  const backgroundIndex=$derived(rules.findLastIndex(r=>(r.selector===selector || (pseudo==='default' && r.selector==='')) && (query?r.conditions?.length===1 && r.conditions[0].type==='media' && r.conditions[0].query===query:!r.conditions?.length)));
   const backgroundRule=$derived(backgroundIndex<0?undefined:rules[backgroundIndex]);
   const backgroundImage=$derived(backgroundRule?.backgroundMedia||'');
   const backgroundColor=$derived(backgroundRule?.declarations['background-color']||'');
@@ -138,23 +138,45 @@
     error='';
     if(value && !CSS.supports(property,value)){error='Enter a valid value for '+property+'.';return;}
     const next=structuredClone($state.snapshot(rules));
-    const rule=next[backgroundIndex] || {selector:'',declarations:{},...(query?{conditions:[{type:'media' as const,query}]}:{})};
+    const rule=next[backgroundIndex] || {selector,declarations:{},...(query?{conditions:[{type:'media' as const,query}]}:{})};
+    if(!rule.selector && Object.keys(rule.declarations).every(key=>key.startsWith('background')))rule.selector=selector;
     if(property==='background-image'){if(media)rule.backgroundMedia=media;else delete rule.backgroundMedia;}
     if(value)rule.declarations[property]=value;else delete rule.declarations[property];
     if(backgroundIndex<0){
       if(!media&&!value)return;
-      next.push(rule);
+      const before=query?-1:next.findIndex(r=>r.selector===selector && r.conditions?.length);
+      next.splice(before<0?next.length:before,0,rule);
     }else if(!rule.backgroundMedia&&!Object.keys(rule.declarations).length)next.splice(backgroundIndex,1);
     const appearance={...block.appearance,scope:block.appearance?.scope||'zp-custom-'+crypto.randomUUID().replaceAll('-','').slice(0,16),rules:next};
     if(!blockAppearanceSchema.safeParse(appearance).success){error='Background settings could not be saved.';return;}
-    onpatch({...block,appearance:next.length||appearance.keyframes?.length?appearance:undefined},'background:'+property);
+    onpatch({...block,appearance:appearance.advanced||next.length||appearance.keyframes?.length?appearance:undefined},'background:'+property);
   }
   function clearBackground(){
     const next=structuredClone($state.snapshot(rules));
-    if(backgroundIndex>=0)next.splice(backgroundIndex,1);
+    if(backgroundIndex>=0){
+      const rule=next[backgroundIndex];
+      delete rule.backgroundMedia;
+      for(const key of Object.keys(rule.declarations))if(key.startsWith('background'))delete rule.declarations[key];
+      if(!Object.keys(rule.declarations).length)next.splice(backgroundIndex,1);
+    }
     const appearance={...block.appearance,scope:block.appearance?.scope||'zp-custom-'+crypto.randomUUID().replaceAll('-','').slice(0,16),rules:next};
-    onpatch({...block,appearance:next.length||appearance.keyframes?.length?appearance:undefined},'background:reset');
+    onpatch({...block,appearance:appearance.advanced||next.length||appearance.keyframes?.length?appearance:undefined},'background:reset');
   }
+  type Advanced = NonNullable<NonNullable<Block['appearance']>['advanced']>;
+  const advanced=$derived(block.appearance?.advanced || {} as Advanced);
+  function setAdvanced(key:keyof Advanced,value:unknown){
+    const settings={...advanced,[key]:value};
+    if(value===undefined)delete settings[key];
+    const appearance={...block.appearance,scope:block.appearance?.scope||'zp-custom-'+crypto.randomUUID().replaceAll('-','').slice(0,16),rules,advanced:settings};
+    const result=blockAppearanceSchema.safeParse(appearance);
+    if(!result.success){error='Enter a value within the supported range.';return;}
+    error='';onpatch({...block,appearance:result.data},'advanced:'+key);
+  }
+  const effects=[
+    ['vertical','Vertical motion (vh)',[4,0,-4]],['horizontal','Horizontal motion (vw)',[4,0,-4]],
+    ['fade','Fade (%)',[0,100,100]],['scale','Scale (%)',[70,100,100]],
+    ['rotate','Rotate (degrees)',[90,0,0]],['blur','Blur (px)',[10,0,0]],
+  ] as const;
   function rich(element:HTMLElement) {
     const editor=new Editor({element,extensions:[StarterKit.configure({link:{openOnClick:false},trailingNode:false}),Image],content:$state.snapshot(block.props.doc),onUpdate:({editor})=>onpatch({...block,props:{...block.props,doc:editor.getJSON()}})});
     $effect(()=>{const content=block.props.doc; if(content && JSON.stringify(content)!==JSON.stringify(editor.getJSON())) editor.commands.setContent($state.snapshot(content),{emitUpdate:false});});
@@ -265,21 +287,21 @@
       {/each}
     </details>
   {/each}
-  {#if core && matches('Background Background color Background image Gradient Parallax Background image size Background image position Background image repeat Background image blend') }
-    <details class="background-editor">
+  {#if matches('Background Background color Background image Gradient Parallax Background image size Background image position Background image repeat Background image blend') }
+    <details class="background-editor" open={!!term}>
       <summary>Background <span class="modified-dot">•</span></summary>
-      <div class="background-tabs" role="tablist" aria-label="Background type">
-        {#each [{id:'color',label:'Color',symbol:'◈'},{id:'gradient',label:'Gradient',symbol:'▧'},{id:'image',label:'Image',symbol:'▣'},{id:'video',label:'Video',symbol:'▷'},{id:'pattern',label:'Pattern',symbol:'▦'},{id:'mask',label:'Mask',symbol:'◐'}] as item}
-          <button type="button" class:active={backgroundTab===item.id} aria-pressed={backgroundTab===item.id} title={item.label} onclick={()=>backgroundTab=item.id}><span>{item.symbol}</span></button>
+      <div class="background-tabs" role="group" aria-label="Background type">
+        {#each [{id:'color',label:'Color',symbol:'◈'},{id:'gradient',label:'Gradient',symbol:'▧'},{id:'image',label:'Image',symbol:'▣'}] as item}
+          <button type="button" class:active={backgroundTab===item.id} aria-pressed={backgroundTab===item.id} aria-label={item.label} title={item.label} onclick={()=>backgroundTab=item.id}><span>{item.symbol}</span></button>
         {/each}
       </div>
       {#if backgroundTab==='color'}
-        <label>Background Color<div class="unit-input"><input type="color" value={/^#[0-9a-f]{6}$/i.test(backgroundColor)?backgroundColor:'#ffffff'} oninput={e=>setBackground('background-color',e.currentTarget.value)}/><input aria-label="Background color value" value={backgroundColor} placeholder="Choose a color" oninput={e=>setBackground('background-color',e.currentTarget.value)}/></div></label>
+        <label>Background Color<div class="unit-input"><input type="color" aria-label="Pick background color" value={/^#[0-9a-f]{6}$/i.test(backgroundColor)?backgroundColor:'#ffffff'} oninput={e=>setBackground('background-color',e.currentTarget.value)}/><input aria-label="Background color value" value={backgroundColor} placeholder="Choose a color" oninput={e=>setBackground('background-color',e.currentTarget.value)}/></div></label>
       {:else if backgroundTab==='gradient'}
         <label>Gradient CSS<input value={backgroundGradient.startsWith('linear-gradient')?backgroundGradient:''} placeholder="linear-gradient(90deg, #254563, #edf3f7)" onchange={e=>setBackground('background-image',e.currentTarget.value)}/></label>
         <p class="hint">Use CSS linear-gradient syntax. A gradient overlays the background color.</p>
       {:else if backgroundTab==='image'}
-        <label>Background Image</label>
+        <span>Background Image</span>
         {#if backgroundImage}
           <div class="background-preview"><img src={backgroundImage} alt="Background preview"/><div><button type="button" onclick={()=>backgroundPicker=true}>Replace Image</button><button type="button" onclick={()=>setBackground('background-image','')}>Remove</button></div></div>
         {:else}
@@ -290,12 +312,6 @@
         <label>Background Image Position<select value={backgroundPosition} onchange={e=>setBackground('background-position',e.currentTarget.value)}>{#each ['center','top','bottom','left','right','left top','left center','left bottom','right top','right center','right bottom','center top','center bottom'] as option}<option value={option}>{option.replace(/\b\w/g,c=>c.toUpperCase())}</option>{/each}</select></label>
         <label>Background Image Repeat<select value={backgroundRepeat} onchange={e=>setBackground('background-repeat',e.currentTarget.value)}><option value="no-repeat">No Repeat</option><option value="repeat">Repeat</option><option value="repeat-x">Repeat X (horizontal)</option><option value="repeat-y">Repeat Y (vertical)</option><option value="space">Space</option><option value="round">Round</option></select></label>
         <label>Background Image Blend<select value={backgroundBlend} onchange={e=>setBackground('background-blend-mode',e.currentTarget.value)}>{#each ['normal','multiply','screen','overlay','darken','lighten','color-dodge','color-burn','hard-light','soft-light','difference','exclusion','hue','saturation','color','luminosity'] as option}<option value={option}>{option.replace(/\b\w/g,c=>c.toUpperCase())}</option>{/each}</select></label>
-      {:else if backgroundTab==='video'}
-        <p class="hint">Video backgrounds are not supported by the current block renderer yet.</p>
-      {:else if backgroundTab==='pattern'}
-        <p class="hint">Pattern backgrounds are not supported by the current block renderer yet.</p>
-      {:else}
-        <p class="hint">Background masks are not supported by the current block renderer yet.</p>
       {/if}
       <button type="button" class="background-reset" onclick={clearBackground}>Reset Background</button>
     </details>
@@ -313,7 +329,7 @@
   {#if matches('Animation Animation Style Fade Slide Bounce Zoom Flip Fold Roll None Duration Delay Starting Opacity') }
     <details class="layout-controls animation-controls">
       <summary>Animation <span class="modified-dot">•</span></summary>
-      <label>Animation Style</label>
+      <span>Animation Style</span>
       <div class="animation-grid">
         {#each [{value:'none',label:'None',symbol:'⊘'},{value:'fade',label:'Fade',symbol:'▦'},{value:'slide',label:'Slide',symbol:'⇥'},{value:'bounce',label:'Bounce',symbol:'⌁'},{value:'zoom',label:'Zoom',symbol:'⊡'},{value:'flip',label:'Flip',symbol:'◧'},{value:'fold',label:'Fold',symbol:'◩'},{value:'roll',label:'Roll',symbol:'◎'}] as option}
           <button type="button" class:active={animationStyle===option.value} aria-pressed={animationStyle===option.value} onclick={()=>setAnimation(option.value)}><span>{option.symbol}</span>{option.label}</button>
@@ -329,9 +345,44 @@
   {/if}
 {:else if tab==='Advanced'}
   {@const classes=core && matches('CSS classes') && (!modified||core.className)}
+  {#if matches('Visibility Disable On Horizontal overflow Vertical overflow')}
+    <details><summary>Visibility</summary>
+      <fieldset><legend>Disable on</legend>{#each ['phone','tablet','desktop'] as const as d}
+        <label><input type="checkbox" checked={advanced.hidden?.includes(d)} onchange={e=>setAdvanced('hidden',e.currentTarget.checked?[...(advanced.hidden||[]),d]:advanced.hidden?.filter(item=>item!==d))}/>{fieldLabel(d)}</label>
+      {/each}</fieldset>
+      {#each ['overflowX','overflowY'] as const as k}
+        <label>{k==='overflowX'?'Horizontal':'Vertical'} overflow<select value={advanced[k]||''} onchange={e=>setAdvanced(k,e.currentTarget.value||undefined)}><option value="">Default</option>{#each ['visible','hidden','scroll','auto'] as v}<option>{v}</option>{/each}</select></label>
+      {/each}
+    </details>
+  {/if}
+  {#if matches('Position Location Origin Offset Z Index')}
+    <details><summary>Position</summary><label>Position<select aria-label="Position" value={advanced.position||''} onchange={e=>setAdvanced('position',e.currentTarget.value||undefined)}><option value="">Default</option>{#each ['relative','absolute','fixed'] as v}<option>{v}</option>{/each}</select></label>
+      {#if advanced.position}<label>Offset origin<select value={advanced.origin||'top left'} onchange={e=>setAdvanced('origin',e.currentTarget.value)}>{#each ['top','center','bottom'] as v}{#each ['left','center','right'] as h}<option>{v} {h}</option>{/each}{/each}</select></label>
+      {#each ['x','y'] as const as k}<label>{k==='x'?'Horizontal':'Vertical'} offset (px)<input type="number" value={advanced[k]??0} onchange={e=>setAdvanced(k,e.currentTarget.valueAsNumber||0)}/></label>{/each}{/if}
+      <label>Z index<input type="number" value={advanced.zIndex??''} onchange={e=>setAdvanced('zIndex',e.currentTarget.value?e.currentTarget.valueAsNumber:undefined)}/></label>
+    </details>
+  {/if}
+  {#if matches('Scroll Effects Sticky Position Motion Effect Trigger Vertical Horizontal Fade Scale Rotate Blur')}
+    <details><summary>Scroll Effects</summary>
+      <label>Sticky position<select value={advanced.sticky||''} onchange={e=>setAdvanced('sticky',e.currentTarget.value||undefined)}><option value="">None</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="both">Top and bottom</option></select></label>
+      {#if advanced.sticky}{#each ['stickyTop','stickyBottom'] as const as k}{#if advanced.sticky==='both'||(k==='stickyTop')===(advanced.sticky==='top')}<label>{fieldLabel(k)} offset (px)<input type="number" value={advanced[k]??0} onchange={e=>setAdvanced(k,e.currentTarget.valueAsNumber||0)}/></label>{/if}{/each}{/if}
+      {#each effects as [key,label,defaults]}
+        <label><input type="checkbox" checked={!!advanced[key]} onchange={e=>setAdvanced(key,e.currentTarget.checked?[...defaults]:undefined)}/>{label}</label>
+        {#if advanced[key]}{#each ['Start','Middle','End'] as phase,i}<label>{phase}<input type="number" value={advanced[key]?.[i]} onchange={e=>setAdvanced(key,advanced[key]?.map((v,j)=>i===j?e.currentTarget.valueAsNumber:v))}/></label>{/each}
+          {@const stops=advanced.timeline?.[key]||[0,50,50,100]}
+          <fieldset><legend>Viewport timeline (%)</legend>
+            {#each ['Start','Middle starts','Middle ends','End'] as phase,i}
+              <label>{phase}<input type="number" min="0" max="100" value={stops[i]} onchange={e=>setAdvanced('timeline',{...advanced.timeline,[key]:stops.map((v,j)=>i===j?e.currentTarget.valueAsNumber:v)})}/></label>
+            {/each}
+          </fieldset>
+        {/if}
+      {/each}
+      <label>Motion effect trigger<select value={advanced.trigger||'middle'} onchange={e=>setAdvanced('trigger',e.currentTarget.value)}>{#each ['top','middle','bottom'] as v}<option>{v}</option>{/each}</select></label>
+    </details>
+  {/if}
   {#if classes && core}<details><summary>CSS classes</summary><label>CSS classes<input value={core.className||''} onchange={e=>onpatch({...core,className:e.currentTarget.value})}/></label></details>{/if}
   {#if meta}<details><summary>Meta</summary>{@render layerName()}</details>{/if}
-  {#if matches('Module ID') && !modified}<p>Module ID <code>{block.id}</code></p>{:else if !meta && !classes}<p>No matching settings.</p>{/if}
+  {#if matches('Module ID') && !modified}<p>Module ID <code>{block.id}</code></p>{/if}
 {:else}<p>This classic block uses the active theme’s styles.</p>{/if}
 {#if error}<p role="alert">{error}</p>{/if}
 {#snippet designField(field: DesignField)}
@@ -358,7 +409,7 @@
   details[open]>summary{color:var(--accent)}details[open]>summary::before{transform:rotate(90deg)}
   label{display:grid;gap:5px;margin:8px 0;font-size:12px}input,select{width:100%;min-width:0}
   .scope,.scope label{display:flex;align-items:center;gap:8px}.scope{justify-content:space-between;font-size:12px}
-  .background-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:1px solid var(--border);margin:4px 0 14px}
+  .background-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--border);margin:4px 0 14px}
   .background-tabs button{display:grid;place-items:center;min-height:36px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--muted);font-size:19px}
   .background-tabs button.active{border-bottom-color:var(--accent);color:var(--accent)}
   .background-add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:125px;border:1px solid var(--border);border-radius:4px;background:var(--field);color:var(--ink)}
@@ -386,7 +437,8 @@
   details :global(.block-fields){gap:6px}
   details :global(.block-fields textarea){min-height:54px;height:54px;resize:vertical}
   .order{display:flex;gap:6px}.order button,.child{padding:5px 8px}
-  .hint{margin:0 0 8px;color:var(--muted);font-size:12px;line-height:1.5}\n  .child{display:flex;align-items:center;justify-content:space-between;width:100%;margin:4px 0}
+  .hint{margin:0 0 8px;color:var(--muted);font-size:12px;line-height:1.5}
+  .child{display:flex;align-items:center;justify-content:space-between;width:100%;margin:4px 0}
   code{overflow-wrap:anywhere}.rich{border:1px solid var(--border);padding:10px}.rich :global(.tiptap){min-height:100px;outline-offset:3px}
 </style>
 

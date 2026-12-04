@@ -107,7 +107,7 @@
   function toggleInspector(){if(matchMedia('(max-width: 900px)').matches && (panel || !mobileInspector)) {panel='';mobileInspector=true;inspect=true;} else {inspect=!inspect;mobileInspector=inspect;}}
   function stage(label:string,fn:(next:BuilderDocument)=>void,coalesce=''){
     try{
-      const next=structuredClone(doc);fn(next);parseBuilder(next);
+      const next=structuredClone(doc);fn(next);parseBuilder(next,!!themeSource);
       checkpoint(label,coalesce);doc=next;
       if(!doc.nodes[selected]) selected='';
       change();
@@ -134,7 +134,10 @@
     clearTimeout(timer);busy=true;const sent=sequence;message='Saving…';
     try{
       if(themeSource && customization){
-        const draft=themeDraftSchema.parse(customization);
+        const draft=themeDraftSchema.parse({
+          ...customization,
+          [kind]: {...customization[kind], [documentId]: kind==='widgets' ? toBlocks(doc) : {...documents[documentId],name:title,blocks:toBlocks(doc)}},
+        });
         const r=await send('v1/themes/'+themeSource.themeId+'/settings',{revision,draft},'PATCH');
         revision=r.revision;themeDraft=draft;
         if(action==='publish'){
@@ -174,10 +177,7 @@
   function openDocument(){
     const current=documents[documentId];
     if(!current){doc=fromBlocks([]);title=documentId||'Document';return;}
-    // Theme templates may contain page-only placeholders from older theme drafts.
-    // They are not editable builder modules; remove them before opening the document.
-    const editableBlocks = current.blocks.filter((block) => block.type !== 'core/post-content');
-    doc=fromBlocks(editableBlocks);title=current.name;
+    doc=fromBlocks($state.snapshot(current.blocks));title=current.name;
     dirty=false;conflict=false;past=[];future=[];selected='';error='';message='Saved';
     try{recovery=JSON.parse(sessionStorage.getItem(cache)||'null');library=JSON.parse(localStorage.getItem(libKey)||'[]').slice(0,20);}catch{}
   }
@@ -196,7 +196,7 @@
   function add(branch:BuilderDocument,where:'default'|'before'|'after'|'inside'='default'){
     let added='';const p=node && (where==='inside'||(where==='default' && isContainer(node.block)))?selected:parent;
     const list=siblings(doc,p),at=p===selected||!node?list.length:list.indexOf(selected)+(where==='before'?0:1);
-    stage('Insert module',next=>{added=insertBranch(next,branch,p,at);});if(doc.nodes[added]) pick(added);
+    stage('Insert module',next=>{added=insertBranch(next,branch,p,at,!!themeSource);});if(doc.nodes[added]) pick(added);
   }
   function insert(type:CoreBlockType){
     const block=newCoreBlock(type,crypto.randomUUID());
@@ -278,10 +278,10 @@
     }
   }
   async function show(name:string){panel=panel===name?'':name;mobileInspector=false;search='';if(panel==='History'&&!themeSource)try{history=await api(route+'/revisions');}catch(e:any){error=e.message;}}
-  function takeLayout(data:BuilderDocument,name:string,replace=false){stage(name,next=>{if(replace){next.nodes={};next.roots=[];}insertBranch(next,data,null,next.roots.length);});}
+  function takeLayout(data:BuilderDocument,name:string,replace=false){stage(name,next=>{if(replace){next.nodes={};next.roots=[];}insertBranch(next,data,null,next.roots.length,!!themeSource);});}
   function keep(){if(!node)return;const name=prompt('Name this reusable layout',label(selected))?.trim();if(!name)return;try{const next=[{name:name.slice(0,100),doc:copyBranch(doc,selected)},...library].slice(0,20);localStorage.setItem(libKey,JSON.stringify(next));library=next;message='Saved to layout library';}catch{error='This browser could not save the layout.';}}
   function exportLayout(){const url=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=(item?.slug||'page')+'.layout.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  async function importLayout(file?:File){if(!file)return;try{if(file.size>1000000)throw new Error('Layout exceeds 1 MB');takeLayout(parseBuilder(JSON.parse(await file.text())),'Import layout');}catch(e:any){error=e.message;}}
+  async function importLayout(file?:File){if(!file)return;try{if(file.size>1000000)throw new Error('Layout exceeds 1 MB');takeLayout(parseBuilder(JSON.parse(await file.text()),!!themeSource),'Import layout');}catch(e:any){error=e.message;}}
   async function restore(r:number){try{const old=await api(route+'/revisions/'+r);stage('Restore revision',next=>{Object.assign(next,parseBuilder(old.document));});title=old.title;change();}catch(e:any){error=e.message;}}
   function keys(e:KeyboardEvent){
     if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){e.preventDefault();void save('save');return;}
@@ -329,14 +329,14 @@
   <div class="page-actions">
     <span class="status" role="status">{message}</span>
     <div class="undo">{@render icon('undo','Undo',()=>travel(),!past.length)}{@render icon('redo','Redo',()=>travel(true),!future.length)}</div>
-    <a href={themeSource?'/appearance':'/pages/'+contentId} title="Exit to page editor" aria-label="Exit to page editor">Exit</a>
+    <a href={themeSource?'/appearance':'/pages/'+contentId} title={themeSource?"Exit to Appearance":"Exit to page editor"} aria-label={themeSource?"Exit to Appearance":"Exit to page editor"}>Exit</a>
     <button aria-label={preview?'Exit preview':'Preview page'} aria-pressed={preview} onclick={()=>preview=!preview}>{preview?'Exit preview':'Preview'}</button>
     <div class="save-group"><button aria-label="Save draft" disabled={!ready||busy||conflict} onclick={()=>save('save')}>Save</button><button aria-label="Save options" popovertarget="builder-save-menu" disabled={!ready||busy||conflict}><Icon name="down" size={13}/></button>
     <div popover="auto" id="builder-save-menu"><button disabled={!ready||busy||conflict} onclick={e=>{e.currentTarget.parentElement?.hidePopover();void save(publishable?'publish':'review');}}>{publishable?'Publish':'Submit for review'}</button></div></div>
   </div>
 </header>
 {#if error}<div class="notice" role="alert">{error} {#if conflict}<button onclick={exportLayout}>Download my layout</button><button onclick={load}>Reload latest</button>{:else if dirty}<button onclick={()=>save('save')}>Retry save</button>{/if}</div>{/if}
-{#if recovery}<div class="notice">Unsaved layout found in this tab. <button onclick={()=>{try{const restored=parseBuilder(recovery.doc);checkpoint('Recover layout');doc=restored;title=recovery.title;recovery=null;change();}catch(e:any){error=e.message;}}}>Recover layout</button><button onclick={()=>{recovery=null;sessionStorage.removeItem(cache);}}>Dismiss</button></div>{/if}
+{#if recovery}<div class="notice">Unsaved layout found in this tab. <button onclick={()=>{try{const restored=parseBuilder(recovery.doc,!!themeSource);checkpoint('Recover layout');doc=restored;title=recovery.title;recovery=null;change();}catch(e:any){error=e.message;}}}>Recover layout</button><button onclick={()=>{recovery=null;sessionStorage.removeItem(cache);}}>Dismiss</button></div>{/if}
 {#if ready}
 <div class="builder-body">
 {#if !preview}<nav aria-label="Builder tools">
@@ -367,7 +367,7 @@
 </aside>{/if}{/if}
 <main aria-label="Page canvas" bind:clientWidth={canvasWidth}>
 {#if wire && !preview}<section class="wire"><h2>Page wireframe</h2>{@render tree(doc.roots)}</section>
-{:else if ready && theme}<ThemePreview themeId={theme} draft={!!themeSource} customization={previewCustomization} templateId={themeSource ? previewTemplate || 'builder-preview' : undefined} content={themeSource ? undefined : content} contentId={themeSource ? undefined : contentId} {width} {zoom} fill builder={{active:!preview,selected,modules,xray,viewport,sheet,onaction:canvas,oncomputed:(id,values)=>{computed.id=id;computed.values=values;}}} onescape={()=>{preview=false;contextMenu?.hidePopover();}}/>{/if}
+{:else if ready && theme}{#key themeSource ? kind+":"+documentId : contentId}<ThemePreview themeId={theme} draft={!!themeSource} customization={previewCustomization} templateId={themeSource ? previewTemplate || 'builder-preview' : undefined} content={themeSource ? undefined : content} contentId={themeSource ? undefined : contentId} {width} {zoom} fill builder={{template:!!themeSource,active:!preview,selected,modules,xray,viewport,sheet,onaction:canvas,oncomputed:(id,values)=>{computed.id=id;computed.values=values;}}} onescape={()=>{preview=false;contextMenu?.hidePopover();}}/>{/key}{/if}
 {#if !preview && !doc.roots.length}<button class="first-section" onclick={()=>void show('Layouts')}><Icon name="plus" size={16}/> Add section</button>{/if}
 </main>
 {#if !preview && inspect}<aside class="inspector" class:mobile-open={mobileInspector} aria-label="Settings panel">

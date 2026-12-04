@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { advancedSchema } from '../../shared/src/builder-advanced';
 import {
   markupPropsSchema,
   markupRulesSchema,
@@ -834,6 +835,7 @@ export const blockStyleSchema = z
 export const blockAppearanceSchema = z
   .object({
     scope: z.string().regex(/^zp-custom-[a-f0-9]{16}$/),
+    advanced: advancedSchema.optional(),
     rules: markupRulesSchema.element.extend({
       backgroundMedia: z.string().max(200).regex(/^\/uploads\/[\w-]+\.(?:webp|png|jpe?g|gif|avif|svg)$/i).optional(),
     }).array().max(200),
