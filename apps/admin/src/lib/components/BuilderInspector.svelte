@@ -137,7 +137,15 @@
     design(property,value,media);
   }
   function clearBackground(){
-    for(const property of ['background-color','background-image','background-size','background-position','background-repeat','background-blend-mode','background-attachment']) setBackground(property,'');
+    const next=structuredClone($state.snapshot(rules));
+    if(index>=0){
+      const rule=next[index];
+      for(const property of ['background-color','background-image','background-size','background-position','background-repeat','background-blend-mode','background-attachment']) delete rule.declarations[property];
+      delete rule.backgroundMedia;
+      if(!Object.keys(rule.declarations).length)next.splice(index,1);
+    }
+    const appearance={...block.appearance,scope:block.appearance?.scope||'zp-custom-'+crypto.randomUUID().replaceAll('-','').slice(0,16),rules:next};
+    onpatch({...block,appearance:next.length||appearance.keyframes?.length?appearance:undefined},'background:reset');
   }
   function rich(element:HTMLElement) {
     const editor=new Editor({element,extensions:[StarterKit.configure({link:{openOnClick:false},trailingNode:false}),Image],content:$state.snapshot(block.props.doc),onUpdate:({editor})=>onpatch({...block,props:{...block.props,doc:editor.getJSON()}})});
