@@ -238,15 +238,17 @@
       const title = xmlValue(item, 'title') || 'Untitled';
       const rawSlug = xmlValue(item, 'wp:post_name') || title.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       const slug = rawSlug.slice(0, 160) || ('imported-' + crypto.randomUUID().slice(0, 8));
-      const categories = [...item.getElementsByTagName('category')]
-        .filter((term) => ['category', 'post_tag'].includes(term.getAttribute('domain') || ''))
+      const terms = [...item.getElementsByTagName('category')];
+      const categories = terms.filter((term) => term.getAttribute('domain') === 'category')
+        .map((term) => term.textContent?.trim() || '').filter(Boolean);
+      const tags = terms.filter((term) => term.getAttribute('domain') === 'post_tag')
         .map((term) => term.textContent?.trim() || '').filter(Boolean);
       return [{
         type: wpType, title: title.slice(0, 200), slug, status: 'draft',
         excerpt: xmlValue(item, 'excerpt:encoded').replace(/<[^>]*>/g, '').slice(0, 1000),
         blocks: wordpressBlocks(xmlValue(item, 'content:encoded')),
         customFields: {}, featuredImage: '', template: '',
-        categories: [...new Set(categories)].slice(0, 20), tags: [],
+        categories: [...new Set(categories)].slice(0, 20), tags: [...new Set(tags)].slice(0, 50),
         seoTitle: '', seoDescription: '', parentId: null, scheduledAt: null,
       }];
     });
