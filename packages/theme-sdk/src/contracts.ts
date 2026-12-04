@@ -869,7 +869,10 @@ export const blockStyleSchema = z
     borderRadius: z.enum(['small', 'medium', 'large']).optional(),
     textAlign: z.enum(['left', 'center', 'right']).optional(),
     fontSize: z.enum(['small', 'body', 'large', 'h1', 'h2', 'h3']).optional(),
-    width: z.enum(['content', 'wide', 'full']).optional(),
+    width: z.union([
+      z.enum(['content', 'wide', 'full']),
+      z.string().min(1).max(64).regex(/^(?:auto|min-content|max-content|fit-content(?:\\([^)]{1,32}\\))?|\\d+(?:\\.\\d+)?(?:px|%|vw|vh|vmin|vmax|dvw|dvh|svw|svh|lvw|lvh|rem|em|ch|ex|cm|mm|in|pt|pc))$/),
+    ]).optional(),
   })
   .strict();
 export const blockAppearanceSchema = z
