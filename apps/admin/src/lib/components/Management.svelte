@@ -235,7 +235,7 @@
     const allItems = [...doc.getElementsByTagName('item')];
     const attachments = new Map(allItems
       .filter((item) => xmlValue(item, 'wp:post_type') === 'attachment')
-      .map((item) => [xmlValue(item, 'wp:post_id'), xmlValue(item, 'wp:attachment_url')])
+      .map((item) => [xmlValue(item, 'wp:post_id'), xmlValue(item, 'wp:attachment_url')] as const)
       .filter(([id, url]) => !!id && /^https?:\/\//i.test(url)));
     const entries = allItems.flatMap((item) => {
       const wpType = xmlValue(item, 'wp:post_type');
@@ -264,7 +264,7 @@
     const imageUrls = [...new Set(entries.flatMap((entry) => [
       entry.featuredImage,
       ...entry.blocks.filter((block: any) => block.type === 'Image').map((block: any) => block.props?.src),
-    ]).filter((url) => typeof url === 'string' && /^https:\/\//i.test(url)))];
+    ]).filter((url) => typeof url === 'string' && /^https?:\/\//i.test(url)))];
     return { version: 1, content: entries, wordpressMediaUrls: imageUrls };
   }
   async function prepareImport(file: File | null) {
