@@ -110,7 +110,18 @@
 </div>
 
 <style>
-  .study { color:var(--zp-color-foreground); background:var(--zp-color-background); font:var(--zp-font-size-body)/1.55 var(--zp-font-body); min-height:100vh; overflow-wrap:anywhere; }
+  .study {
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+    min-height:100svh;
+    color:var(--zp-color-foreground);
+    background:var(--zp-color-background);
+    font:var(--zp-font-size-body)/1.55 var(--zp-font-body);
+    overflow-wrap:anywhere;
+  }
+  .study > footer { width:100%; margin-top:auto; flex-shrink:0; }
+  .study > .page-block { flex:1 0 auto; }
   .study :global(*),.study :global(*::before),.study :global(*::after) { box-sizing:border-box; }
   .wrap { width:min(960px,calc(100% - 48px)); margin-inline:auto; }
   .bar { position:sticky; top:0; z-index:5; background:var(--zp-color-background); border-bottom:1px solid var(--zp-color-border); }
