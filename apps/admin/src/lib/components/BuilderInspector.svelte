@@ -221,6 +221,18 @@
         <a href="/appearance?tab=menus" target="_blank" rel="noopener">Edit assigned menus</a>
       {/if}
     </details>
+    <details open><summary>Position &amp; floating</summary>
+      <label>Navigation position<select aria-label="Navigation position" value={block.props.floating||'none'} onchange={e=>navigationProp('floating',e.currentTarget.value)}><option value="none">Normal</option><option value="sticky">Sticky</option><option value="floating">Floating</option></select></label>
+      {#if block.props.floating==='floating' || block.props.floating==='sticky'}
+        <label>Top offset (px)<input type="number" min="0" max="200" value={block.props.floatTop??16} onchange={e=>navigationProp('floatTop',e.currentTarget.valueAsNumber)}/></label>
+      {/if}
+      {#if block.props.floating==='floating'}
+        <label>Side inset (px)<input type="number" min="0" max="120" value={block.props.floatInset??24} onchange={e=>navigationProp('floatInset',e.currentTarget.valueAsNumber)}/></label>
+        <label>Floating background<input type="color" value={block.props.surfaceColor||'#ffffff'} oninput={e=>navigationProp('surfaceColor',e.currentTarget.value)}/></label>
+        <label>Corner radius (px)<input type="number" min="0" max="48" value={block.props.radius??28} onchange={e=>navigationProp('radius',e.currentTarget.valueAsNumber)}/></label>
+        <label>Shadow<select value={block.props.shadow||'soft'} onchange={e=>navigationProp('shadow',e.currentTarget.value)}><option value="none">None</option><option value="soft">Soft</option><option value="strong">Strong</option></select></label>
+      {/if}
+    </details>
     <details><summary>Brand</summary>
       <label>Brand name<input value={block.props.brand||''} onchange={e=>navigationProp('brand',e.currentTarget.value)}/></label>
       <label>Logo image URL<input value={block.props.logo||''} onchange={e=>navigationProp('logo',e.currentTarget.value)}/></label>
