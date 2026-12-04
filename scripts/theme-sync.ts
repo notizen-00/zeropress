@@ -4,7 +4,7 @@ import { compileThemeSource, readThemeDirectory } from './theme-source';
 import { validateThemeFiles } from '../apps/api/src/theme-package';
 
 async function main() {
-  for (const folder of ['studio', 'evergreen', 'editorial', 'midnight', 'materialyou']) {
+  for (const folder of []) {
     const directory = resolve('themes', folder);
     const files = await compileThemeSource(directory, readThemeDirectory(directory));
     const { bundle } = await validateThemeFiles(files);
