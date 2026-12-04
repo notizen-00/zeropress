@@ -537,11 +537,32 @@
                 <p>{item.description}</p>
               </section>{/each}
           </div>
-        {:else if block.type === 'core/faq' || block.type === 'core/accordion'}{#each p.items as item}<details
-            >
-              <summary>{item.question || item.title}</summary>
-              <p>{item.answer || item.content}</p>
+        {:else if block.type === 'core/faq'}{#each p.items as item}<details>
+              <summary>{item.question}</summary>
+              <p>{item.answer}</p>
             </details>{/each}
+        {:else if block.type === 'core/accordion'}
+          <div class="zp-accordion" data-allow-multiple={p.allowMultiple ? 'true' : 'false'}>
+            {#if block.children?.length}
+              {@render renderNodes(block.children, level + 1, key + '-' + block.id)}
+            {:else}
+              {#each p.items || [] as item}<details name={!p.allowMultiple ? key + '-' + block.id : undefined}>
+                  <summary>{item.title}</summary>
+                  <div class="zp-accordion-content"><p>{item.content}</p></div>
+                </details>{/each}
+            {/if}
+          </div>
+        {:else if block.type === 'core/accordion-item'}
+          <details class="zp-accordion-item">
+            <summary>{p.title}</summary>
+            <div class="zp-accordion-content">
+              {#if block.children?.length}
+                {@render renderNodes(block.children, level + 1, key + '-' + block.id)}
+              {:else if p.content}
+                <p>{p.content}</p>
+              {/if}
+            </div>
+          </details>
         {:else if block.type === 'core/tabs'}<section data-zp-tabs>
             <nav aria-label="Sections">
               {#each p.items as item, index}<a href={`#${key}-${block.id}-${index}`}>{item.title}</a
