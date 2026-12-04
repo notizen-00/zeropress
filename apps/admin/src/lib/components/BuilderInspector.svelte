@@ -117,9 +117,10 @@
     <div class="rich" use:rich></div>
     </details>
   {/if}
-  {#if elements}<details open={!!term||modified}><summary>Elements</summary>
+  {#if elements}<details open={!!term||modified}><summary>{core?.type==='core/carousel'?'Slides & content':'Elements'}</summary>
+    {#if core?.type==='core/carousel'}<p class="hint">Each module added directly here becomes one slide. Add a Group first when you want several modules (Hero, Image, Heading, Button, etc.) together on one slide.</p>{/if}
     {#each childrenOfNode as child}<button class="child" onclick={()=>onpick(child.id)}>{child.title}<Icon name="right" size={12}/></button>{/each}
-    <button class="child" onclick={oninsert}><Icon name="plus" size={14}/>Add element</button>
+    <button class="child" onclick={oninsert}><Icon name="plus" size={14}/>{core?.type==='core/carousel'?'Add slide content':'Add element'}</button>
   </details>{/if}
   {#if core?.type==='core/container' && matches('Section width full page wide content width')}
     <details open><summary>Section width</summary>
@@ -192,7 +193,7 @@
   details :global(.block-fields){gap:6px}
   details :global(.block-fields textarea){min-height:54px;height:54px;resize:vertical}
   .order{display:flex;gap:6px}.order button,.child{padding:5px 8px}
-  .child{display:flex;align-items:center;justify-content:space-between;width:100%;margin:4px 0}
+  .hint{margin:0 0 8px;color:var(--muted);font-size:12px;line-height:1.5}\n  .child{display:flex;align-items:center;justify-content:space-between;width:100%;margin:4px 0}
   code{overflow-wrap:anywhere}.rich{border:1px solid var(--border);padding:10px}.rich :global(.tiptap){min-height:100px;outline-offset:3px}
 </style>
 
