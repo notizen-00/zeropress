@@ -50,7 +50,12 @@
           </div>
         </div>
         <details><summary>Icon, image &amp; mega menu</summary>
-          <label>Icon<input bind:value={item.icon} maxlength="12" placeholder="★"/></label>
+          <label>Icon / symbol
+            <select bind:value={item.icon}>
+              <option value="">No icon</option><option value="⌂">⌂ Home</option><option value="⌕">⌕ Search</option><option value="✉">✉ Email</option><option value="☎">☎ Phone</option><option value="⌖">⌖ Location</option><option value="★">★ Star</option><option value="↗">↗ External link</option><option value="☰">☰ Menu</option><option value="⚙">⚙ Settings</option><option value="♡">♡ Favorite</option><option value="▣">▣ Service</option><option value="🎓">🎓 Education</option>
+            </select>
+            <input bind:value={item.icon} maxlength="12" placeholder="Or paste an emoji / symbol"/>
+          </label>
           <label>Image URL<input bind:value={item.image}/></label>
           <button type="button" onclick={()=>picking=item}>Choose image</button>
           <label>Description<input bind:value={item.description} maxlength="200"/></label>
