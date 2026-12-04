@@ -23,6 +23,8 @@ import argon2 from 'argon2';
 import sharp, { type Metadata } from 'sharp';
 import { readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
+import { lookup } from 'node:dns/promises';
+import { isIP } from 'node:net';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import {
   db,
@@ -74,6 +76,42 @@ import {
   readableGeneration,
 } from './ai-service';
 
+function isPublicRemoteAddress(address: string) {
+  if (isIP(address) === 4) {
+    const parts = address.split('.').map(Number);
+    const [a, b] = parts;
+    return !(a === 0 || a === 10 || a === 127 || a >= 224 ||
+      (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) ||
+      (a === 192 && b === 0) || (a === 198 && (b === 18 || b === 19)));
+  }
+  if (isIP(address) === 6) {
+    const value = address.toLowerCase();
+    return value.startsWith('2') || value.startsWith('3');
+  }
+  return false;
+}
+async function fetchRemoteImage(rawUrl: string) {
+  let url: URL;
+  try { url = new URL(rawUrl); } catch { throw new BadRequestException('Invalid image URL'); }
+  if (url.protocol !== 'https:' || url.username || url.password || (url.port && url.port !== '443'))
+    throw new BadRequestException('Only public HTTPS image URLs are supported');
+  const host = url.hostname.replace(/^\\[|\\]$/g, '');
+  if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local'))
+    throw new BadRequestException('Local image URLs are not allowed');
+  const addresses = isIP(host) ? [{ address: host }] : await lookup(host, { all: true, verbatim: true }).catch(() => []);
+  if (!addresses.length || addresses.some((entry) => !isPublicRemoteAddress(entry.address)))
+    throw new BadRequestException('Image host must resolve to public IP addresses');
+  const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(15000), headers: { Accept: 'image/*' } });
+  if (!response.ok) throw new BadRequestException(`Could not fetch image (HTTP ${response.status})`);
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.startsWith('image/')) throw new BadRequestException('URL does not point to an image');
+  const declaredSize = Number(response.headers.get('content-length') || 0);
+  if (declaredSize > 10000000) throw new BadRequestException('Remote image exceeds 10 MB');
+  const bytes = Buffer.from(await response.arrayBuffer());
+  if (!bytes.length || bytes.length > 10000000) throw new BadRequestException('Remote image exceeds 10 MB or is empty');
+  return bytes;
+}
 function parse<T>(schema: z.ZodType<T>, raw: unknown): T {
   const result = schema.safeParse(raw);
   if (!result.success)
@@ -396,6 +434,33 @@ export class CmsController {
     };
     db.insert(media).values(item).run();
     log(req.user.id, 'media.uploaded', item.name);
+    return { ...item, url: `/uploads/${filename}` };
+  }
+  @Post('media/import-url') async importMediaUrl(@Body() raw: unknown, @Req() req: Request) {
+    requireRole(req.user, 'administrator', 'editor', 'author');
+    const input = parse(z.object({ url: z.string().url().max(2048), alt: z.string().max(500).default('') }), raw);
+    const buffer = await fetchRemoteImage(input.url);
+    let output: Buffer, metadata: Metadata;
+    try {
+      metadata = await sharp(buffer, { limitInputPixels: 40000000 }).metadata();
+      if (!['jpeg', 'png', 'webp', 'gif', 'avif'].includes(metadata.format || '')) throw new Error();
+      output = await sharp(buffer, { limitInputPixels: 40000000 })
+        .rotate()
+        .resize({ width: 2400, height: 2400, fit: 'inside', withoutEnlargement: true })
+        .webp({ quality: 85 })
+        .toBuffer();
+    } catch {
+      throw new BadRequestException('Remote file is not a supported image or exceeds 40 megapixels');
+    }
+    const mediaId = id(), filename = `${mediaId}.webp`;
+    writeFileSync(join(dataDir, 'media', filename), output);
+    const item = {
+      id: mediaId,
+      name: decodeURIComponent(new URL(input.url).pathname.split('/').pop() || 'wordpress-image').slice(0, 200),
+      filename, mime: 'image/webp', size: output.length, alt: input.alt, createdAt: now(),
+    };
+    db.insert(media).values(item).run();
+    log(req.user.id, 'media.imported', item.name);
     return { ...item, url: `/uploads/${filename}` };
   }
   @Patch('media/:id') alt(@Param('id') mediaId: string, @Body() raw: unknown, @Req() req: Request) {
