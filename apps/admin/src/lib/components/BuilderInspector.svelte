@@ -6,6 +6,7 @@
   import type {Snippet} from 'svelte';
   import BlockFields from './BlockFields.svelte';
   import Icon from './Icon.svelte';
+  import MediaPicker from './MediaPicker.svelte';
   import {Editor} from '@tiptap/core';
   import StarterKit from '@tiptap/starter-kit';
   import Image from '@tiptap/extension-image';
@@ -16,6 +17,7 @@
     index:number;count:number;onmove:(delta:number)=>void;moveTo:Snippet;
   }=$props();
   let tab=$state('Content'),pseudo=$state('default'), prop=$state('padding'), cssValue=$state(''), error=$state('');
+  let backgroundTab=$state('image'),backgroundPicker=$state(false);
   const block=$derived(node.block);
   const core=$derived(isCore(block)?block:null);
   const selector=$derived((core?.type==='core/accordion-item'?'> details > .zp-accordion-content':'> :not(style)')+(pseudo==='default'?'':':'+pseudo));
@@ -122,6 +124,21 @@
     error='';
     onpatch({...block,appearance:next.length||keyframes.length?appearance:undefined},'animation:'+effect);
   }
+  const backgroundRule=$derived(rules[index]);
+  const backgroundImage=$derived(backgroundRule?.backgroundMedia||'');
+  const backgroundColor=$derived(backgroundRule?.declarations['background-color']||'');
+  const backgroundGradient=$derived(backgroundRule?.declarations['background-image']||'');
+  const backgroundSize=$derived(backgroundRule?.declarations['background-size']||'cover');
+  const backgroundPosition=$derived(backgroundRule?.declarations['background-position']||'center');
+  const backgroundRepeat=$derived(backgroundRule?.declarations['background-repeat']||'no-repeat');
+  const backgroundBlend=$derived(backgroundRule?.declarations['background-blend-mode']||'normal');
+  const backgroundParallax=$derived(backgroundRule?.declarations['background-attachment']==='fixed');
+  function setBackground(property:string,value:string,media?:string){
+    design(property,value,media);
+  }
+  function clearBackground(){
+    for(const property of ['background-color','background-image','background-size','background-position','background-repeat','background-blend-mode','background-attachment']) setBackground(property,'');
+  }
   function rich(element:HTMLElement) {
     const editor=new Editor({element,extensions:[StarterKit.configure({link:{openOnClick:false},trailingNode:false}),Image],content:$state.snapshot(block.props.doc),onUpdate:({editor})=>onpatch({...block,props:{...block.props,doc:editor.getJSON()}})});
     $effect(()=>{const content=block.props.doc; if(content && JSON.stringify(content)!==JSON.stringify(editor.getJSON())) editor.commands.setContent($state.snapshot(content),{emitUpdate:false});});
@@ -174,9 +191,42 @@
       </select></label>
     </details>
   {/if}
-  {#if contentBackground}<details open={!!term||modified}><summary>Background</summary>
-    {#each contentBackground.fields as field}{@render designField(field)}{/each}
-  </details>{/if}
+  {#if core && matches('Background Background color Background image Gradient Parallax Background image size Background image position Background image repeat Background image blend') }
+    <details open={!!term||modified} class="background-editor">
+      <summary>Background <span class="modified-dot">•</span></summary>
+      <div class="background-tabs" role="tablist" aria-label="Background type">
+        {#each [{id:'color',label:'Color',symbol:'◈'},{id:'gradient',label:'Gradient',symbol:'▧'},{id:'image',label:'Image',symbol:'▣'},{id:'video',label:'Video',symbol:'▷'},{id:'pattern',label:'Pattern',symbol:'▦'},{id:'mask',label:'Mask',symbol:'◐'}] as item}
+          <button type="button" class:active={backgroundTab===item.id} aria-pressed={backgroundTab===item.id} title={item.label} onclick={()=>backgroundTab=item.id}><span>{item.symbol}</span></button>
+        {/each}
+      </div>
+      {#if backgroundTab==='color'}
+        <label>Background Color<div class="unit-input"><input type="color" value={/^#[0-9a-f]{6}$/i.test(backgroundColor)?backgroundColor:'#ffffff'} oninput={e=>setBackground('background-color',e.currentTarget.value)}/><input aria-label="Background color value" value={backgroundColor} placeholder="Choose a color" oninput={e=>setBackground('background-color',e.currentTarget.value)}/></div></label>
+      {:else if backgroundTab==='gradient'}
+        <label>Gradient CSS<input value={backgroundGradient.startsWith('linear-gradient')?backgroundGradient:''} placeholder="linear-gradient(90deg, #254563, #edf3f7)" onchange={e=>setBackground('background-image',e.currentTarget.value)}/></label>
+        <p class="hint">Use CSS linear-gradient syntax. A gradient overlays the background color.</p>
+      {:else if backgroundTab==='image'}
+        <label>Background Image</label>
+        {#if backgroundImage}
+          <div class="background-preview"><img src={backgroundImage} alt="Background preview"/><div><button type="button" onclick={()=>backgroundPicker=true}>Replace Image</button><button type="button" onclick={()=>setBackground('background-image','')}>Remove</button></div></div>
+        {:else}
+          <button type="button" class="background-add" onclick={()=>backgroundPicker=true}><Icon name="plus" size={16}/> Add Background Image</button>
+        {/if}
+        <label class="check-line"><input type="checkbox" checked={backgroundParallax} onchange={e=>setBackground('background-attachment',e.currentTarget.checked?'fixed':'scroll')}/> Use Parallax Effect</label>
+        <label>Background Image Size<select value={backgroundSize} onchange={e=>setBackground('background-size',e.currentTarget.value)}><option value="cover">Cover</option><option value="contain">Contain</option><option value="auto">Actual size</option></select></label>
+        <label>Background Image Position<select value={backgroundPosition} onchange={e=>setBackground('background-position',e.currentTarget.value)}>{#each ['center','top','bottom','left','right','left top','left center','left bottom','right top','right center','right bottom','center top','center bottom'] as option}<option value={option}>{option.replace(/\b\w/g,c=>c.toUpperCase())}</option>{/each}</select></label>
+        <label>Background Image Repeat<select value={backgroundRepeat} onchange={e=>setBackground('background-repeat',e.currentTarget.value)}><option value="no-repeat">No Repeat</option><option value="repeat">Repeat</option><option value="repeat-x">Repeat X (horizontal)</option><option value="repeat-y">Repeat Y (vertical)</option><option value="space">Space</option><option value="round">Round</option></select></label>
+        <label>Background Image Blend<select value={backgroundBlend} onchange={e=>setBackground('background-blend-mode',e.currentTarget.value)}>{#each ['normal','multiply','screen','overlay','darken','lighten','color-dodge','color-burn','hard-light','soft-light','difference','exclusion','hue','saturation','color','luminosity'] as option}<option value={option}>{option.replace(/\b\w/g,c=>c.toUpperCase())}</option>{/each}</select></label>
+      {:else if backgroundTab==='video'}
+        <p class="hint">Video backgrounds are not supported by the current block renderer yet.</p>
+      {:else if backgroundTab==='pattern'}
+        <p class="hint">Pattern backgrounds are not supported by the current block renderer yet.</p>
+      {:else}
+        <p class="hint">Background masks are not supported by the current block renderer yet.</p>
+      {/if}
+      <button type="button" class="background-reset" onclick={clearBackground}>Reset Background</button>
+    </details>
+  {/if}
+  {#if backgroundPicker}<MediaPicker libraryOnly onclose={()=>backgroundPicker=false} onselect={url=>{backgroundPicker=false;setBackground('background-image','',url);}}/>{/if}
   {#if order}<details open={!!term}><summary>Order</summary><div class="order">
     <button disabled={position<1} onclick={()=>onmove(-1)}>Move up</button>
     <button disabled={position>=count-1} onclick={()=>onmove(1)}>Move down</button>
@@ -293,6 +343,14 @@
   details[open]>summary{color:var(--accent)}details[open]>summary::before{transform:rotate(90deg)}
   label{display:grid;gap:5px;margin:8px 0;font-size:12px}input,select{width:100%;min-width:0}
   .scope,.scope label{display:flex;align-items:center;gap:8px}.scope{justify-content:space-between;font-size:12px}
+  .background-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:1px solid var(--border);margin:4px 0 14px}
+  .background-tabs button{display:grid;place-items:center;min-height:36px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--muted);font-size:19px}
+  .background-tabs button.active{border-bottom-color:var(--accent);color:var(--accent)}
+  .background-add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:125px;border:1px solid var(--border);border-radius:4px;background:var(--field);color:var(--ink)}
+  .background-preview{display:grid;gap:8px}.background-preview img{width:100%;height:140px;object-fit:cover;border:1px solid var(--border);border-radius:4px}
+  .background-preview>div{display:flex;gap:8px}.background-preview button,.background-reset{padding:6px 9px;color:var(--accent)}
+  .background-reset{margin-top:10px;border:1px solid var(--border);border-radius:4px}
+  .check-line{display:flex;align-items:center;gap:8px}.check-line input{width:auto}
   .animation-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 14px}
   .animation-grid button{display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;min-height:58px;padding:6px 3px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:11px}
   .animation-grid button span{font-size:19px;line-height:1.2}
