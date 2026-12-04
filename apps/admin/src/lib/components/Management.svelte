@@ -232,7 +232,12 @@
     const doc = new DOMParser().parseFromString(xml, 'application/xml');
     if (doc.querySelector('parsererror') || !doc.getElementsByTagName('rss').length)
       throw new Error('This is not a valid WordPress WXR export (.xml).');
-    const entries = [...doc.getElementsByTagName('item')].flatMap((item) => {
+    const allItems = [...doc.getElementsByTagName('item')];
+    const attachments = new Map(allItems
+      .filter((item) => xmlValue(item, 'wp:post_type') === 'attachment')
+      .map((item) => [xmlValue(item, 'wp:post_id'), xmlValue(item, 'wp:attachment_url')])
+      .filter(([id, url]) => !!id && /^https:\/\//i.test(url)));
+    const entries = allItems.flatMap((item) => {
       const wpType = xmlValue(item, 'wp:post_type');
       if (!['post', 'page'].includes(wpType) || xmlValue(item, 'wp:status') === 'trash') return [];
       const title = xmlValue(item, 'title') || 'Untitled';
@@ -243,17 +248,24 @@
         .map((term) => term.textContent?.trim() || '').filter(Boolean);
       const tags = terms.filter((term) => term.getAttribute('domain') === 'post_tag')
         .map((term) => term.textContent?.trim() || '').filter(Boolean);
+      const thumbnailId = [...item.getElementsByTagName('wp:postmeta')]
+        .find((meta) => xmlValue(meta, 'wp:meta_key') === '_thumbnail_id');
+      const featuredImage = thumbnailId ? attachments.get(xmlValue(thumbnailId, 'wp:meta_value')) || '' : '';
       return [{
         type: wpType, title: title.slice(0, 200), slug, status: 'draft',
         excerpt: xmlValue(item, 'excerpt:encoded').replace(/<[^>]*>/g, '').slice(0, 1000),
         blocks: wordpressBlocks(xmlValue(item, 'content:encoded')),
-        customFields: {}, featuredImage: '', template: '',
+        customFields: {}, featuredImage, template: '',
         categories: [...new Set(categories)].slice(0, 20), tags: [...new Set(tags)].slice(0, 50),
         seoTitle: '', seoDescription: '', parentId: null, scheduledAt: null,
       }];
     });
     if (!entries.length) throw new Error('No WordPress posts or pages were found in this export.');
-    return { version: 1, content: entries };
+    const imageUrls = [...new Set(entries.flatMap((entry) => [
+      entry.featuredImage,
+      ...entry.blocks.filter((block: any) => block.type === 'Image').map((block: any) => block.props?.src),
+    ]).filter((url) => typeof url === 'string' && /^https:\/\//i.test(url)))];
+    return { version: 1, content: entries, wordpressMediaUrls: imageUrls };
   }
   async function prepareImport(file: File | null) {
     if (!file) return;
@@ -277,8 +289,27 @@
   async function doImport() {
     busy = true;
     try {
-      const result = await send('tools/import', previewImport);
-      notify(`Imported ${result.count} draft(s).`);
+      const payload = { ...previewImport, content: previewImport.content.map((item: any) => ({ ...item, blocks: [...(item.blocks || [])] })) };
+      const mediaUrls = previewImport.wordpressMediaUrls || [];
+      const mediaMap = new Map<string, string>();
+      let mediaFailures = 0;
+      for (const url of mediaUrls) {
+        try {
+          const uploaded = await send('media/import-url', { url });
+          mediaMap.set(url, uploaded.url);
+        } catch {
+          mediaFailures++;
+        }
+      }
+      for (const item of payload.content) {
+        if (item.featuredImage && mediaMap.has(item.featuredImage)) item.featuredImage = mediaMap.get(item.featuredImage);
+        item.blocks = item.blocks.map((block: any) => block.type === 'Image' && mediaMap.has(block.props?.src)
+          ? { ...block, props: { ...block.props, src: mediaMap.get(block.props.src) } }
+          : block);
+      }
+      delete payload.wordpressMediaUrls;
+      const result = await send('tools/import', payload);
+      notify(`Imported ${result.count} draft(s). ${mediaUrls.length - mediaFailures} image(s) copied to Media Library.${mediaFailures ? ` ${mediaFailures} image(s) could not be copied and keep their original URL.` : ''}`);
       previewImport = null;
       onupdate();
     } catch (e: any) {
@@ -807,7 +838,7 @@
         Duplicate permalinks stop the import so you can resolve them first.
       </p>
       <p class="field-hint">
-        WordPress imports preserve titles, slugs, excerpts, categories and basic text, headings, quotes, and image blocks. Imported items are drafts; media files, users, comments, menus, and plugins are not migrated.
+        WordPress imports preserve titles, slugs, excerpts, categories, tags, basic text, headings, quotes, and image blocks. HTTPS images and featured images are copied into ZeroPress Media Library and converted to WebP when the source allows it. Imported items are drafts; users, comments, menus, and plugins are not migrated.
       </p>
       <div class="modal-actions">
         <button class="btn" onclick={() => (previewImport = null)}>Cancel</button><button
