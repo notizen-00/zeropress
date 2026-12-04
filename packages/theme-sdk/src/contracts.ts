@@ -1333,9 +1333,11 @@ export function blockStyle(style?: CoreBlock['style']) {
     result.push(
       `--zp-block-font-size:var(--zp-font-size-${style.fontSize});font-size:var(--zp-font-size-${style.fontSize})`,
     );
-  if (style.width)
-    result.push(
-      `--zp-block-width:${style.width === 'full' ? 'none' : `var(--zp-${style.width}-width)`};max-width:var(--zp-block-width);width:100%;margin-inline:auto`,
-    );
+  if (style.width === 'full')
+    result.push('width:100%;max-width:none;margin-inline:0');
+  else if (style.width === 'content' || style.width === 'wide')
+    result.push(`--zp-block-width:var(--zp-${style.width}-width);max-width:var(--zp-block-width);width:100%;margin-inline:auto`);
+  else if (style.width)
+    result.push(`width:${style.width};max-width:100%;margin-inline:auto`);
   return result.join(';');
 }
