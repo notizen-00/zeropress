@@ -18,8 +18,8 @@
   let tab=$state('Content'),pseudo=$state('default'), prop=$state('padding'), cssValue=$state(''), error=$state('');
   const block=$derived(node.block);
   const core=$derived(isCore(block)?block:null);
-  const selector=$derived('> :not(style)'+(pseudo==='default'?'':':'+pseudo));
-  const oldSelector=$derived((pseudo==='default'?'':':'+pseudo+' ')+'> :not(style)');
+  const selector=$derived((core?.type==='core/accordion-item'?'> details > .zp-accordion-content':'> :not(style)')+(pseudo==='default'?'':':'+pseudo));
+  const oldSelector=$derived((pseudo==='default'?'':':'+pseudo+' ')+(core?.type==='core/accordion-item'?'> details > .zp-accordion-content':'> :not(style)'));
   const query=$derived(device==='mobile'?'(max-width: 767px)':device==='tablet'?'(min-width: 768px) and (max-width: 1023px)':'');
   const rules=$derived(block.appearance?.rules||[]);
   const index=$derived(rules.findLastIndex(r=>(r.selector===selector || r.selector===oldSelector) && (query?r.conditions?.length===1 && r.conditions[0].type==='media' && r.conditions[0].query===query:!r.conditions?.length)));
@@ -141,6 +141,47 @@
   {#if meta}<details open={!!term||modified}><summary>Meta</summary>{@render layerName()}</details>{/if}
   {#if !contentGroups.length && (block.type!=='RichText'||modified||!matches(contentGroup)) && !elements && !contentBackground && !order && !meta}<p>No matching settings.</p>{/if}
 {:else if tab==='Design'}
+  {#if core?.type==='core/accordion-item' && matches('Layout Layout Style Flex Grid Horizontal Gap Vertical Gap Layout Direction Justify Content Align Items Layout Wrapping Align Content')}
+    <details open class="layout-controls">
+      <summary>Layout <span class="modified-dot">•</span></summary>
+      <label>Layout Style<select value={rules[index]?.declarations.display||'flex'} onchange={e=>design('display',e.currentTarget.value)}>
+        <option value="flex">Flex</option><option value="grid">Grid</option>
+      </select></label>
+      <div class="layout-pair">
+        <label>Horizontal Gap<div class="unit-input"><input type="number" min="0" max="500" value={parseFloat(rules[index]?.declarations.columnGap||rules[index]?.declarations.gap||'30')||0} oninput={e=>design('column-gap',e.currentTarget.value+'px')}/><span>px</span></div></label>
+        <label>Vertical Gap<div class="unit-input"><input type="number" min="0" max="500" value={parseFloat(rules[index]?.declarations.rowGap||rules[index]?.declarations.gap||'30')||0} oninput={e=>design('row-gap',e.currentTarget.value+'px')}/><span>px</span></div></label>
+      </div>
+      {#if (rules[index]?.declarations.display||'flex')==='flex'}
+        <label>Layout Direction<select value={rules[index]?.declarations['flex-direction']||'row'} onchange={e=>design('flex-direction',e.currentTarget.value)}>
+          <option value="row">Row →</option><option value="column">Column ↓</option><option value="row-reverse">Row reverse ←</option><option value="column-reverse">Column reverse ↑</option>
+        </select></label>
+        <div class="layout-option"><span>Justify Content</span><div class="option-buttons">
+          {#each [{v:'flex-start',t:'Start',g:'align-left'},{v:'center',t:'Center',g:'align-horizontal-center'},{v:'flex-end',t:'End',g:'align-right'},{v:'space-between',t:'Between',g:'align-horizontal-space-between'},{v:'space-around',t:'Around',g:'align-horizontal-space-around'},{v:'space-evenly',t:'Evenly',g:'align-horizontal-distribute-center'}] as o}
+            <button type="button" class:active={(rules[index]?.declarations['justify-content']||'flex-start')===o.v} title={o.t} aria-label={o.t} onclick={()=>design('justify-content',o.v)}>{#if o.v==='flex-start'}⇤{:else if o.v==='center'}↔{:else if o.v==='flex-end'}⇥{:else if o.v==='space-between'}⇤　⇥{:else if o.v==='space-around'}↔{:else}⇆{/if}</button>
+          {/each}
+        </div></div>
+        <div class="layout-option"><span>Align Items</span><div class="option-buttons">
+          {#each [{v:'flex-start',t:'Start',s:'⌜'},{v:'center',t:'Center',s:'⊞'},{v:'flex-end',t:'End',s:'⌟'},{v:'stretch',t:'Stretch',s:'↕'}] as o}
+            <button type="button" class:active={(rules[index]?.declarations['align-items']||'stretch')===o.v} title={o.t} aria-label={o.t} onclick={()=>design('align-items',o.v)}>{o.s}</button>
+          {/each}
+        </div></div>
+        <div class="layout-option"><span>Layout Wrapping</span><div class="option-buttons">
+          {#each [{v:'nowrap',t:'No wrap',s:'⊘'},{v:'wrap',t:'Wrap',s:'↩'},{v:'wrap-reverse',t:'Wrap reverse',s:'↪'}] as o}
+            <button type="button" class:active={(rules[index]?.declarations['flex-wrap']||'nowrap')===o.v} title={o.t} aria-label={o.t} onclick={()=>design('flex-wrap',o.v)}>{o.s}</button>
+          {/each}
+        </div></div>
+        <div class="layout-option"><span>Align Content</span><div class="option-buttons">
+          {#each [{v:'stretch',t:'Stretch',s:'↕'},{v:'flex-start',t:'Start',s:'⇡'},{v:'center',t:'Center',s:'↕'},{v:'flex-end',t:'End',s:'⇣'},{v:'space-between',t:'Between',s:'⇵'},{v:'space-around',t:'Around',s:'↕'}] as o}
+            <button type="button" class:active={(rules[index]?.declarations['align-content']||'stretch')===o.v} title={o.t} aria-label={o.t} onclick={()=>design('align-content',o.v)}>{o.s}</button>
+          {/each}
+        </div></div>
+      {:else}
+        <label>Grid Columns<input value={rules[index]?.declarations['grid-template-columns']||'repeat(2, minmax(0, 1fr))'} oninput={e=>design('grid-template-columns',e.currentTarget.value)}/></label>
+        <label>Justify Items<select value={rules[index]?.declarations['justify-items']||'stretch'} onchange={e=>design('justify-items',e.currentTarget.value)}><option>stretch</option><option>start</option><option>center</option><option>end</option></select></label>
+        <label>Align Items<select value={rules[index]?.declarations['align-items']||'stretch'} onchange={e=>design('align-items',e.currentTarget.value)}><option>stretch</option><option>start</option><option>center</option><option>end</option></select></label>
+      {/if}
+    </details>
+  {/if}
   <div class="scope"><strong>{device==='mobile'?'Phone':device==='tablet'?'Tablet':'Desktop'}</strong>
     <label>State<select bind:value={pseudo}>{#each ['default','hover','focus-visible','active'] as s}<option>{s}</option>{/each}</select></label>
   </div>
@@ -192,6 +233,18 @@
   details[open]>summary{color:var(--accent)}details[open]>summary::before{transform:rotate(90deg)}
   label{display:grid;gap:5px;margin:8px 0;font-size:12px}input,select{width:100%;min-width:0}
   .scope,.scope label{display:flex;align-items:center;gap:8px}.scope{justify-content:space-between;font-size:12px}
+  .layout-controls{margin-top:8px}
+  .layout-controls>label{margin:12px 0}
+  .layout-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .unit-input{display:flex;align-items:center;border:1px solid var(--border);border-radius:4px;background:var(--field);padding-right:8px}
+  .unit-input input{min-width:0;border:0;background:transparent;padding:7px 8px;outline:0}
+  .unit-input span{color:var(--muted);font-size:11px}
+  .layout-option{display:grid;gap:7px;margin:14px 0}
+  .layout-option>span{font-size:12px;color:var(--muted)}
+  .option-buttons{display:flex;flex-wrap:wrap;gap:5px}
+  .option-buttons button{display:grid;place-items:center;min-width:29px;height:29px;padding:0 5px;font-size:15px;color:var(--muted)}
+  .option-buttons button.active{border-color:var(--accent);background:var(--surface-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .modified-dot{color:var(--accent);font-size:14px}
   details :global(.block-fields){gap:6px}
   details :global(.block-fields textarea){min-height:54px;height:54px;resize:vertical}
   .order{display:flex;gap:6px}.order button,.child{padding:5px 8px}
