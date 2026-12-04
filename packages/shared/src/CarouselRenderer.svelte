@@ -18,7 +18,13 @@
     scope?: string;
   } = $props();
 
-  const slides = $derived(block.children || []);
+  const legacySlides = $derived((block.props.images || []).map((image: {src: string; alt: string}, index: number) => ({
+    id: `${block.id}-legacy-${index}`,
+    type: 'core/image' as const,
+    version: 1 as const,
+    props: { src: image.src, alt: image.alt, width: 1200, height: 800, caption: '' },
+  })));
+  const slides = $derived(block.children?.length ? block.children : legacySlides);
   const settings = $derived({
     autoplay: block.props.autoplay === true,
     interval: Math.max(1000, Math.min(15000, Number(block.props.interval) || 5000)),
