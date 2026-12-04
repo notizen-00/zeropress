@@ -68,6 +68,9 @@
       </li>{/each}
   </ul>
 {/snippet}
+{#snippet renderCarouselSlide(slide: CoreBlock, level: number, key: string)}
+  {@render renderNodes([slide], level, key)}
+{/snippet}
 {#snippet renderNodes(nodes: CoreBlock[], level: number, key: string)}
   {#if level > 24}<p data-zp-error="nesting">Theme nesting exceeds its rendering limit.</p>
   {:else}{#each nodes as block (block.id)}
@@ -194,6 +197,7 @@
             {datasets}
             depth={level}
             scope={key}
+            renderSlide={(slide) => renderNodes([slide], level + 1, `${key}-${block.id}-${slide.id}`)}
           />
         {:else if block.type === 'core/gallery'}<div
             class="zp-gallery"
