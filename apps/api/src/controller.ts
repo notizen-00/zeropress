@@ -455,9 +455,11 @@ export class CmsController {
     const mediaId = id(), filename = `${mediaId}.webp`;
     writeFileSync(join(dataDir, 'media', filename), output);
     const remoteName = new URL(input.url).pathname.split('/').pop() || 'wordpress-image';
+    let displayName = remoteName;
+    try { displayName = decodeURIComponent(remoteName); } catch {}
     const item = {
       id: mediaId,
-      name: (decodeURIComponent(remoteName) || 'wordpress-image').slice(0, 200),
+      name: (displayName || 'wordpress-image').slice(0, 200),
       filename, mime: 'image/webp', size: output.length, alt: input.alt, createdAt: now(),
     };
     db.insert(media).values(item).run();
