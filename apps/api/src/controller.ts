@@ -413,7 +413,7 @@ export class CmsController {
       output = await sharp(buffer, { limitInputPixels: 40000000 })
         .rotate()
         .resize({ width: 2400, height: 2400, fit: 'inside', withoutEnlargement: true })
-        .webp({ quality: 85 })
+        .avif({ quality: 55, effort: 4 })
         .toBuffer();
     } catch {
       throw new BadRequestException(
@@ -421,13 +421,13 @@ export class CmsController {
       );
     }
     const mediaId = id(),
-      filename = `${mediaId}.webp`;
+      filename = `${mediaId}.avif`;
     writeFileSync(join(dataDir, 'media', filename), output);
     const item = {
       id: mediaId,
       name: file.filename.slice(0, 200),
       filename,
-      mime: 'image/webp',
+      mime: 'image/avif',
       size: output.length,
       alt: '',
       createdAt: now(),
@@ -447,12 +447,12 @@ export class CmsController {
       output = await sharp(buffer, { limitInputPixels: 40000000 })
         .rotate()
         .resize({ width: 2400, height: 2400, fit: 'inside', withoutEnlargement: true })
-        .webp({ quality: 85 })
+        .avif({ quality: 55, effort: 4 })
         .toBuffer();
     } catch {
       throw new BadRequestException('Remote file is not a supported image or exceeds 40 megapixels');
     }
-    const mediaId = id(), filename = `${mediaId}.webp`;
+    const mediaId = id(), filename = `${mediaId}.avif`;
     writeFileSync(join(dataDir, 'media', filename), output);
     const remoteName = new URL(input.url).pathname.split('/').pop() || 'wordpress-image';
     let displayName = remoteName;
