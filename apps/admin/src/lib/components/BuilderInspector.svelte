@@ -56,7 +56,7 @@
   const order=$derived(matches('Order move into container') && !modified);
   const meta=$derived(matches('Meta layer name admin label') && (!modified||!!node.label));
   const responsive=$derived(matches('Custom CSS Responsive styles State CSS property CSS value') && (!modified||index>=0));
-  const fields=$derived(designGroups.map(g=>({...g,fields:g.fields.filter(f=>(matches(g.title)||matches(f.label)||matches(f.property)) &&
+  const fields=$derived(designGroups.filter(g=>g.title!=='Background').map(g=>({...g,fields:g.fields.filter(f=>(matches(g.title)||matches(f.label)||matches(f.property)) &&
     (!modified || rules[index]?.declarations[f.property] || (f.image && rules[index]?.backgroundMedia)))})).filter(g=>g.fields.length));
   const contentBackground=$derived(fields.find(g=>g.title==='Background'));
   function setStyle(key:StyleKey,value:string){
