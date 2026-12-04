@@ -751,9 +751,20 @@ export const coreBlockRegistry = {
     title: 'Accordion',
     category: 'Interactive',
     props: z
-      .object({ items: z.array(z.object({ title: short, content: text }).strict()).max(30) })
+      .object({
+        allowMultiple: z.boolean().default(false),
+        items: z.array(z.object({ title: short, content: text }).strict()).max(30),
+      })
       .strict(),
-    defaults: { items: [] },
+    defaults: { allowMultiple: false, items: [] },
+    container: true,
+  },
+  'core/accordion-item': {
+    title: 'Accordion Item',
+    category: 'Interactive',
+    props: z.object({ title: short, content: text }).strict(),
+    defaults: { title: 'Accordion item', content: '' },
+    container: true,
   },
   'core/tabs': {
     title: 'Tabs',
