@@ -309,6 +309,10 @@
     align-items: center;
     flex-wrap: wrap;
   }
+  .zp-site :global(.row > .zp-node) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
   .zp-site :global(.grid),
   .zp-site :global(.columns) {
     display: grid;
