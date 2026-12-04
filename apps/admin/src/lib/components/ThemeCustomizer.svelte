@@ -31,6 +31,11 @@
       draft.overrides,
     ),
   );
+  const homepageEditorHref = $derived(
+    draft.homepage.mode === 'page' && draft.homepage.pageId
+      ? `/builder/${draft.homepage.pageId}`
+      : '/appearance?tab=editor',
+  );
   const schema = z.toJSONSchema(themeConfigSchema, { target: 'draft-7' }) as any;
   if (untrack(() => initial.theme.config.settings.material))
     delete schema.properties.settings.properties.colors;
@@ -165,6 +170,14 @@
             >{/each}</select
         ></label
       >
+      <a class="homepage-builder button" href={homepageEditorHref}>
+        Edit homepage with Visual Builder
+      </a>
+      <p class="field-hint">
+        {draft.homepage.mode === 'page' && draft.homepage.pageId
+          ? 'Opens the selected static homepage in the visual page builder.'
+          : 'Opens the front-page template in Site Editor. Add and arrange sections visually.'}
+      </p>
     </details>
     <details>
       <summary>Navigation locations</summary
@@ -234,6 +247,13 @@
     border-top: 1px solid var(--border);
     padding-top: 14px;
     margin-top: 16px;
+  }
+  .homepage-builder {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 8px;
+    text-decoration: none;
   }
   .customizer-fields summary {
     font-size: 13px;
