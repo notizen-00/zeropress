@@ -263,6 +263,16 @@
 {:else if tab==='Design'}
   {#if block.type==='core/navigation'}
     <details open><summary>Menu styling</summary>
+      <label>Navigation position<select aria-label="Navigation position" value={block.props.floating||'none'} onchange={e=>navigationProp('floating',e.currentTarget.value)}><option value="none">Normal</option><option value="sticky">Sticky</option><option value="floating">Floating</option></select></label>
+      {#if block.props.floating==='floating' || block.props.floating==='sticky'}
+        <label>Top offset (px)<input type="number" min="0" max="200" value={block.props.floatTop??16} onchange={e=>navigationProp('floatTop',e.currentTarget.valueAsNumber)}/></label>
+      {/if}
+      {#if block.props.floating==='floating'}
+        <label>Side inset (px)<input type="number" min="0" max="120" value={block.props.floatInset??24} onchange={e=>navigationProp('floatInset',e.currentTarget.valueAsNumber)}/></label>
+        <label>Floating background<input type="color" value={block.props.surfaceColor||'#ffffff'} oninput={e=>navigationProp('surfaceColor',e.currentTarget.value)}/></label>
+        <label>Corner radius (px)<input type="number" min="0" max="48" value={block.props.radius??28} onchange={e=>navigationProp('radius',e.currentTarget.valueAsNumber)}/></label>
+        <label>Shadow<select value={block.props.shadow||'soft'} onchange={e=>navigationProp('shadow',e.currentTarget.value)}><option value="none">None</option><option value="soft">Soft</option><option value="strong">Strong</option></select></label>
+      {/if}
       <label>Menu layout<select aria-label="Menu layout" value={block.props.layout||'left'} onchange={e=>navigationProp('layout',e.currentTarget.value)}>{#each ['left','center','right'] as value}<option>{value}</option>{/each}</select></label>
       <label>Link style<select aria-label="Link style" value={block.props.linkStyle||'plain'} onchange={e=>navigationProp('linkStyle',e.currentTarget.value)}>{#each ['plain','underline','underline-hover','pill','outline'] as value}<option>{value}</option>{/each}</select></label>
       {#each [['textColor','Text color','#202c42'],['activeColor','Active link color','#315bc5'],['dropdownColor','Dropdown text color','#202c42'],['dropdownBackground','Dropdown background','#ffffff']] as [key,label,value]}
