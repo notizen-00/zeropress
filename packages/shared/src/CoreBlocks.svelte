@@ -193,8 +193,6 @@
             </figure>{/if}
         {:else if block.type === 'core/carousel'}<CarouselRenderer
             {block}
-            {context}
-            {datasets}
             depth={level}
             scope={key}
             renderSlide={renderCarouselSlide}
