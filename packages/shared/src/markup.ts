@@ -515,10 +515,12 @@ export function renderMarkupCss(props: ScopedStyles, wrapper = '') {
         .flatMap((selector) => {
           const trimmed = selector.trim(),
             scope = `.zp-site ${wrapper}.${props.scope}`;
-          return [
-            `${scope} ${trimmed}`,
-            ...(/^[.#:[\]]/.test(trimmed) ? [`${scope}${trimmed}`] : []),
-          ];
+          return trimmed
+            ? [
+                `${scope} ${trimmed}`,
+                ...(/^[.#:[\]]/.test(trimmed) ? [`${scope}${trimmed}`] : []),
+              ]
+            : [scope];
         })
         .join(',');
       return (rule.conditions || []).reduceRight(
