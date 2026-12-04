@@ -501,12 +501,18 @@ export function renderMarkupCss(props: ScopedStyles, wrapper = '') {
   const names = new Map(
     (props.keyframes || []).map((frame) => [frame.name, `${props.scope}-${frame.name}`]),
   );
+  const backgroundProperties = new Set([
+    'background', 'background-color', 'background-image', 'background-size',
+    'background-position', 'background-repeat', 'background-attachment', 'background-blend-mode',
+  ]);
   const declarations = (values: Record<string, string>) =>
     Object.entries(values)
-      .map(
-        ([key, value]) =>
-          `${key}:${key.startsWith('animation') ? value.replace(/[a-zA-Z][\w-]*/g, (word) => names.get(word) || word) : value}`,
-      )
+      .map(([key, value]) => {
+        const resolved = key.startsWith('animation')
+          ? value.replace(/[a-zA-Z][\\w-]*/g, (word) => names.get(word) || word)
+          : value;
+        return key + ':' + resolved + (backgroundProperties.has(key) ? '!important' : '');
+      })
       .join(';');
   const rules = props.rules
     .map((rule) => {
@@ -525,7 +531,7 @@ export function renderMarkupCss(props: ScopedStyles, wrapper = '') {
         .join(',');
       return (rule.conditions || []).reduceRight(
         (css, condition) => `@${condition.type} ${condition.query}{${css}}`,
-        `${selectors}{${rule.backgroundMedia ? `background-image:url("${rule.backgroundMedia}");background-size:cover;background-position:center;` : ''}${declarations(rule.declarations)}}`,
+        `${selectors}{${rule.backgroundMedia ? `background-image:url("${rule.backgroundMedia}")!important;background-size:cover!important;background-position:center!important;` : ''}${declarations(rule.declarations)}}`,
       );
     })
     .join('');
@@ -536,5 +542,5 @@ export function renderMarkupCss(props: ScopedStyles, wrapper = '') {
     )
     .join('');
   const scope = `.zp-site .${props.scope}`;
-  return `${scope}{position:relative;isolation:isolate;contain:layout style}${keyframes}${rules}@media(prefers-reduced-motion:reduce){${scope},${scope} *{animation:none!important;transition:none!important;transform:none!important;translate:none!important;scale:none!important;opacity:1!important;scroll-behavior:auto!important}}`;
+  return `${scope}{position:relative;isolation:isolate;contain:style}${keyframes}${rules}@media(prefers-reduced-motion:reduce){${scope},${scope} *{animation:none!important;transition:none!important;transform:none!important;translate:none!important;scale:none!important;opacity:1!important;scroll-behavior:auto!important}}`;
 }
