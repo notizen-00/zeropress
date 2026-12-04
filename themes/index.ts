@@ -1,11 +1,14 @@
 import type { ThemeBundle } from '../packages/theme-sdk/src/contracts';
+import { builtinThemes as baseThemes } from '../packages/shared/src/builtin-themes';
 import { localThemes } from './local/catalog';
 import { configureStudyCenter } from './local/study-center/defaults';
 
-export const builtinThemes = [] as ThemeBundle[];
+export const builtinThemes: ThemeBundle[] = [];
+const baseTheme = baseThemes[0];
+if (!baseTheme) throw new Error('ZeroPress core theme base is unavailable');
 
 for (const metadata of localThemes) {
-  const bundle = structuredClone(builtinThemes[0]);
+  const bundle = structuredClone(baseTheme);
   bundle.manifest = { ...bundle.manifest, ...metadata };
   if (metadata.id === 'study-center') configureStudyCenter(bundle);
   if (metadata.id === 'atlas') {
