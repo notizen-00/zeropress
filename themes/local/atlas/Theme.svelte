@@ -20,7 +20,18 @@
 </div>
 
 <style>
-  .atlas {min-height:100vh;background:var(--zp-color-background);color:var(--zp-color-foreground);font:var(--zp-font-size-body)/1.6 var(--zp-font-body);overflow-wrap:anywhere}
+  .atlas {
+    display: flex;
+    flex-direction: column;
+
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    background: var(--zp-color-background);
+    color: var(--zp-color-foreground);
+    font: var(--zp-font-size-body)/1.6 var(--zp-font-body);
+    overflow-wrap: anywhere;
+}
   .atlas :global(*) {box-sizing:border-box}
   .atlas :global(a) {color:var(--zp-color-primary);text-decoration:none}
   .atlas :global(a:hover) {text-decoration:underline}
@@ -49,6 +60,25 @@
   .atlas :global(.zp-posts article p:not(.zp-meta)) {margin:0 1.2rem 1.25rem;color:color-mix(in srgb,var(--zp-color-foreground) 72%,transparent);font-size:.94rem;line-height:1.65}
   .atlas :global(.zp-posts article .zp-meta) {margin:1.1rem 1.2rem 0;color:var(--zp-color-secondary);font-size:.78rem;font-weight:600}
   .atlas :global(img) {max-width:100%;height:auto}
+
+  /* Sticky footer layout */
+.atlas :global(.footer) {
+    margin-top: auto;
+    width: 100%;
+    flex-shrink: 0;
+}
+
+/* Mencegah header menyusut */
+.atlas :global(.header) {
+    flex-shrink: 0;
+}
+
+/* Jika footer dibungkus oleh template part */
+.atlas > :global(.zp-node:has(.footer)) {
+    margin-top: auto;
+    width: 100%;
+    flex-shrink: 0;
+}
   @media(max-width:900px){.atlas :global(.zp-posts){grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media(max-width:767px){
     .atlas :global(.header){min-height:68px;align-items:flex-start;flex-direction:column;gap:.4rem}
