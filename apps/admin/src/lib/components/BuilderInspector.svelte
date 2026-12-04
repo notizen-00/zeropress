@@ -79,6 +79,49 @@
     if(!blockAppearanceSchema.safeParse(appearance).success){error='This style cannot be saved. Use a supported CSS value or an image from the media library.';return;}
     onpatch({...block,appearance: next.length || appearance.keyframes?.length ? appearance : undefined},[device,pseudo,property].join(':'));
   }
+  const animationName='zp-entrance';
+  const animationValue=$derived(rules[index]?.declarations['animation-name']||'');
+  const animationStyle=$derived(animationValue ? (animationValue===animationName?'custom':animationValue.replace(/^zp-entrance$/,'custom')) : 'none');
+  const animationDuration=$derived(parseInt(rules[index]?.declarations['animation-duration']||'1000',10)||1000);
+  const animationDelay=$derived(parseInt(rules[index]?.declarations['animation-delay']||'0',10)||0);
+  const animationOpacity=$derived(Number(rules[index]?.declarations['--zp-animation-opacity']??'0')||0);
+  const animationPresets:Record<string,{from:Record<string,string>;to:Record<string,string>}> = {
+    fade:{from:{opacity:'0'},to:{opacity:'1'}},
+    slide:{from:{opacity:'0',transform:'translateX(32px)'},to:{opacity:'1',transform:'translateX(0)'}},
+    bounce:{from:{opacity:'0',transform:'translateY(-28px)'},to:{opacity:'1',transform:'translateY(0)'}},
+    zoom:{from:{opacity:'0',transform:'scale(.75)'},to:{opacity:'1',transform:'scale(1)'}},
+    flip:{from:{opacity:'0',transform:'perspective(600px) rotateY(80deg)'},to:{opacity:'1',transform:'perspective(600px) rotateY(0)'}},
+    fold:{from:{opacity:'0',transform:'perspective(600px) rotateX(-75deg)', 'transform-origin':'top'},to:{opacity:'1',transform:'perspective(600px) rotateX(0)', 'transform-origin':'top'}},
+    roll:{from:{opacity:'0',transform:'translateX(-32px) rotate(-90deg)'},to:{opacity:'1',transform:'translateX(0) rotate(0)'}},
+  };
+  function setAnimation(effect:string,duration=animationDuration,delay=animationDelay,opacity=animationOpacity){
+    const next=structuredClone($state.snapshot(rules));
+    const current=next[index] || {selector,declarations:{},...(query?{conditions:[{type:'media' as const,query}]}:{})};
+    for(const property of ['animation-name','animation-duration','animation-delay','animation-timing-function','animation-fill-mode','--zp-animation-opacity']) delete current.declarations[property];
+    let keyframes=structuredClone($state.snapshot(block.appearance?.keyframes||[]));
+    if(effect==='none'){
+      if(index>=0){if(!current.backgroundMedia&&!Object.keys(current.declarations).length)next.splice(index,1);else next[index]=current;}
+      keyframes=keyframes.filter(frame=>frame.name!==animationName);
+    }else{
+      const preset=animationPresets[effect];
+      if(!preset){error='Choose a supported animation.';return;}
+      current.declarations['animation-name']=animationName;
+      current.declarations['animation-duration']=Math.max(0,Math.min(10000,duration))+'ms';
+      current.declarations['animation-delay']=Math.max(0,Math.min(10000,delay))+'ms';
+      current.declarations['animation-timing-function']=effect==='bounce'?'cubic-bezier(.34,1.56,.64,1)':'ease';
+      current.declarations['animation-fill-mode']='both';
+      const start={...preset.from,opacity:String(Math.max(0,Math.min(1,opacity)))};
+      const end={...preset.to,opacity:'1'};
+      const frame={name:animationName,steps:[{selector:'from',declarations:start},{selector:'to',declarations:end}]};
+      const frameIndex=keyframes.findIndex(item=>item.name===animationName);
+      if(frameIndex>=0)keyframes[frameIndex]=frame;else keyframes.push(frame);
+      if(index<0)next.push(current);else next[index]=current;
+    }
+    const appearance={...block.appearance,scope:block.appearance?.scope||'zp-custom-'+crypto.randomUUID().replaceAll('-','').slice(0,16),rules:next,keyframes:keyframes.length?keyframes:undefined};
+    if(!blockAppearanceSchema.safeParse(appearance).success){error='Animation settings could not be saved.';return;}
+    error='';
+    onpatch({...block,appearance:next.length||keyframes.length?appearance:undefined},'animation:'+effect);
+  }
   function rich(element:HTMLElement) {
     const editor=new Editor({element,extensions:[StarterKit.configure({link:{openOnClick:false},trailingNode:false}),Image],content:$state.snapshot(block.props.doc),onUpdate:({editor})=>onpatch({...block,props:{...block.props,doc:editor.getJSON()}})});
     $effect(()=>{const content=block.props.doc; if(content && JSON.stringify(content)!==JSON.stringify(editor.getJSON())) editor.commands.setContent($state.snapshot(content),{emitUpdate:false});});
@@ -141,6 +184,23 @@
   {#if meta}<details open={!!term||modified}><summary>Meta</summary>{@render layerName()}</details>{/if}
   {#if !contentGroups.length && (block.type!=='RichText'||modified||!matches(contentGroup)) && !elements && !contentBackground && !order && !meta}<p>No matching settings.</p>{/if}
 {:else if tab==='Design'}
+  {#if matches('Animation Animation Style Fade Slide Bounce Zoom Flip Fold Roll None Duration Delay Starting Opacity') }
+    <details open class="layout-controls animation-controls">
+      <summary>Animation <span class="modified-dot">•</span></summary>
+      <label>Animation Style</label>
+      <div class="animation-grid">
+        {#each [{value:'none',label:'None',symbol:'⊘'},{value:'fade',label:'Fade',symbol:'▦'},{value:'slide',label:'Slide',symbol:'⇥'},{value:'bounce',label:'Bounce',symbol:'⌁'},{value:'zoom',label:'Zoom',symbol:'⊡'},{value:'flip',label:'Flip',symbol:'◧'},{value:'fold',label:'Fold',symbol:'◩'},{value:'roll',label:'Roll',symbol:'◎'}] as option}
+          <button type="button" class:active={animationStyle===option.value} aria-pressed={animationStyle===option.value} onclick={()=>setAnimation(option.value)}><span>{option.symbol}</span>{option.label}</button>
+        {/each}
+      </div>
+      {#if animationStyle!=='none'}
+        <label>Animation Duration<div class="unit-input"><input type="number" min="0" max="10000" step="50" value={animationDuration} oninput={e=>setAnimation(animationStyle,Number(e.currentTarget.value),animationDelay,animationOpacity)}/><span>ms</span></div></label>
+        <label>Animation Delay<div class="unit-input"><input type="number" min="0" max="10000" step="50" value={animationDelay} oninput={e=>setAnimation(animationStyle,animationDuration,Number(e.currentTarget.value),animationOpacity)}/><span>ms</span></div></label>
+        <label>Animation Starting Opacity<div class="unit-input"><input type="number" min="0" max="1" step="0.05" value={animationOpacity} oninput={e=>setAnimation(animationStyle,animationDuration,animationDelay,Number(e.currentTarget.value))}/><span>0–1</span></div></label>
+      {/if}
+      <p class="hint">Animation runs when the element is rendered. Visitors who prefer reduced motion will see the static layout.</p>
+    </details>
+  {/if}
   {#if core && matches('Layout Layout Style Flex Grid Horizontal Gap Vertical Gap Layout Direction Justify Content Align Items Layout Wrapping Align Content Grid Columns Justify Items')}
     <details open class="layout-controls">
       <summary>Layout <span class="modified-dot">•</span></summary>
@@ -233,6 +293,11 @@
   details[open]>summary{color:var(--accent)}details[open]>summary::before{transform:rotate(90deg)}
   label{display:grid;gap:5px;margin:8px 0;font-size:12px}input,select{width:100%;min-width:0}
   .scope,.scope label{display:flex;align-items:center;gap:8px}.scope{justify-content:space-between;font-size:12px}
+  .animation-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 14px}
+  .animation-grid button{display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;min-height:58px;padding:6px 3px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:11px}
+  .animation-grid button span{font-size:19px;line-height:1.2}
+  .animation-grid button.active{border-color:var(--accent);background:var(--surface-soft);color:var(--accent)}
+  .animation-grid button:hover{border-color:var(--border)}
   .layout-controls{margin-top:8px}
   .layout-controls>label{margin:12px 0}
   .layout-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
