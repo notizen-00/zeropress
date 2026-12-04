@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import type { CoreBlock, Dataset, ThemeRenderContext } from '@zeropress/shared/theme';
+  import type { Dataset } from './index';
+  import type { CoreBlock, ThemeRenderContext } from './theme';
   import CoreBlocks from './CoreBlocks.svelte';
 
   let {
