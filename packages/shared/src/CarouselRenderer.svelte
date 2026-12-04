@@ -93,7 +93,7 @@
   >
     <div
       class="zp-carousel-track"
-      style={settings.effect === 'slide' ? `--zp-slide-index:${current};--zp-slide-count:${slides.length}` : undefined}
+      style={settings.effect === 'slide' ? `transform:translateX(-${current * 100}%)` : undefined}
     >
       {#each slides as slide, index (slide.id)}
         <div
@@ -137,7 +137,7 @@
 
 <style>
   .zp-carousel{position:relative;isolation:isolate;overflow:hidden;width:100%;min-width:0;outline-offset:4px;touch-action:pan-y}
-  .zp-carousel-track{display:flex;align-items:stretch;width:100%;transform:translateX(calc(var(--zp-slide-index,0)*-100%));transition:transform .45s cubic-bezier(.22,.61,.36,1)}
+  .zp-carousel-track{display:flex;align-items:stretch;width:100%;transition:transform .45s cubic-bezier(.22,.61,.36,1)}
   .zp-carousel-slide{flex:0 0 100%;min-width:0;min-height:0}
   .zp-carousel.fade .zp-carousel-track{display:grid;transform:none;transition:none}
   .zp-carousel.fade .zp-carousel-slide{grid-area:1/1;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease,visibility .45s}
