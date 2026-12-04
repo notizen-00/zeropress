@@ -200,12 +200,39 @@
     if(type==='core/container')block.style={...block.style,width:'wide'};
     add(fromBlocks([block]));
   }
-  function layout(count:number,wrapInSection=true){
-    const create=(t:CoreBlockType)=>newCoreBlock(t,crypto.randomUUID());
-    const row=create('core/columns');
-    row.props.columns=count;
-    row.children=Array.from({length:count},()=>({...create('core/group'),children:[create('core/paragraph')]}));
-    add(fromBlocks([wrapInSection?{...create('core/container'),style:{width:'wide'},children:[row]}:row]));
+  function layoutPreset(preset:string){
+    const [kind,shapeText]=preset.split(':');
+    const shape=shapeText?.split('-').map(Number) || [];
+    if(!shape.length || shape.some(n=>!Number.isInteger(n)||n<1||n>6))return;
+    const create=(type:CoreBlockType)=>newCoreBlock(type,crypto.randomUUID());
+    const cell=()=>({...create('core/group'),children:[create('core/paragraph')]});
+    let layout:CoreBlock;
+    if(kind==='flex-column'||kind==='grid-column'){
+      const columns=create('core/columns');
+      columns.props.columns=shape.length;
+      columns.children=shape.map(rows=>({...create('core/group'),children:[
+        {...create('core/stack'),children:Array.from({length:rows},cell)},
+      ]}));
+      layout=columns;
+    }else{
+      const stack=create('core/stack');
+      stack.children=shape.map(count=>{
+        if(kind==='grid-row'){
+          const grid=create('core/grid');
+          grid.props.columns=count;
+          grid.children=Array.from({length:count},cell);
+          return grid;
+        }
+        const row=create('core/row');
+        row.children=Array.from({length:count},cell);
+        return row;
+      });
+      layout=stack;
+    }
+    const section=create('core/container');
+    section.style={width:'wide'};
+    section.children=[layout];
+    add(fromBlocks([section]));
   }
   function remove(){if(!node)return;stage('Remove module',next=>{const list=siblings(next,parent);list.splice(list.indexOf(selected),1);for(const id of Object.keys(copyBranch(next,selected).nodes))delete next.nodes[id];});}
   function duplicate(){if(node)add(copyBranch(doc,selected),'after');}
@@ -306,7 +333,7 @@
   <hr/>{@render icon('inspector','Toggle inspector',toggleInspector,false,inspect)}{@render icon('list','Wireframe',()=>wire=!wire,false,wire)}{@render icon('maximize','X-ray',()=>xray=!xray,wire,xray)}
   <hr/>{@render icon('settings','Open page settings',pageSettings)}<ThemeToggle/>
 </nav>
-{#if panel==='Modules'}<BuilderInsert {catalog} {library} oninsert={insert} onrow={n=>layout(n,false)} onreuse={doc=>add(doc)} onclose={()=>panel=''}/>
+{#if panel==='Modules'}<BuilderInsert {catalog} {library} oninsert={insert} onrow={layoutPreset} onreuse={doc=>add(doc)} onclose={()=>panel=''}/>
 {:else if panel}<aside class="library"><div class="panel-head"><h2>{panel}</h2>{@render icon('close','Close panel',()=>panel='')}</div>
 {#if panel==='Layers'}
 <input aria-label="Search layers" placeholder="Find a layer" bind:value={search}/>{#if search}{#each Object.keys(doc.nodes).filter(id=>label(id).toLowerCase().includes(search.toLowerCase())) as id}<button class="entry" onclick={()=>pick(id)}>{label(id)}</button>{/each}{:else}{@render tree(doc.roots)}{/if}
