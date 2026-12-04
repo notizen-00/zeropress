@@ -236,7 +236,7 @@
     const attachments = new Map(allItems
       .filter((item) => xmlValue(item, 'wp:post_type') === 'attachment')
       .map((item) => [xmlValue(item, 'wp:post_id'), xmlValue(item, 'wp:attachment_url')])
-      .filter(([id, url]) => !!id && /^https:\/\//i.test(url)));
+      .filter(([id, url]) => !!id && /^https?:\/\//i.test(url)));
     const entries = allItems.flatMap((item) => {
       const wpType = xmlValue(item, 'wp:post_type');
       if (!['post', 'page'].includes(wpType) || xmlValue(item, 'wp:status') === 'trash') return [];
@@ -838,7 +838,7 @@
         Duplicate permalinks stop the import so you can resolve them first.
       </p>
       <p class="field-hint">
-        WordPress imports preserve titles, slugs, excerpts, categories, tags, basic text, headings, quotes, and image blocks. HTTPS images and featured images are copied into ZeroPress Media Library and converted to WebP when the source allows it. Imported items are drafts; users, comments, menus, and plugins are not migrated.
+        WordPress imports preserve titles, slugs, excerpts, categories, tags, basic text, headings, quotes, and image blocks. Public HTTP/HTTPS images and featured images are copied into ZeroPress Media Library and converted to WebP when the source allows it. Imported items are drafts; users, comments, menus, and plugins are not migrated.
       </p>
       <div class="modal-actions">
         <button class="btn" onclick={() => (previewImport = null)}>Cancel</button><button
