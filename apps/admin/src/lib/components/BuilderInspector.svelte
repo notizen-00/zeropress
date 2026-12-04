@@ -141,7 +141,7 @@
   {#if meta}<details open={!!term||modified}><summary>Meta</summary>{@render layerName()}</details>{/if}
   {#if !contentGroups.length && (block.type!=='RichText'||modified||!matches(contentGroup)) && !elements && !contentBackground && !order && !meta}<p>No matching settings.</p>{/if}
 {:else if tab==='Design'}
-  {#if core?.type==='core/accordion-item' && matches('Layout Layout Style Flex Grid Horizontal Gap Vertical Gap Layout Direction Justify Content Align Items Layout Wrapping Align Content')}
+  {#if isContainer(block) && matches('Layout Layout Style Flex Grid Horizontal Gap Vertical Gap Layout Direction Justify Content Align Items Layout Wrapping Align Content Grid Columns Justify Items')}
     <details open class="layout-controls">
       <summary>Layout <span class="modified-dot">•</span></summary>
       <label>Layout Style<select value={rules[index]?.declarations.display||'flex'} onchange={e=>design('display',e.currentTarget.value)}>
