@@ -124,7 +124,8 @@
     error='';
     onpatch({...block,appearance:next.length||keyframes.length?appearance:undefined},'animation:'+effect);
   }
-  const backgroundRule=$derived(rules[index]);
+  const backgroundIndex=$derived(rules.findLastIndex(r=>r.selector==='' && (query?r.conditions?.length===1 && r.conditions[0].type==='media' && r.conditions[0].query===query:!r.conditions?.length)));
+  const backgroundRule=$derived(backgroundIndex<0?undefined:rules[backgroundIndex]);
   const backgroundImage=$derived(backgroundRule?.backgroundMedia||'');
   const backgroundColor=$derived(backgroundRule?.declarations['background-color']||'');
   const backgroundGradient=$derived(backgroundRule?.declarations['background-image']||'');
@@ -134,16 +135,23 @@
   const backgroundBlend=$derived(backgroundRule?.declarations['background-blend-mode']||'normal');
   const backgroundParallax=$derived(backgroundRule?.declarations['background-attachment']==='fixed');
   function setBackground(property:string,value:string,media?:string){
-    design(property,value,media);
+    error='';
+    if(value && !CSS.supports(property,value)){error='Enter a valid value for '+property+'.';return;}
+    const next=structuredClone($state.snapshot(rules));
+    const rule=next[backgroundIndex] || {selector:'',declarations:{},...(query?{conditions:[{type:'media' as const,query}]}:{})};
+    if(property==='background-image'){if(media)rule.backgroundMedia=media;else delete rule.backgroundMedia;}
+    if(value)rule.declarations[property]=value;else delete rule.declarations[property];
+    if(backgroundIndex<0){
+      if(!media&&!value)return;
+      next.push(rule);
+    }else if(!rule.backgroundMedia&&!Object.keys(rule.declarations).length)next.splice(backgroundIndex,1);
+    const appearance={...block.appearance,scope:block.appearance?.scope||'zp-custom-'+crypto.randomUUID().replaceAll('-','').slice(0,16),rules:next};
+    if(!blockAppearanceSchema.safeParse(appearance).success){error='Background settings could not be saved.';return;}
+    onpatch({...block,appearance:next.length||appearance.keyframes?.length?appearance:undefined},'background:'+property);
   }
   function clearBackground(){
     const next=structuredClone($state.snapshot(rules));
-    if(index>=0){
-      const rule=next[index];
-      for(const property of ['background-color','background-image','background-size','background-position','background-repeat','background-blend-mode','background-attachment']) delete rule.declarations[property];
-      delete rule.backgroundMedia;
-      if(!Object.keys(rule.declarations).length)next.splice(index,1);
-    }
+    if(backgroundIndex>=0)next.splice(backgroundIndex,1);
     const appearance={...block.appearance,scope:block.appearance?.scope||'zp-custom-'+crypto.randomUUID().replaceAll('-','').slice(0,16),rules:next};
     onpatch({...block,appearance:next.length||appearance.keyframes?.length?appearance:undefined},'background:reset');
   }
