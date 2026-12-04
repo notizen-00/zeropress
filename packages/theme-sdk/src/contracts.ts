@@ -784,6 +784,7 @@ export const coreBlockRegistry = {
         pauseOnHover: z.boolean().default(true),
         height: z.enum(['auto', 'small', 'medium', 'large', 'full']).default('auto'),
         effect: z.enum(['slide', 'fade']).default('slide'),
+        images: z.array(z.object({ src: themeUrlSchema, alt: short }).strict()).max(20).optional(),
       })
       .strict(),
     defaults: {
