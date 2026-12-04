@@ -6,9 +6,22 @@
   let {catalog,library,oninsert,onrow,onreuse,onclose}:{
     catalog:[string,(typeof coreBlockRegistry)[CoreBlockType]][];
     library:{name:string;doc:BuilderDocument}[];
-    oninsert:(type:CoreBlockType)=>void;onrow:(columns:number)=>void;
+    oninsert:(type:CoreBlockType)=>void;onrow:(preset:string)=>void;
     onreuse:(doc:BuilderDocument)=>void;onclose:()=>void;
   }=$props();
+  const rowPresets=[
+    [2],[2,2],[3,3],[2,1],[1,2],[3,2],[2,3],[3,1],[1,3],[3,3,3],[4,4],[2,2,2],
+  ];
+  const columnPresets=[
+    [2,2],[2,1],[1,2],[3,2],[2,3],[3,1],[1,3],[2,2,2],[3,3],[4,2],[2,4],[1,1,2],
+  ];
+  const presetGroups=[
+    {title:'Flex',subtitle:'Multi-Row',kind:'flex-row',items:rowPresets},
+    {title:'Flex',subtitle:'Multi-Column',kind:'flex-column',items:columnPresets},
+    {title:'Grid',subtitle:'Multi-Row',kind:'grid-row',items:rowPresets},
+    {title:'Grid',subtitle:'Multi-Column',kind:'grid-column',items:columnPresets},
+  ];
+  const presetKey=(kind:string,shape:number[])=>kind+':'+shape.join('-');
   let tab=$state('New Module'),search=$state(''),category=$state('All');
   const icons:Record<string,string>={
     paragraph:'list',heading:'heading',list:'ordered',quote:'quote',code:'code',
@@ -34,7 +47,22 @@
       <div class="grid">{#each results as [type,v]}<button onclick={()=>oninsert(type as CoreBlockType)}><Icon name={icons[type.slice(5)]||'file'} size={21}/>{v.title}</button>{/each}</div>
       {#if !results.length}<p>No matching modules.</p>{/if}
     {:else if tab==='New Row'}
-      <div class="rows">{#each [1,2,3,4] as n}<button aria-label={'Insert row with '+n+' columns'} onclick={()=>onrow(n)}><span class="diagram">{#each Array(n) as _}<i></i>{/each}</span>{n} {n===1?'column':'columns'}</button>{/each}</div>
+      <div class="preset-list">
+        {#each presetGroups as group}
+          <section class="preset-group">
+            <h3><span class:badge-grid={group.title==='Grid'}>{group.title}</span> {group.subtitle}</h3>
+            <div class="preset-grid">
+              {#each group.items as shape}
+                <button type="button" aria-label={'Insert '+group.title+' '+group.subtitle+' layout '+shape.join(' by ')} onclick={()=>onrow(presetKey(group.kind,shape))}>
+                  <span class="layout-preview" class:layout-grid={group.title==='Grid'}>
+                    {#each shape as count}<span class="preview-row">{#each Array(count) as _}<i></i>{/each}</span>{/each}
+                  </span>
+                </button>
+              {/each}
+            </div>
+          </section>
+        {/each}
+      </div>
     {:else}
       {#each library as item}<button class="saved" onclick={()=>onreuse(item.doc)}><Icon name="layers" size={16}/>{item.name}</button>{:else}<p>Save a module or section to your library to use it here.</p>{/each}
     {/if}
@@ -51,5 +79,5 @@
   .filters input,.filters select{min-height:30px;padding:4px 6px;width:100%;border-radius:3px}.filters input{padding-left:28px}.filters select{width:auto;max-width:32%;cursor:pointer}
   .grid,.rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:12px}.grid button,.rows button{min-height:74px;display:grid;place-content:center;justify-items:center;gap:8px;padding:5px;overflow-wrap:anywhere}
   .rows{grid-template-columns:repeat(2,1fr)}.diagram{display:flex;gap:3px;width:68px;height:20px}.diagram i{flex:1;background:#16805e;border-radius:2px}.saved{display:flex;align-items:center;gap:8px;padding:9px;width:100%}
-  @media(max-width:680px){dialog{inset:85px 12px auto;max-height:calc(100dvh - 100px)}}
+  @media(max-width:680px){dialog{inset:85px 12px auto;max-height:calc(100dvh - 100px)}.preset-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.preset-grid button{height:48px}}
 </style>
