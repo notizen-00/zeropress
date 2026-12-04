@@ -26,10 +26,6 @@
       {property:'width',label:'Width',range:[0,1600,1,'px']},{property:'max-width',label:'Maximum width',range:[0,1600,1,'px']},
       {property:'height',label:'Height',range:[0,1000,1,'px']},{property:'min-height',label:'Minimum height',range:[0,1000,1,'px']}
     ]},
-    {title:'Spacing',fields:[
-      {property:'padding',label:'Padding',range:[0,160,1,'px']},{property:'margin',label:'Margin',range:[-80,160,1,'px']},
-      {property:'gap',label:'Gap',range:[0,96,1,'px']}
-    ]},
   ];
 </script>
 <script lang="ts">

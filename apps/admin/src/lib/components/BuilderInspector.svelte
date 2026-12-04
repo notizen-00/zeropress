@@ -19,7 +19,7 @@
   }=$props();
   let tab=$state('Content'),pseudo=$state('default'), prop=$state('padding'), cssValue=$state(''), error=$state('');
   let backgroundTab=$state('image'),backgroundPicker=$state(false),logoPicker=$state(false);
-  let borderSide=$state('all'),radiusLinked=$state(true);
+  let borderSide=$state('all'),radiusLinked=$state(true),marginLinked=$state(false),paddingLinked=$state(true);
   const block=$derived(node.block);
   const core=$derived(isCore(block)?block:null);
   const selector=$derived((core?.type==='core/accordion-item'?'> details > .zp-accordion-content':'> :not(style)')+(pseudo==='default'?'':':'+pseudo));
@@ -48,8 +48,7 @@
   });
   type StyleKey=keyof NonNullable<CoreBlock['style']>;
   const styleGroups:{title:string;keys:StyleKey[]}[]=[
-    {title:'Text',keys:['color','fontSize','textAlign']},{title:'Sizing',keys:['width']},
-    {title:'Spacing',keys:['padding','gap']}
+    {title:'Text',keys:['color','fontSize','textAlign']},{title:'Sizing',keys:['width']}
   ];
   const fieldLabel=(key:string)=>key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase());
   const groups=$derived(styleGroups.map(g=>({...g,keys:g.keys.filter(key=>(matches(g.title)||matches(fieldLabel(key)))&&(!modified||core?.style?.[key]!==undefined))})).filter(g=>g.keys.length));
@@ -90,6 +89,9 @@
     onpatch({...block,appearance: appearance.advanced || next.length || appearance.keyframes?.length ? appearance : undefined},[device,pseudo,Object.keys(values).join(',')].join(':'));
   }
   const borderDeclarations=$derived(rules[index]?.declarations||{});
+  const spacingDeclarations=$derived(rules[index]?.declarations||{});
+  const spacingProperties=['margin','padding','gap','margin-top','margin-right','margin-bottom','margin-left','padding-top','padding-right','padding-bottom','padding-left'];
+  const spacingVisible=$derived(matches('Spacing Margin Padding Gap Top Bottom Left Right')&&(!modified||core?.style?.padding!==undefined||core?.style?.gap!==undefined||spacingProperties.some(property=>spacingDeclarations[property])));
   const borderValues={
     radius:(property:string)=>borderDeclarations[property]||computed[property]||'0px',
     property:(property:string,fallback='')=>borderDeclarations[property]||computed[property]||fallback
@@ -113,6 +115,17 @@
     const values:Record<string,string>={[borderWidthProperty]:value};
     if(value && parseFloat(value)>0 && borderStyleValue==='none')values[borderStyleProperty]='solid';
     designValues(values);
+  }
+  function spacingValue(property:string,shorthand:string,fallback='0px'){
+    return spacingDeclarations[property]||spacingDeclarations[shorthand]||computed[property]||computed[shorthand]||fallback;
+  }
+  function updateSpacing(kind:'margin'|'padding',side:string,value:string){
+    const linked=kind==='margin'?marginLinked:paddingLinked;
+    const sides=['top','right','bottom','left'];
+    designValues(linked?Object.fromEntries(sides.map(edge=>[`${kind}-${edge}`,value])):{[`${kind}-${side}`]:value});
+  }
+  function toggleSpacingLink(kind:'margin'|'padding'){
+    if(kind==='margin')marginLinked=!marginLinked;else paddingLinked=!paddingLinked;
   }
   const animationValue=$derived(rules[index]?.declarations['animation-name']||'');
   const animationStyle=$derived(animationValue.startsWith('zp-')?animationValue.slice(3):'none');
@@ -368,6 +381,30 @@
       {/if}
     </details>
   {/if}
+  {#if spacingVisible}
+    <details class="spacing-controls" open>
+      <summary>Spacing <span class="modified-dot">•</span></summary>
+      {#each [{kind:'margin',label:'Margin',sides:['top','bottom','left','right']},{kind:'padding',label:'Padding',sides:['top','bottom','left','right']}] as section}
+        <section class="spacing-section">
+          <div class="border-section-heading">{section.label} <span class="modified-dot">•</span></div>
+          <div class="spacing-grid">
+            {#each section.sides as side}
+              {@const property=`${section.kind}-${side}`}
+              <label class={`spacing-side ${side}`}>
+                <span class="visually-hidden">{section.label} {side}</span>
+                <div class="unit-input"><input aria-label={`${section.label} ${side}`} type="number" min={section.kind==='padding'?0:-500} max="1000" value={parseFloat(spacingValue(property,section.kind))||0} oninput={e=>updateSpacing(section.kind as 'margin'|'padding',side,e.currentTarget.value?e.currentTarget.value+'px':'')}/><span>px</span></div>
+                <span class="side-caption">{side[0].toUpperCase()+side.slice(1)}</span>
+              </label>
+            {/each}
+            <button class="spacing-link" type="button" aria-label={`${section.label} sides ${section.kind==='margin'?marginLinked?'linked':'unlinked':paddingLinked?'linked':'unlinked'}`} title="Link all four sides" aria-pressed={section.kind==='margin'?marginLinked:paddingLinked} onclick={()=>toggleSpacingLink(section.kind as 'margin'|'padding')}>
+              {#if section.kind==='margin'?marginLinked:paddingLinked}<Icon name="link" size={18}/>{:else}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1l-1.2 1.2M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1l1.2-1.2"/><path d="m4 4 16 16"/></svg>{/if}
+            </button>
+          </div>
+        </section>
+      {/each}
+      <label class="spacing-gap">Gap<div class="unit-input"><input aria-label="Gap" type="number" min="0" max="1000" value={parseFloat(spacingValue('gap','gap'))||0} oninput={e=>design('gap',e.currentTarget.value?e.currentTarget.value+'px':'')}/><span>px</span></div></label>
+    </details>
+  {/if}
   {#if matches('Border Border Radius Border Styles Border Width Border Color Border Style Top Right Bottom Left All sides') && (!modified || core?.style?.borderRadius!==undefined || ['border-radius','border-top-left-radius','border-top-right-radius','border-bottom-left-radius','border-bottom-right-radius','border-width','border-style','border-color','border-top-width','border-right-width','border-bottom-width','border-left-width','border-top-style','border-right-style','border-bottom-style','border-left-style','border-top-color','border-right-color','border-bottom-color','border-left-color'].some(property=>borderDeclarations[property]))}
     <details class="border-controls" open>
       <summary>Border <span class="modified-dot">•</span></summary>
@@ -575,6 +612,15 @@
   .option-buttons{display:flex;flex-wrap:wrap;gap:5px}
   .option-buttons button{display:grid;place-items:center;min-width:29px;height:29px;padding:0 5px;font-size:15px;color:var(--muted)}
   .option-buttons button.active{border-color:var(--accent);background:var(--surface-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .spacing-controls{padding-bottom:16px}
+  .spacing-section{margin:12px 0 22px}
+  .spacing-grid{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 14px}
+  .spacing-side{display:grid;gap:5px;min-width:0;margin:0!important}
+  .spacing-side .unit-input{height:36px;padding-right:8px}
+  .spacing-side .unit-input input{padding:7px 8px}
+  .spacing-side .side-caption{text-align:center;color:var(--muted);line-height:1.2}
+  .spacing-link{position:absolute;z-index:1;left:50%;top:50%;display:grid;place-items:center;width:30px;height:30px;transform:translate(-50%,-50%);border:0;border-radius:50%;background:var(--surface);color:var(--accent)}
+  .spacing-gap{margin:8px 0 0!important}
   .border-controls{padding-bottom:16px}
   .border-controls label{margin:13px 0}
   .border-section-heading{margin:4px 0 10px;color:var(--muted);font-size:12px}

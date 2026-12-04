@@ -94,7 +94,7 @@
     const target=modules.get(selected)?.startsWith('core/')?el.querySelector(':scope > :not(style)'):el;
     if(!target)return;
     const style=getComputedStyle(target);
-    const keys=['color','font-size','line-height','letter-spacing','background-color','width','max-width','height','min-height','padding','margin','gap','border-radius','border-width','border-style','border-color','border-top-width','border-right-width','border-bottom-width','border-left-width','border-top-style','border-right-style','border-bottom-style','border-left-style','border-top-color','border-right-color','border-bottom-color','border-left-color','border-top-left-radius','border-top-right-radius','border-bottom-left-radius','border-bottom-right-radius'];
+    const keys=['color','font-size','line-height','letter-spacing','background-color','width','max-width','height','min-height','padding','padding-top','padding-right','padding-bottom','padding-left','margin','margin-top','margin-right','margin-bottom','margin-left','gap','border-radius','border-width','border-style','border-color','border-top-width','border-right-width','border-bottom-width','border-left-width','border-top-style','border-right-style','border-bottom-style','border-left-style','border-top-color','border-right-color','border-bottom-color','border-left-color','border-top-left-radius','border-top-right-radius','border-bottom-left-radius','border-bottom-right-radius'];
     const values=Object.fromEntries(keys.map(k=>[k,style.getPropertyValue(k)]));
     if(style.lineHeight.endsWith('px') && parseFloat(style.fontSize)>0)
       values['line-height']=String(Number((parseFloat(style.lineHeight)/parseFloat(style.fontSize)).toFixed(3)));
