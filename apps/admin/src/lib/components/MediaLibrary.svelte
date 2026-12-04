@@ -270,7 +270,7 @@
           <strong>{selected.name}</strong>
           <p>
             {date(selected.createdAt)}<br />{Math.round(selected.size / 1024)} KB<br />File type:
-            WebP
+            {selected.mime === 'image/avif' ? 'AVIF' : selected.mime || 'Unknown'}
           </p>
           <hr />
           <label
