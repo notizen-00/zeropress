@@ -342,7 +342,7 @@
 {#each pages.filter(p=>(p.id===contentId?title:p.title).toLowerCase().includes(search.trim().toLowerCase())) as p}
 <a class="page-link" aria-current={p.id===contentId?'page':undefined} href={'/builder/'+p.id}><Icon name="file" size={14}/>{p.id===contentId?title:p.title}</a>
 {:else}<p>No matching pages.</p>{/each}
-{:else if panel==='Layouts'}<h3>Section layout</h3><div class="layout-options">{#each [1,2,3,4] as n}<button onclick={()=>layout(n)} aria-label={'Insert '+n+' column section'}><span class="diagram">{#each Array(n) as _}<i></i>{/each}</span>{n} col</button>{/each}</div>
+{:else if panel==='Layouts'}<h3>Section layout</h3><div class="layout-options">{#each [1,2,3,4] as n}<button onclick={()=>layoutPreset('flex-row:'+n)} aria-label={'Insert '+n+' column section'}><span class="diagram">{#each Array(n) as _}<i></i>{/each}</span>{n} col</button>{/each}</div>
 <h3>Reusable layouts</h3>{#if !library.length}<p>Save a module or section from its actions to reuse it in this browser.</p>{/if}
 {#each library as l}<button class="entry" onclick={()=>add(l.doc)}>{l.name}</button>{/each}
 <label>Copy a page layout<select bind:value={cloneId}><option value="">Choose page</option>{#each pages.filter(p=>p.id!==contentId) as p}<option value={p.id}>{p.title}</option>{/each}</select></label>
