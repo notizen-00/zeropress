@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "settings": {
+    "layout": {
+      "contentWidth": "800px",
+      "wideWidth": "1200px"
+    },
+    "colors": {
+      "primary": "#885936",
+      "secondary": "#686b61",
+      "background": "#fcfcfa",
+      "foreground": "#263930",
+      "muted": "#f0e9df",
+      "border": "#deddd3"
+    },
+    "typography": {
+      "fontFamily": {
+        "body": "Georgia, serif",
+        "heading": "Georgia, serif"
+      },
+      "fontSize": {
+        "small": "14px",
+        "body": "16px",
+        "large": "20px",
+        "h1": "48px",
+        "h2": "36px",
+        "h3": "24px"
+      }
+    },
+    "spacing": {
+      "xs": "4px",
+      "sm": "8px",
+      "md": "16px",
+      "lg": "24px",
+      "xl": "48px"
+    },
+    "radius": {
+      "small": "4px",
+      "medium": "8px",
+      "large": "14px"
+    }
+  },
+  "styles": {
+    "button": {
+      "borderRadius": "medium",
+      "background": "primary"
+    },
+    "card": {
+      "borderRadius": "large",
+      "background": "background"
+    }
+  }
+}

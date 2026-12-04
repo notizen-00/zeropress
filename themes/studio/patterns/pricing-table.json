@@ -1,0 +1,17 @@
+{
+  "id": "pricing-table",
+  "name": "Pricing table",
+  "type": "pattern",
+  "blocks": [
+    {
+      "id": "pricing",
+      "type": "core/pricing",
+      "version": 1,
+      "props": {
+        "items": []
+      }
+    }
+  ],
+  "synced": false,
+  "locked": false
+}

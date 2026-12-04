@@ -1,0 +1,65 @@
+{
+  "id": "home",
+  "name": "News index",
+  "type": "template",
+  "blocks": [
+    {
+      "id": "my-header-part",
+      "type": "core/template-part",
+      "version": 1,
+      "props": {
+        "slug": "header"
+      }
+    },
+    {
+      "id": "my-archive",
+      "type": "core/container",
+      "version": 1,
+      "props": {
+        "tag": "main"
+      },
+      "children": [
+        {
+          "id": "my-archive-title",
+          "type": "core/post-title",
+          "version": 1,
+          "props": {}
+        },
+        {
+          "id": "my-archive-search",
+          "type": "core/search",
+          "version": 1,
+          "props": {
+            "placeholder": "i18n:search.placeholder"
+          }
+        },
+        {
+          "id": "my-archive-posts",
+          "type": "core/post-grid",
+          "version": 1,
+          "props": {
+            "postType": "current",
+            "limit": 12,
+            "offset": 0
+          }
+        },
+        {
+          "id": "my-archive-pages",
+          "type": "core/pagination",
+          "version": 1,
+          "props": {}
+        }
+      ]
+    },
+    {
+      "id": "my-footer-part",
+      "type": "core/template-part",
+      "version": 1,
+      "props": {
+        "slug": "footer"
+      }
+    }
+  ],
+  "synced": false,
+  "locked": false
+}

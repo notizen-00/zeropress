@@ -1,0 +1,17 @@
+{
+  "id": "sidebar",
+  "name": "Sidebar",
+  "type": "part",
+  "blocks": [
+    {
+      "id": "widgets",
+      "type": "core/widget-area",
+      "version": 1,
+      "props": {
+        "name": "sidebar"
+      }
+    }
+  ],
+  "synced": false,
+  "locked": false
+}

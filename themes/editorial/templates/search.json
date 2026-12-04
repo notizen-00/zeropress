@@ -1,0 +1,52 @@
+{
+  "id": "search",
+  "name": "Search",
+  "type": "template",
+  "blocks": [
+    {
+      "id": "header-part",
+      "type": "core/template-part",
+      "version": 1,
+      "props": {
+        "slug": "header"
+      }
+    },
+    {
+      "id": "search",
+      "type": "core/container",
+      "version": 1,
+      "props": {
+        "tag": "main"
+      },
+      "children": [
+        {
+          "id": "heading",
+          "type": "core/heading",
+          "version": 1,
+          "props": {
+            "content": "Search this site",
+            "level": 1
+          }
+        },
+        {
+          "id": "form",
+          "type": "core/search",
+          "version": 1,
+          "props": {
+            "placeholder": "Search articles and pages"
+          }
+        }
+      ]
+    },
+    {
+      "id": "footer-part",
+      "type": "core/template-part",
+      "version": 1,
+      "props": {
+        "slug": "footer"
+      }
+    }
+  ],
+  "synced": false,
+  "locked": false
+}

@@ -1,0 +1,70 @@
+{
+  "id": "front-page",
+  "name": "Homepage",
+  "type": "template",
+  "blocks": [
+    {
+      "id": "header-part",
+      "type": "core/template-part",
+      "version": 1,
+      "props": {
+        "slug": "header"
+      }
+    },
+    {
+      "id": "intro",
+      "type": "core/container",
+      "version": 1,
+      "props": {
+        "tag": "main"
+      },
+      "children": [
+        {
+          "id": "title",
+          "type": "core/post-title",
+          "version": 1,
+          "props": {}
+        },
+        {
+          "id": "tagline",
+          "type": "core/site-tagline",
+          "version": 1,
+          "props": {
+            "heading": true
+          }
+        },
+        {
+          "id": "body",
+          "type": "core/post-content",
+          "version": 1,
+          "props": {}
+        },
+        {
+          "id": "latest",
+          "type": "core/post-grid",
+          "version": 1,
+          "props": {
+            "postType": "post",
+            "offset": 0
+          }
+        },
+        {
+          "id": "pages",
+          "type": "core/pagination",
+          "version": 1,
+          "props": {}
+        }
+      ]
+    },
+    {
+      "id": "footer-part",
+      "type": "core/template-part",
+      "version": 1,
+      "props": {
+        "slug": "footer"
+      }
+    }
+  ],
+  "synced": false,
+  "locked": false
+}

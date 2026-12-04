@@ -1,0 +1,198 @@
+<script lang="ts">
+  import {z} from 'zod';
+  import {coreBlockRegistry,legacyBlockProps,blockAppearanceSchema,blockStyleSchema,type CoreBlock,type Dataset,type Block} from '@zeropress/shared';
+  import BuilderDesignField,{designGroups,type DesignField} from './BuilderDesignField.svelte';
+  import {isCore,isContainer,type BuilderNode} from '@zeropress/shared/builder';
+  import type {Snippet} from 'svelte';
+  import BlockFields from './BlockFields.svelte';
+  import Icon from './Icon.svelte';
+  import {Editor} from '@tiptap/core';
+  import StarterKit from '@tiptap/starter-kit';
+  import Image from '@tiptap/extension-image';
+  let {node,device,datasets,computed,onpatch,onlabel,ondevice,oninsert,onpick,childrenOfNode,index:position,count,onmove,moveTo}:{
+    computed:Record<string,string>;
+    node:BuilderNode;device:string;datasets:Dataset[];onpatch:(block:Block,field?:string)=>void;onlabel:(label:string)=>void;
+    ondevice:(device:string)=>void;oninsert:()=>void;onpick:(id:string)=>void;childrenOfNode:{id:string;title:string}[];
+    index:number;count:number;onmove:(delta:number)=>void;moveTo:Snippet;
+  }=$props();
+  let tab=$state('Content'),pseudo=$state('default'), prop=$state('padding'), cssValue=$state(''), error=$state('');
+  const block=$derived(node.block);
+  const core=$derived(isCore(block)?block:null);
+  const selector=$derived('> :not(style)'+(pseudo==='default'?'':':'+pseudo));
+  const oldSelector=$derived((pseudo==='default'?'':':'+pseudo+' ')+'> :not(style)');
+  const query=$derived(device==='mobile'?'(max-width: 767px)':device==='tablet'?'(min-width: 768px) and (max-width: 1023px)':'');
+  const rules=$derived(block.appearance?.rules||[]);
+  const index=$derived(rules.findLastIndex(r=>(r.selector===selector || r.selector===oldSelector) && (query?r.conditions?.length===1 && r.conditions[0].type==='media' && r.conditions[0].query===query:!r.conditions?.length)));
+  const override=$derived(index<0?'':rules[index].declarations[prop] || '');
+  $effect(()=>{cssValue=override; error='';});
+  const tokens=z.toJSONSchema(blockStyleSchema,{target:'draft-7'});
+  let search=$state(''),modified=$state(false);
+  const term=$derived(search.trim().toLowerCase());
+  const matches=(name:string)=>name.toLowerCase().includes(term);
+  const contentGroup=$derived(['core/heading','core/paragraph','RichText'].includes(block.type)?'Text':'Module properties');
+  const contentSchema=$derived(z.toJSONSchema(isCore(block)?coreBlockRegistry[block.type].props:legacyBlockProps[block.type],{target:'draft-7'}));
+  const linkKeys=['href','target','rel'];
+  const contentGroups=$derived.by(()=>{
+    if(block.type==='RichText')return [];
+    const defaults:Record<string,unknown>=core?coreBlockRegistry[core.type].defaults:{};
+    return [contentGroup,'Link'].map(title=>{
+      const fields=Object.entries(contentSchema.properties||{}).filter(([key])=>
+        linkKeys.includes(key)===(title==='Link') && (matches(title)||matches(key.replace(/([a-z])([A-Z])/g,'$1 $2'))) &&
+        (!modified || JSON.stringify(block.props[key])!==JSON.stringify(defaults[key])));
+      return {title,schema:{properties:Object.fromEntries(fields)},visible:fields.length>0};
+    }).filter(group=>group.visible);
+  });
+  type StyleKey=keyof NonNullable<CoreBlock['style']>;
+  const styleGroups:{title:string;keys:StyleKey[]}[]=[
+    {title:'Text',keys:['color','fontSize','textAlign']},{title:'Sizing',keys:['width']},
+    {title:'Spacing',keys:['padding','gap']},{title:'Border',keys:['borderRadius']}
+  ];
+  const fieldLabel=(key:string)=>key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase());
+  const groups=$derived(styleGroups.map(g=>({...g,keys:g.keys.filter(key=>(matches(g.title)||matches(fieldLabel(key)))&&(!modified||core?.style?.[key]!==undefined))})).filter(g=>g.keys.length));
+  const background=$derived(!!core && matches('Background color') && (!modified||core.style?.background!==undefined));
+  const elements=$derived(isContainer(block) && matches('Elements add element') && (!modified||childrenOfNode.length>0));
+  const order=$derived(matches('Order move into container') && !modified);
+  const meta=$derived(matches('Meta layer name admin label') && (!modified||!!node.label));
+  const responsive=$derived(matches('Custom CSS Responsive styles State CSS property CSS value') && (!modified||index>=0));
+  const fields=$derived(designGroups.map(g=>({...g,fields:g.fields.filter(f=>(matches(g.title)||matches(f.label)||matches(f.property)) &&
+    (!modified || rules[index]?.declarations[f.property] || (f.image && rules[index]?.backgroundMedia)))})).filter(g=>g.fields.length));
+  const contentBackground=$derived(fields.find(g=>g.title==='Background'));
+  function setStyle(key:StyleKey,value:string){
+    if(!core)return;
+    const style={...core.style};
+    if(value)Object.assign(style,{[key]:value});else delete style[key];
+    onpatch({...core,style:Object.keys(style).length?style:undefined});
+  }
+  function design(property:string,value:string,media?:string){
+    error='';
+    if(value && !CSS.supports(property,value)){error='Enter a valid value for '+property+'.';return;}
+    const next=structuredClone($state.snapshot(rules));
+    const rule=next[index] || {selector,declarations:{},...(query?{conditions:[{type:'media' as const,query}]}:{})};
+    if(property==='background-image') {if(media)rule.backgroundMedia=media;else delete rule.backgroundMedia;}
+    if(value)rule.declarations[property]=value;else delete rule.declarations[property];
+    if(index<0){
+      if(!media && !value)return;
+      const before=query?-1:next.findIndex(r=>r.selector===selector && r.conditions?.length);
+      next.splice(before<0?next.length:before,0,rule);
+    }else if(!rule.backgroundMedia && !Object.keys(rule.declarations).length)next.splice(index,1);
+    const appearance={...block.appearance,scope:block.appearance?.scope || 'zp-custom-'+crypto.randomUUID().replaceAll('-','').slice(0,16),rules:next};
+    if(!blockAppearanceSchema.safeParse(appearance).success){error='This style cannot be saved. Use a supported CSS value or an image from the media library.';return;}
+    onpatch({...block,appearance: next.length || appearance.keyframes?.length ? appearance : undefined},[device,pseudo,property].join(':'));
+  }
+  function rich(element:HTMLElement) {
+    const editor=new Editor({element,extensions:[StarterKit.configure({link:{openOnClick:false},trailingNode:false}),Image],content:$state.snapshot(block.props.doc),onUpdate:({editor})=>onpatch({...block,props:{...block.props,doc:editor.getJSON()}})});
+    $effect(()=>{const content=block.props.doc; if(content && JSON.stringify(content)!==JSON.stringify(editor.getJSON())) editor.commands.setContent($state.snapshot(content),{emitUpdate:false});});
+    return {destroy(){editor.destroy();}};
+  }
+</script>
+{#snippet styleField(key:StyleKey)}
+  {@const options=(tokens.properties?.[key] as {enum?:string[]})?.enum??[]}
+  <label>{fieldLabel(key)}<select value={core?.style?.[key]??''} onchange={e=>setStyle(key,e.currentTarget.value)}>
+    <option value="">Theme default</option>{#each options as value}<option {value}>{value}</option>{/each}
+  </select></label>
+{/snippet}
+{#snippet layerName()}
+  <label>Layer name<input value={node.label || ''} maxlength="100" onchange={e=>onlabel(e.currentTarget.value)}/></label>
+{/snippet}
+<div class="settings-tabs">
+  {#each ['Content','Design','Advanced'] as name}<button aria-pressed={tab===name} onclick={()=>{tab=name;search='';pseudo='default';}}>{name}</button>{/each}
+  <label class="device" title="Responsive view"><Icon name="down" size={10}/><Icon name={device==='desktop'?'monitor':device} size={19}/>
+    <select aria-label="Inspector viewport" value={device} onchange={e=>ondevice(e.currentTarget.value)}>
+      <option value="desktop">Desktop</option><option value="tablet">Tablet</option><option value="mobile">Phone</option>
+    </select>
+  </label>
+</div>
+<div class="search-row"><div class="search">
+  <Icon name="search" size={13}/><input aria-label="Search settings" type="search" placeholder="Search settings…" bind:value={search}/>
+  <button aria-label="Show modified settings" title="Show modified settings" aria-pressed={modified} onclick={()=>modified=!modified}><Icon name="filter" size={13}/></button>
+</div></div>
+{#if tab==='Content'}
+  {#each contentGroups as group (group.title)}
+    <details open={group.title===contentGroup||!!term||modified}><summary>{group.title}</summary>
+      <BlockFields schema={group.schema} value={block.props} {datasets} prefix={block.id} onchange={props=>onpatch({...block,props})}/>
+    </details>
+  {/each}
+  {#if block.type==='RichText' && !modified && matches(contentGroup)}
+    <details open><summary>{contentGroup}</summary>
+    <div class="rich" use:rich></div>
+    </details>
+  {/if}
+  {#if elements}<details open={!!term||modified}><summary>Elements</summary>
+    {#each childrenOfNode as child}<button class="child" onclick={()=>onpick(child.id)}>{child.title}<Icon name="right" size={12}/></button>{/each}
+    <button class="child" onclick={oninsert}><Icon name="plus" size={14}/>Add element</button>
+  </details>{/if}
+  {#if core?.type==='core/container' && matches('Section width full page wide content width')}
+    <details open><summary>Section width</summary>
+      <label>Section width<select value={core.style?.width==='full'?'full':core.style?.width==='wide'?'wide':'content'} onchange={e=>setStyle('width',e.currentTarget.value==='content'?'':e.currentTarget.value)}>
+        <option value="content">Content width</option><option value="wide">Wide content</option><option value="full">Full page</option>
+      </select></label>
+    </details>
+  {/if}
+  {#if contentBackground}<details open={!!term||modified}><summary>Background</summary>
+    {#each contentBackground.fields as field}{@render designField(field)}{/each}
+  </details>{/if}
+  {#if order}<details open={!!term}><summary>Order</summary><div class="order">
+    <button disabled={position<1} onclick={()=>onmove(-1)}>Move up</button>
+    <button disabled={position>=count-1} onclick={()=>onmove(1)}>Move down</button>
+  </div>{@render moveTo()}</details>{/if}
+  {#if meta}<details open={!!term||modified}><summary>Meta</summary>{@render layerName()}</details>{/if}
+  {#if !contentGroups.length && (block.type!=='RichText'||modified||!matches(contentGroup)) && !elements && !contentBackground && !order && !meta}<p>No matching settings.</p>{/if}
+{:else if tab==='Design'}
+  <div class="scope"><strong>{device==='mobile'?'Phone':device==='tablet'?'Tablet':'Desktop'}</strong>
+    <label>State<select bind:value={pseudo}>{#each ['default','hover','focus-visible','active'] as s}<option>{s}</option>{/each}</select></label>
+  </div>
+  {#each fields as group (group.title)}
+    <details open={!!term||modified||group.title==='Text'}><summary>{group.title}</summary>
+      {#each group.fields as field (field.property)}
+        {@render designField(field)}
+      {/each}
+    </details>
+  {/each}
+  {#if core && (groups.length || background)}<details open={!!term||modified}><summary>Theme presets (all devices)</summary>
+    {#each groups as group}{#each group.keys as key}{@render styleField(key)}{/each}{/each}
+    {#if background}{@render styleField('background')}{/if}
+  </details>{/if}
+  {#if responsive}<details open={!!term||modified}><summary>Custom CSS</summary>
+    <label>CSS property<select bind:value={prop}>{#each ['padding','margin','gap','width','height','max-width','min-height','aspect-ratio','display','flex-direction','flex-wrap','flex-grow','flex-shrink','flex-basis','justify-content','align-items','grid-template-columns','grid-column','row-gap','column-gap','background','background-color','color','font-size','font-family','font-weight','line-height','letter-spacing','text-align','border','border-radius','box-shadow','position','top','opacity','transform','transition','filter','overflow'] as p}<option>{p}</option>{/each}</select></label>
+    <label>CSS value<input bind:value={cssValue} placeholder="Inherited" /></label>
+    <button onclick={()=>design(prop,cssValue)}>Apply value</button><button disabled={!override} onclick={()=>design(prop,'')}>Reset value</button>
+  </details>{/if}
+  {#if !fields.length && !(core && (groups.length || background)) && !responsive}<p>No matching settings.</p>{/if}
+{:else if tab==='Advanced'}
+  {@const classes=core && matches('CSS classes') && (!modified||core.className)}
+  {#if classes && core}<details open={!!term||modified}><summary>CSS classes</summary><label>CSS classes<input value={core.className||''} onchange={e=>onpatch({...core,className:e.currentTarget.value})}/></label></details>{/if}
+  {#if meta}<details open={!!term||modified}><summary>Meta</summary>{@render layerName()}</details>{/if}
+  {#if matches('Module ID') && !modified}<p>Module ID <code>{block.id}</code></p>{:else if !meta && !classes}<p>No matching settings.</p>{/if}
+{:else}<p>This classic block uses the active theme’s styles.</p>{/if}
+{#if error}<p role="alert">{error}</p>{/if}
+{#snippet designField(field: DesignField)}
+  <BuilderDesignField {field} value={rules[index]?.declarations[field.property]||''} inherited={computed[field.property]} media={field.image?rules[index]?.backgroundMedia:undefined}
+    onchange={(v,media)=>design(field.property,v,media)}/>
+{/snippet}
+<style>
+  .settings-tabs,.search-row,details{margin-inline:-16px;border-bottom:1px solid var(--border)}
+  .settings-tabs{display:flex;align-items:stretch;padding:0 7px;min-height:40px}
+  button{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--border);border-radius:3px;cursor:pointer}
+  button:hover{background:var(--surface-soft)}button:disabled{cursor:not-allowed}
+  .settings-tabs button{border:0;border-radius:0;padding:8px;font-size:12px;font-weight:600;background:transparent;color:var(--muted)}
+  .settings-tabs button[aria-pressed=true]{box-shadow:inset 0 -3px var(--accent);color:var(--accent)}
+  label.device{position:relative;display:flex;align-items:center;gap:3px;margin:0 4px 0 auto;color:var(--ink)}
+  .device select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.device:focus-within{outline:2px solid var(--accent)}
+  .search-row{padding:15px 16px}.search{display:flex;align-items:center;gap:4px;height:29px;padding-left:8px;border:1px solid var(--border);border-radius:3px;color:var(--muted);background:var(--field)}
+  .search:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+  .search input[type=search]{flex:1;min-width:0;height:26px;min-height:0;border:0;padding:0 3px;outline:0;box-shadow:none;background:transparent;color:var(--ink)}
+  .search button{display:grid;place-items:center;align-self:stretch;width:27px;border:0;border-radius:0;background:transparent}
+  .search button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+  details{padding:0 16px}details[open]{padding-bottom:16px}
+  summary{display:flex;align-items:center;gap:8px;min-height:45px;font-size:12px;font-weight:650;cursor:pointer;list-style:none}
+  summary::-webkit-details-marker{display:none}summary::before{content:'';border:4px solid transparent;border-left-color:currentColor;border-right-width:0}
+  details[open]>summary{color:var(--accent)}details[open]>summary::before{transform:rotate(90deg)}
+  label{display:grid;gap:5px;margin:8px 0;font-size:12px}input,select{width:100%;min-width:0}
+  .scope,.scope label{display:flex;align-items:center;gap:8px}.scope{justify-content:space-between;font-size:12px}
+  details :global(.block-fields){gap:6px}
+  details :global(.block-fields textarea){min-height:54px;height:54px;resize:vertical}
+  .order{display:flex;gap:6px}.order button,.child{padding:5px 8px}
+  .child{display:flex;align-items:center;justify-content:space-between;width:100%;margin:4px 0}
+  code{overflow-wrap:anywhere}.rich{border:1px solid var(--border);padding:10px}.rich :global(.tiptap){min-height:100px;outline-offset:3px}
+</style>
+

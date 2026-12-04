@@ -1,0 +1,68 @@
+{
+  "id": "university-faculty",
+  "name": "Faculty",
+  "type": "template",
+  "blocks": [
+    {
+      "id": "my-header-part",
+      "type": "core/template-part",
+      "version": 1,
+      "props": {
+        "slug": "header"
+      }
+    },
+    {
+      "id": "my-article",
+      "type": "core/container",
+      "version": 1,
+      "props": {
+        "tag": "main"
+      },
+      "children": [
+        {
+          "id": "my-breadcrumb",
+          "type": "core/button",
+          "version": 1,
+          "props": {
+            "label": "i18n:home",
+            "href": "/"
+          }
+        },
+        {
+          "id": "my-page-title",
+          "type": "core/post-title",
+          "version": 1,
+          "props": {}
+        },
+        {
+          "id": "my-page-meta",
+          "type": "core/post-meta",
+          "version": 1,
+          "props": {}
+        },
+        {
+          "id": "my-page-cover",
+          "type": "core/featured-image",
+          "version": 1,
+          "props": {}
+        },
+        {
+          "id": "my-prose",
+          "type": "core/post-content",
+          "version": 1,
+          "props": {}
+        }
+      ]
+    },
+    {
+      "id": "my-footer-part",
+      "type": "core/template-part",
+      "version": 1,
+      "props": {
+        "slug": "footer"
+      }
+    }
+  ],
+  "synced": false,
+  "locked": false
+}

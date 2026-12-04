@@ -1,0 +1,20 @@
+{
+  "id": "hero-centered",
+  "name": "Centered introduction",
+  "type": "pattern",
+  "blocks": [
+    {
+      "id": "hero",
+      "type": "core/hero",
+      "version": 1,
+      "props": {
+        "title": "Introduce your work",
+        "description": "Explain what you do and who you work with.",
+        "label": "",
+        "href": ""
+      }
+    }
+  ],
+  "synced": false,
+  "locked": false
+}

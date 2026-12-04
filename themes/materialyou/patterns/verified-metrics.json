@@ -1,0 +1,17 @@
+{
+  "id": "verified-metrics",
+  "name": "Verified institutional metrics",
+  "type": "pattern",
+  "blocks": [
+    {
+      "id": "my-verified-values",
+      "type": "core/statistics",
+      "version": 1,
+      "props": {
+        "items": []
+      }
+    }
+  ],
+  "synced": false,
+  "locked": false
+}

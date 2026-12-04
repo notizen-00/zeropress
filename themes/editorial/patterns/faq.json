@@ -1,0 +1,17 @@
+{
+  "id": "faq",
+  "name": "Frequently asked questions",
+  "type": "pattern",
+  "blocks": [
+    {
+      "id": "faq",
+      "type": "core/faq",
+      "version": 1,
+      "props": {
+        "items": []
+      }
+    }
+  ],
+  "synced": false,
+  "locked": false
+}

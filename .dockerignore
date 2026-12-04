@@ -1,0 +1,13 @@
+node_modules
+.npm-cache
+.data
+.env
+.env*
+**/.env*
+.aws
+.codex
+.agents
+**/.svelte-kit
+**/build
+**/dist
+.git

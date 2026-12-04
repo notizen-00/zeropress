@@ -1,0 +1,11 @@
+node_modules/
+.npm-cache/
+.npm-cache/
+.env
+.data/
+dist/
+build/
+.svelte-kit/
+playwright-report/
+test-results/
+*.tsbuildinfo

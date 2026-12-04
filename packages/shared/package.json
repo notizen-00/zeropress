@@ -1,0 +1,19 @@
+{
+  "name": "@zeropress/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./sdk": "./src/sdk.ts",
+    "./theme": "./src/theme.ts",
+    "./builder": "./src/builder.ts",
+    "./theme-routing": "./src/theme-routing.ts",
+    "./ThemeRenderer.svelte": "./src/ThemeRenderer.svelte",
+    "./BlockRenderer.svelte": "./src/BlockRenderer.svelte",
+    "./CustomFieldValues.svelte": "./src/CustomFieldValues.svelte"
+  },
+  "dependencies": {
+    "zod": "^4.1.13"
+  }
+}

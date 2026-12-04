@@ -1,0 +1,8 @@
+{
+  "name": "@zeropress/theme-cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": { "zeropress-theme": "./bin.mjs" },
+  "dependencies": { "tsx": "^4.21.0" }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "home",
+  "name": "Blog index",
+  "type": "template",
+  "blocks": [
+    {
+      "id": "header-part",
+      "type": "core/template-part",
+      "version": 1,
+      "props": {
+        "slug": "header"
+      }
+    },
+    {
+      "id": "latest",
+      "type": "core/container",
+      "version": 1,
+      "props": {
+        "tag": "main"
+      },
+      "children": [
+        {
+          "id": "heading",
+          "type": "core/heading",
+          "version": 1,
+          "props": {
+            "content": "Latest articles",
+            "level": 1
+          }
+        },
+        {
+          "id": "posts",
+          "type": "core/post-grid",
+          "version": 1,
+          "props": {
+            "postType": "post",
+            "offset": 0
+          }
+        },
+        {
+          "id": "pages",
+          "type": "core/pagination",
+          "version": 1,
+          "props": {}
+        }
+      ]
+    },
+    {
+      "id": "footer-part",
+      "type": "core/template-part",
+      "version": 1,
+      "props": {
+        "slug": "footer"
+      }
+    }
+  ],
+  "synced": false,
+  "locked": false
+}

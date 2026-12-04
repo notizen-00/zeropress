@@ -1,0 +1,81 @@
+{
+  "id": "header",
+  "name": "University masthead",
+  "type": "part",
+  "blocks": [
+    {
+      "id": "my-utility",
+      "type": "core/row",
+      "version": 1,
+      "props": {},
+      "children": [
+        {
+          "id": "my-utility-links",
+          "type": "core/navigation",
+          "version": 1,
+          "props": {
+            "location": "utility",
+            "responsive": false
+          }
+        },
+        {
+          "id": "my-search",
+          "type": "core/search",
+          "version": 1,
+          "props": {
+            "placeholder": "i18n:search.placeholder",
+            "compact": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "my-masthead",
+      "type": "core/header",
+      "version": 1,
+      "props": {},
+      "children": [
+        {
+          "id": "my-brand",
+          "type": "core/row",
+          "version": 1,
+          "props": {},
+          "children": [
+            {
+              "id": "my-crest",
+              "type": "core/site-logo",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-name",
+              "type": "core/site-title",
+              "version": 1,
+              "props": {}
+            }
+          ]
+        },
+        {
+          "id": "my-primary",
+          "type": "core/navigation",
+          "version": 1,
+          "props": {
+            "location": "primary",
+            "responsive": true
+          }
+        },
+        {
+          "id": "my-apply",
+          "type": "core/navigation",
+          "version": 1,
+          "props": {
+            "location": "admissions",
+            "responsive": false
+          }
+        }
+      ]
+    }
+  ],
+  "synced": false,
+  "locked": false
+}

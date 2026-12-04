@@ -1,0 +1,35 @@
+{
+  "id": "admissions-detail",
+  "name": "Admissions information",
+  "type": "pattern",
+  "blocks": [
+    {
+      "id": "my-admissions-heading",
+      "type": "core/heading",
+      "version": 1,
+      "props": {
+        "content": "i18n:admissions.label",
+        "level": 2
+      }
+    },
+    {
+      "id": "my-admissions-prompt",
+      "type": "core/paragraph",
+      "version": 1,
+      "props": {
+        "content": "i18n:admissions.prompt"
+      }
+    },
+    {
+      "id": "my-admissions-apply",
+      "type": "core/navigation",
+      "version": 1,
+      "props": {
+        "location": "admissions",
+        "responsive": false
+      }
+    }
+  ],
+  "synced": false,
+  "locked": false
+}

@@ -1,0 +1,17 @@
+{
+  "settings": {
+    "colors": {
+      "primary": "#343f35",
+      "secondary": "#626a60",
+      "background": "#ffffff",
+      "foreground": "#242b25",
+      "muted": "#f4f5f1",
+      "border": "#dadfd5"
+    },
+    "radius": {
+      "small": "0",
+      "medium": "0",
+      "large": "0"
+    }
+  }
+}

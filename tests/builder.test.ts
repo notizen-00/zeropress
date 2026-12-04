@@ -1,0 +1,35 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {fromBlocks,parseBuilder,copyBranch,moveNode,insertBranch,toBlocks} from '../packages/shared/src/builder';
+import {newCoreBlock} from '../packages/shared/src/theme';
+test('builder preserves classic content, stable moves and independent nested clones',()=>{
+  const a=newCoreBlock('core/container','section'), b=newCoreBlock('core/paragraph','copy');
+  a.children=[b];
+  const classic={type:'Paragraph' as const,id:'classic',version:1 as const,props:{text:'Kept'}};
+  const d=fromBlocks([classic,a]);
+  assert.deepEqual(toBlocks(parseBuilder(d)),[classic,a]);
+  const clone=insertBranch(d,copyBranch(d,'section'),null,1);
+  assert.notEqual(d.nodes[clone].children[0],'copy');
+  moveNode(d,'copy',clone,0);
+  assert.equal(d.nodes[clone].children[0],'copy');
+  assert.throws(()=>moveNode(d,clone,clone,0));
+  assert.throws(()=>moveNode(d,'classic',clone,0));
+  const orphan=structuredClone(d);orphan.roots.shift();
+  assert.throws(()=>parseBuilder(orphan));
+  d.nodes[clone].children.push('copy');assert.throws(()=>parseBuilder(d));
+});
+
+test('background images survive copying with their own scope and must use upload filenames',()=>{
+  const block=newCoreBlock('core/paragraph','intro');
+  block.appearance={scope:'zp-custom-1111111111111111',rules:[{selector:'> :not(style)',declarations:{},backgroundMedia:'/uploads/paper.webp'}]};
+  const doc=parseBuilder(fromBlocks([block]));
+  const copyId=insertBranch(doc,copyBranch(doc,'intro'),null,1);
+  const copy=doc.nodes[copyId].block.appearance!;
+  assert.notEqual(copy.scope,block.appearance.scope);
+  assert.deepEqual(copy.rules,block.appearance.rules);
+  for(const path of ['https://example.test/paper.webp','/uploads/../paper.webp','/uploads/paper.webp?variant=1']){
+    copy.rules[0].backgroundMedia=path;
+    assert.throws(()=>parseBuilder(doc));
+  }
+});
+

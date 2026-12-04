@@ -1,0 +1,63 @@
+{
+  "id": "footer",
+  "name": "Institutional footer",
+  "type": "part",
+  "blocks": [
+    {
+      "id": "my-footer",
+      "type": "core/footer",
+      "version": 1,
+      "props": {},
+      "children": [
+        {
+          "id": "my-footer-brand",
+          "type": "core/group",
+          "version": 1,
+          "props": {},
+          "children": [
+            {
+              "id": "my-footer-name",
+              "type": "core/site-title",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-footer-description",
+              "type": "core/site-tagline",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-contact",
+              "type": "core/widget-area",
+              "version": 1,
+              "props": {
+                "name": "institutional-contact"
+              }
+            }
+          ]
+        },
+        {
+          "id": "my-footer-links",
+          "type": "core/navigation",
+          "version": 1,
+          "props": {
+            "location": "footer",
+            "responsive": false
+          }
+        },
+        {
+          "id": "my-social",
+          "type": "core/navigation",
+          "version": 1,
+          "props": {
+            "location": "social",
+            "responsive": false
+          }
+        }
+      ]
+    }
+  ],
+  "synced": false,
+  "locked": false
+}

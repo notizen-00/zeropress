@@ -1,0 +1,2923 @@
+{
+  "manifest": {
+    "schemaVersion": 1,
+    "id": "zeropress-materialyou",
+    "name": "MaterialYou Theme",
+    "version": "1.0.1",
+    "description": "A customizable Material You university portal with tonal light and dark palettes, editorial layouts and Indonesian / English labels.",
+    "author": "ZeroPress",
+    "license": "MIT",
+    "requires": {
+      "zeropress": ">=0.1.0 <2.0.0",
+      "themeApi": "1"
+    },
+    "type": "block",
+    "supports": {
+      "customLogo": true,
+      "customColors": true,
+      "customTypography": true,
+      "customTemplates": true,
+      "siteEditor": true,
+      "styleVariations": true,
+      "childTheme": true,
+      "aiPageBuilder": true,
+      "staticExport": true
+    },
+    "permissions": [],
+    "navigationLocations": [
+      "primary",
+      "utility",
+      "quick-access",
+      "programs",
+      "about",
+      "admissions",
+      "footer",
+      "social"
+    ]
+  },
+  "config": {
+    "version": 1,
+    "settings": {
+      "layout": {
+        "contentWidth": "1280px",
+        "wideWidth": "1280px"
+      },
+      "colors": {
+        "primary": "#65558f",
+        "secondary": "#625b71",
+        "background": "#fdf7ff",
+        "foreground": "#1d1b20",
+        "muted": "#f2ecf4",
+        "border": "#cac4cf"
+      },
+      "typography": {
+        "fontFamily": {
+          "body": "system-ui, sans-serif",
+          "heading": "system-ui, sans-serif"
+        },
+        "fontSize": {
+          "small": "14px",
+          "body": "16px",
+          "large": "20px",
+          "h1": "57px",
+          "h2": "32px",
+          "h3": "24px"
+        }
+      },
+      "spacing": {
+        "xs": "4px",
+        "sm": "8px",
+        "md": "16px",
+        "lg": "24px",
+        "xl": "48px"
+      },
+      "radius": {
+        "small": "8px",
+        "medium": "20px",
+        "large": "36px"
+      },
+      "material": {
+        "seed": "#6750a4",
+        "mode": "system",
+        "density": "comfortable",
+        "corners": "expressive",
+        "navigation": "drawer",
+        "motion": true
+      }
+    },
+    "styles": {
+      "button": {
+        "borderRadius": "large",
+        "background": "primary"
+      },
+      "card": {
+        "borderRadius": "medium",
+        "background": "muted"
+      }
+    },
+    "colorSchemes": {
+      "seed": "#6750a4",
+      "light": {
+        "primary": "#65558f",
+        "onPrimary": "#ffffff",
+        "primaryContainer": "#e9ddff",
+        "onPrimaryContainer": "#4d3d75",
+        "secondary": "#625b71",
+        "onSecondary": "#ffffff",
+        "secondaryContainer": "#e8def8",
+        "onSecondaryContainer": "#4a4458",
+        "tertiary": "#7e5260",
+        "onTertiary": "#ffffff",
+        "tertiaryContainer": "#ffd9e3",
+        "onTertiaryContainer": "#633b48",
+        "error": "#ba1a1a",
+        "onError": "#ffffff",
+        "errorContainer": "#ffdad6",
+        "onErrorContainer": "#93000a",
+        "surface": "#fdf7ff",
+        "onSurface": "#1d1b20",
+        "onSurfaceVariant": "#49454e",
+        "surfaceContainerLowest": "#ffffff",
+        "surfaceContainerLow": "#f8f2fa",
+        "surfaceContainer": "#f2ecf4",
+        "surfaceContainerHigh": "#ece6ee",
+        "surfaceContainerHighest": "#e6e0e9",
+        "outline": "#7a757f",
+        "outlineVariant": "#cac4cf",
+        "inverseSurface": "#322f35",
+        "inverseOnSurface": "#f5eff7",
+        "inversePrimary": "#cfbdfe",
+        "surfaceTint": "#65558f",
+        "shadow": "#000000",
+        "scrim": "#000000"
+      },
+      "dark": {
+        "primary": "#cfbdfe",
+        "onPrimary": "#36275d",
+        "primaryContainer": "#4d3d75",
+        "onPrimaryContainer": "#e9ddff",
+        "secondary": "#cbc2db",
+        "onSecondary": "#332d41",
+        "secondaryContainer": "#4a4458",
+        "onSecondaryContainer": "#e8def8",
+        "tertiary": "#efb8c8",
+        "onTertiary": "#4a2532",
+        "tertiaryContainer": "#633b48",
+        "onTertiaryContainer": "#ffd9e3",
+        "error": "#ffb4ab",
+        "onError": "#690005",
+        "errorContainer": "#93000a",
+        "onErrorContainer": "#ffdad6",
+        "surface": "#141218",
+        "onSurface": "#e6e0e9",
+        "onSurfaceVariant": "#cac4cf",
+        "surfaceContainerLowest": "#0f0d13",
+        "surfaceContainerLow": "#1d1b20",
+        "surfaceContainer": "#211f24",
+        "surfaceContainerHigh": "#2b292f",
+        "surfaceContainerHighest": "#36343a",
+        "outline": "#948f99",
+        "outlineVariant": "#49454e",
+        "inverseSurface": "#e6e0e9",
+        "inverseOnSurface": "#322f35",
+        "inversePrimary": "#65558f",
+        "surfaceTint": "#cfbdfe",
+        "shadow": "#000000",
+        "scrim": "#000000"
+      }
+    }
+  },
+  "templates": {
+    "404": {
+      "id": "404",
+      "name": "Page not found",
+      "type": "template",
+      "blocks": [
+        {
+          "id": "my-header-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "header"
+          }
+        },
+        {
+          "id": "my-missing",
+          "type": "core/container",
+          "version": 1,
+          "props": {
+            "tag": "main"
+          },
+          "children": [
+            {
+              "id": "my-missing-number",
+              "type": "core/paragraph",
+              "version": 1,
+              "props": {
+                "content": "i18n:missing.label"
+              }
+            },
+            {
+              "id": "my-missing-title",
+              "type": "core/heading",
+              "version": 1,
+              "props": {
+                "content": "i18n:missing.title",
+                "level": 1
+              }
+            },
+            {
+              "id": "my-missing-body",
+              "type": "core/paragraph",
+              "version": 1,
+              "props": {
+                "content": "i18n:missing.body"
+              }
+            },
+            {
+              "id": "my-return",
+              "type": "core/button",
+              "version": 1,
+              "props": {
+                "label": "i18n:home",
+                "href": "/"
+              }
+            }
+          ]
+        },
+        {
+          "id": "my-footer-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "footer"
+          }
+        }
+      ],
+      "synced": false,
+      "locked": false
+    },
+    "archive": {
+      "id": "archive",
+      "name": "University archive",
+      "type": "template",
+      "blocks": [
+        {
+          "id": "my-header-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "header"
+          }
+        },
+        {
+          "id": "my-archive",
+          "type": "core/container",
+          "version": 1,
+          "props": {
+            "tag": "main"
+          },
+          "children": [
+            {
+              "id": "my-archive-title",
+              "type": "core/post-title",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-archive-search",
+              "type": "core/search",
+              "version": 1,
+              "props": {
+                "placeholder": "i18n:search.placeholder"
+              }
+            },
+            {
+              "id": "my-archive-posts",
+              "type": "core/post-grid",
+              "version": 1,
+              "props": {
+                "postType": "current",
+                "limit": 12,
+                "offset": 0
+              }
+            },
+            {
+              "id": "my-archive-pages",
+              "type": "core/pagination",
+              "version": 1,
+              "props": {}
+            }
+          ]
+        },
+        {
+          "id": "my-footer-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "footer"
+          }
+        }
+      ],
+      "synced": false,
+      "locked": false
+    },
+    "blank": {
+      "id": "blank",
+      "name": "Blank canvas",
+      "type": "template",
+      "blocks": [
+        {
+          "id": "my-blank",
+          "type": "core/container",
+          "version": 1,
+          "props": {
+            "tag": "main"
+          },
+          "children": [
+            {
+              "id": "my-blank-content",
+              "type": "core/post-content",
+              "version": 1,
+              "props": {}
+            }
+          ]
+        }
+      ],
+      "synced": false,
+      "locked": false
+    },
+    "front-page": {
+      "id": "front-page",
+      "name": "University homepage",
+      "type": "template",
+      "blocks": [
+        {
+          "id": "my-header-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "header"
+          }
+        },
+        {
+          "id": "my-home",
+          "type": "core/container",
+          "version": 1,
+          "props": {
+            "tag": "main"
+          },
+          "children": [
+            {
+              "id": "my-hero",
+              "type": "core/group",
+              "version": 1,
+              "props": {},
+              "children": [
+                {
+                  "id": "my-hero-label",
+                  "type": "core/paragraph",
+                  "version": 1,
+                  "props": {
+                    "content": "i18n:hero.label"
+                  }
+                },
+                {
+                  "id": "my-institution",
+                  "type": "core/site-title",
+                  "version": 1,
+                  "props": {
+                    "heading": true
+                  }
+                },
+                {
+                  "id": "my-intro",
+                  "type": "core/site-tagline",
+                  "version": 1,
+                  "props": {}
+                },
+                {
+                  "id": "my-hero-programs",
+                  "type": "core/navigation",
+                  "version": 1,
+                  "props": {
+                    "location": "programs",
+                    "responsive": false
+                  }
+                },
+                {
+                  "id": "my-hero-about",
+                  "type": "core/navigation",
+                  "version": 1,
+                  "props": {
+                    "location": "about",
+                    "responsive": false
+                  }
+                },
+                {
+                  "id": "my-hero-photo",
+                  "type": "core/featured-image",
+                  "version": 1,
+                  "props": {}
+                }
+              ]
+            },
+            {
+              "id": "my-quick-access",
+              "type": "core/navigation",
+              "version": 1,
+              "props": {
+                "location": "quick-access",
+                "responsive": false
+              }
+            },
+            {
+              "id": "my-home-content",
+              "type": "core/post-content",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-overview",
+              "type": "core/query-loop",
+              "version": 1,
+              "props": {
+                "postType": "page",
+                "template": "university-profile",
+                "limit": 1,
+                "offset": 0,
+                "hideEmpty": true
+              },
+              "children": [
+                {
+                  "id": "my-overview-layout",
+                  "type": "core/columns",
+                  "version": 1,
+                  "props": {
+                    "columns": 2
+                  },
+                  "children": [
+                    {
+                      "id": "my-overview-cover",
+                      "type": "core/featured-image",
+                      "version": 1,
+                      "props": {
+                        "priority": false
+                      }
+                    },
+                    {
+                      "id": "my-overview-copy",
+                      "type": "core/group",
+                      "version": 1,
+                      "props": {},
+                      "children": [
+                        {
+                          "id": "my-overview-eyebrow",
+                          "type": "core/paragraph",
+                          "version": 1,
+                          "props": {
+                            "content": "i18n:profile.label"
+                          }
+                        },
+                        {
+                          "id": "my-overview-title",
+                          "type": "core/post-title",
+                          "version": 1,
+                          "props": {
+                            "level": 2
+                          }
+                        },
+                        {
+                          "id": "my-overview-body",
+                          "type": "core/post-content",
+                          "version": 1,
+                          "props": {}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "my-metrics",
+              "type": "core/widget-area",
+              "version": 1,
+              "props": {
+                "name": "verified-metrics"
+              }
+            },
+            {
+              "id": "my-academics",
+              "type": "core/query-loop",
+              "version": 1,
+              "props": {
+                "postType": "page",
+                "template": "university-program",
+                "limit": 1,
+                "offset": 0,
+                "hideEmpty": true
+              },
+              "children": [
+                {
+                  "id": "my-academics-heading",
+                  "type": "core/heading",
+                  "version": 1,
+                  "props": {
+                    "content": "i18n:academics.title",
+                    "level": 2
+                  }
+                },
+                {
+                  "id": "my-program-list",
+                  "type": "core/post-grid",
+                  "version": 1,
+                  "props": {
+                    "postType": "page",
+                    "template": "university-program",
+                    "limit": 6,
+                    "offset": 0,
+                    "hideEmpty": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "my-admissions",
+              "type": "core/query-loop",
+              "version": 1,
+              "props": {
+                "postType": "page",
+                "template": "university-admissions",
+                "limit": 1,
+                "offset": 0,
+                "hideEmpty": true
+              },
+              "children": [
+                {
+                  "id": "my-admissions-layout",
+                  "type": "core/columns",
+                  "version": 1,
+                  "props": {
+                    "columns": 2
+                  },
+                  "children": [
+                    {
+                      "id": "my-admissions-cover",
+                      "type": "core/featured-image",
+                      "version": 1,
+                      "props": {
+                        "priority": false
+                      }
+                    },
+                    {
+                      "id": "my-admissions-copy",
+                      "type": "core/group",
+                      "version": 1,
+                      "props": {},
+                      "children": [
+                        {
+                          "id": "my-admissions-eyebrow",
+                          "type": "core/paragraph",
+                          "version": 1,
+                          "props": {
+                            "content": "i18n:admissions.label"
+                          }
+                        },
+                        {
+                          "id": "my-admissions-title",
+                          "type": "core/post-title",
+                          "version": 1,
+                          "props": {
+                            "level": 2
+                          }
+                        },
+                        {
+                          "id": "my-admissions-body",
+                          "type": "core/post-content",
+                          "version": 1,
+                          "props": {}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "my-news",
+              "type": "core/query-loop",
+              "version": 1,
+              "props": {
+                "postType": "post",
+                "category": "berita",
+                "limit": 1,
+                "offset": 0,
+                "hideEmpty": true
+              },
+              "children": [
+                {
+                  "id": "my-news-heading",
+                  "type": "core/heading",
+                  "version": 1,
+                  "props": {
+                    "content": "i18n:news.title",
+                    "level": 2
+                  }
+                },
+                {
+                  "id": "my-news-entries",
+                  "type": "core/post-list",
+                  "version": 1,
+                  "props": {
+                    "postType": "post",
+                    "category": "berita",
+                    "limit": 4,
+                    "offset": 0,
+                    "hideEmpty": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "my-announcements",
+              "type": "core/query-loop",
+              "version": 1,
+              "props": {
+                "postType": "post",
+                "category": "pengumuman",
+                "limit": 1,
+                "offset": 0,
+                "hideEmpty": true
+              },
+              "children": [
+                {
+                  "id": "my-announcements-heading",
+                  "type": "core/heading",
+                  "version": 1,
+                  "props": {
+                    "content": "i18n:announcements.title",
+                    "level": 2
+                  }
+                },
+                {
+                  "id": "my-announcements-entries",
+                  "type": "core/post-list",
+                  "version": 1,
+                  "props": {
+                    "postType": "post",
+                    "category": "pengumuman",
+                    "limit": 4,
+                    "offset": 0,
+                    "hideEmpty": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "my-research-community",
+              "type": "core/columns",
+              "version": 1,
+              "props": {
+                "columns": 2
+              },
+              "children": [
+                {
+                  "id": "my-research",
+                  "type": "core/query-loop",
+                  "version": 1,
+                  "props": {
+                    "postType": "page",
+                    "template": "university-research",
+                    "limit": 1,
+                    "offset": 0,
+                    "hideEmpty": true
+                  },
+                  "children": [
+                    {
+                      "id": "my-research-layout",
+                      "type": "core/columns",
+                      "version": 1,
+                      "props": {
+                        "columns": 2
+                      },
+                      "children": [
+                        {
+                          "id": "my-research-cover",
+                          "type": "core/featured-image",
+                          "version": 1,
+                          "props": {
+                            "priority": false
+                          }
+                        },
+                        {
+                          "id": "my-research-copy",
+                          "type": "core/group",
+                          "version": 1,
+                          "props": {},
+                          "children": [
+                            {
+                              "id": "my-research-eyebrow",
+                              "type": "core/paragraph",
+                              "version": 1,
+                              "props": {
+                                "content": "i18n:research.title"
+                              }
+                            },
+                            {
+                              "id": "my-research-title",
+                              "type": "core/post-title",
+                              "version": 1,
+                              "props": {
+                                "level": 2
+                              }
+                            },
+                            {
+                              "id": "my-research-body",
+                              "type": "core/post-content",
+                              "version": 1,
+                              "props": {}
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "my-community",
+                  "type": "core/query-loop",
+                  "version": 1,
+                  "props": {
+                    "postType": "page",
+                    "template": "university-community",
+                    "limit": 1,
+                    "offset": 0,
+                    "hideEmpty": true
+                  },
+                  "children": [
+                    {
+                      "id": "my-community-layout",
+                      "type": "core/columns",
+                      "version": 1,
+                      "props": {
+                        "columns": 2
+                      },
+                      "children": [
+                        {
+                          "id": "my-community-cover",
+                          "type": "core/featured-image",
+                          "version": 1,
+                          "props": {
+                            "priority": false
+                          }
+                        },
+                        {
+                          "id": "my-community-copy",
+                          "type": "core/group",
+                          "version": 1,
+                          "props": {},
+                          "children": [
+                            {
+                              "id": "my-community-eyebrow",
+                              "type": "core/paragraph",
+                              "version": 1,
+                              "props": {
+                                "content": "i18n:community.title"
+                              }
+                            },
+                            {
+                              "id": "my-community-title",
+                              "type": "core/post-title",
+                              "version": 1,
+                              "props": {
+                                "level": 2
+                              }
+                            },
+                            {
+                              "id": "my-community-body",
+                              "type": "core/post-content",
+                              "version": 1,
+                              "props": {}
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "my-campus",
+              "type": "core/query-loop",
+              "version": 1,
+              "props": {
+                "postType": "page",
+                "template": "university-campus",
+                "limit": 1,
+                "offset": 0,
+                "hideEmpty": true
+              },
+              "children": [
+                {
+                  "id": "my-campus-layout",
+                  "type": "core/columns",
+                  "version": 1,
+                  "props": {
+                    "columns": 2
+                  },
+                  "children": [
+                    {
+                      "id": "my-campus-cover",
+                      "type": "core/featured-image",
+                      "version": 1,
+                      "props": {
+                        "priority": false
+                      }
+                    },
+                    {
+                      "id": "my-campus-copy",
+                      "type": "core/group",
+                      "version": 1,
+                      "props": {},
+                      "children": [
+                        {
+                          "id": "my-campus-eyebrow",
+                          "type": "core/paragraph",
+                          "version": 1,
+                          "props": {
+                            "content": "i18n:campus.title"
+                          }
+                        },
+                        {
+                          "id": "my-campus-title",
+                          "type": "core/post-title",
+                          "version": 1,
+                          "props": {
+                            "level": 2
+                          }
+                        },
+                        {
+                          "id": "my-campus-body",
+                          "type": "core/post-content",
+                          "version": 1,
+                          "props": {}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "my-events",
+              "type": "core/query-loop",
+              "version": 1,
+              "props": {
+                "postType": "post",
+                "category": "agenda",
+                "limit": 1,
+                "offset": 0,
+                "hideEmpty": true
+              },
+              "children": [
+                {
+                  "id": "my-events-heading",
+                  "type": "core/heading",
+                  "version": 1,
+                  "props": {
+                    "content": "i18n:events.title",
+                    "level": 2
+                  }
+                },
+                {
+                  "id": "my-events-entries",
+                  "type": "core/post-list",
+                  "version": 1,
+                  "props": {
+                    "postType": "post",
+                    "category": "agenda",
+                    "limit": 4,
+                    "offset": 0,
+                    "hideEmpty": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "my-footer-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "footer"
+          }
+        }
+      ],
+      "synced": false,
+      "locked": false
+    },
+    "full-width": {
+      "id": "full-width",
+      "name": "Full width",
+      "type": "template",
+      "blocks": [
+        {
+          "id": "my-header-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "header"
+          }
+        },
+        {
+          "id": "my-article",
+          "type": "core/container",
+          "version": 1,
+          "props": {
+            "tag": "main"
+          },
+          "children": [
+            {
+              "id": "my-breadcrumb",
+              "type": "core/button",
+              "version": 1,
+              "props": {
+                "label": "i18n:home",
+                "href": "/"
+              }
+            },
+            {
+              "id": "my-page-title",
+              "type": "core/post-title",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-meta",
+              "type": "core/post-meta",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-cover",
+              "type": "core/featured-image",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-prose",
+              "type": "core/post-content",
+              "version": 1,
+              "props": {}
+            }
+          ]
+        },
+        {
+          "id": "my-footer-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "footer"
+          }
+        }
+      ],
+      "synced": false,
+      "locked": false
+    },
+    "home": {
+      "id": "home",
+      "name": "News index",
+      "type": "template",
+      "blocks": [
+        {
+          "id": "my-header-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "header"
+          }
+        },
+        {
+          "id": "my-archive",
+          "type": "core/container",
+          "version": 1,
+          "props": {
+            "tag": "main"
+          },
+          "children": [
+            {
+              "id": "my-archive-title",
+              "type": "core/post-title",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-archive-search",
+              "type": "core/search",
+              "version": 1,
+              "props": {
+                "placeholder": "i18n:search.placeholder"
+              }
+            },
+            {
+              "id": "my-archive-posts",
+              "type": "core/post-grid",
+              "version": 1,
+              "props": {
+                "postType": "current",
+                "limit": 12,
+                "offset": 0
+              }
+            },
+            {
+              "id": "my-archive-pages",
+              "type": "core/pagination",
+              "version": 1,
+              "props": {}
+            }
+          ]
+        },
+        {
+          "id": "my-footer-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "footer"
+          }
+        }
+      ],
+      "synced": false,
+      "locked": false
+    },
+    "index": {
+      "id": "index",
+      "name": "University fallback",
+      "type": "template",
+      "blocks": [
+        {
+          "id": "my-header-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "header"
+          }
+        },
+        {
+          "id": "my-home",
+          "type": "core/container",
+          "version": 1,
+          "props": {
+            "tag": "main"
+          },
+          "children": [
+            {
+              "id": "my-hero",
+              "type": "core/group",
+              "version": 1,
+              "props": {},
+              "children": [
+                {
+                  "id": "my-hero-label",
+                  "type": "core/paragraph",
+                  "version": 1,
+                  "props": {
+                    "content": "i18n:hero.label"
+                  }
+                },
+                {
+                  "id": "my-institution",
+                  "type": "core/site-title",
+                  "version": 1,
+                  "props": {
+                    "heading": true
+                  }
+                },
+                {
+                  "id": "my-intro",
+                  "type": "core/site-tagline",
+                  "version": 1,
+                  "props": {}
+                },
+                {
+                  "id": "my-hero-programs",
+                  "type": "core/navigation",
+                  "version": 1,
+                  "props": {
+                    "location": "programs",
+                    "responsive": false
+                  }
+                },
+                {
+                  "id": "my-hero-about",
+                  "type": "core/navigation",
+                  "version": 1,
+                  "props": {
+                    "location": "about",
+                    "responsive": false
+                  }
+                },
+                {
+                  "id": "my-hero-photo",
+                  "type": "core/featured-image",
+                  "version": 1,
+                  "props": {}
+                }
+              ]
+            },
+            {
+              "id": "my-quick-access",
+              "type": "core/navigation",
+              "version": 1,
+              "props": {
+                "location": "quick-access",
+                "responsive": false
+              }
+            },
+            {
+              "id": "my-home-content",
+              "type": "core/post-content",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-overview",
+              "type": "core/query-loop",
+              "version": 1,
+              "props": {
+                "postType": "page",
+                "template": "university-profile",
+                "limit": 1,
+                "offset": 0,
+                "hideEmpty": true
+              },
+              "children": [
+                {
+                  "id": "my-overview-layout",
+                  "type": "core/columns",
+                  "version": 1,
+                  "props": {
+                    "columns": 2
+                  },
+                  "children": [
+                    {
+                      "id": "my-overview-cover",
+                      "type": "core/featured-image",
+                      "version": 1,
+                      "props": {
+                        "priority": false
+                      }
+                    },
+                    {
+                      "id": "my-overview-copy",
+                      "type": "core/group",
+                      "version": 1,
+                      "props": {},
+                      "children": [
+                        {
+                          "id": "my-overview-eyebrow",
+                          "type": "core/paragraph",
+                          "version": 1,
+                          "props": {
+                            "content": "i18n:profile.label"
+                          }
+                        },
+                        {
+                          "id": "my-overview-title",
+                          "type": "core/post-title",
+                          "version": 1,
+                          "props": {
+                            "level": 2
+                          }
+                        },
+                        {
+                          "id": "my-overview-body",
+                          "type": "core/post-content",
+                          "version": 1,
+                          "props": {}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "my-metrics",
+              "type": "core/widget-area",
+              "version": 1,
+              "props": {
+                "name": "verified-metrics"
+              }
+            },
+            {
+              "id": "my-academics",
+              "type": "core/query-loop",
+              "version": 1,
+              "props": {
+                "postType": "page",
+                "template": "university-program",
+                "limit": 1,
+                "offset": 0,
+                "hideEmpty": true
+              },
+              "children": [
+                {
+                  "id": "my-academics-heading",
+                  "type": "core/heading",
+                  "version": 1,
+                  "props": {
+                    "content": "i18n:academics.title",
+                    "level": 2
+                  }
+                },
+                {
+                  "id": "my-program-list",
+                  "type": "core/post-grid",
+                  "version": 1,
+                  "props": {
+                    "postType": "page",
+                    "template": "university-program",
+                    "limit": 6,
+                    "offset": 0,
+                    "hideEmpty": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "my-admissions",
+              "type": "core/query-loop",
+              "version": 1,
+              "props": {
+                "postType": "page",
+                "template": "university-admissions",
+                "limit": 1,
+                "offset": 0,
+                "hideEmpty": true
+              },
+              "children": [
+                {
+                  "id": "my-admissions-layout",
+                  "type": "core/columns",
+                  "version": 1,
+                  "props": {
+                    "columns": 2
+                  },
+                  "children": [
+                    {
+                      "id": "my-admissions-cover",
+                      "type": "core/featured-image",
+                      "version": 1,
+                      "props": {
+                        "priority": false
+                      }
+                    },
+                    {
+                      "id": "my-admissions-copy",
+                      "type": "core/group",
+                      "version": 1,
+                      "props": {},
+                      "children": [
+                        {
+                          "id": "my-admissions-eyebrow",
+                          "type": "core/paragraph",
+                          "version": 1,
+                          "props": {
+                            "content": "i18n:admissions.label"
+                          }
+                        },
+                        {
+                          "id": "my-admissions-title",
+                          "type": "core/post-title",
+                          "version": 1,
+                          "props": {
+                            "level": 2
+                          }
+                        },
+                        {
+                          "id": "my-admissions-body",
+                          "type": "core/post-content",
+                          "version": 1,
+                          "props": {}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "my-news",
+              "type": "core/query-loop",
+              "version": 1,
+              "props": {
+                "postType": "post",
+                "category": "berita",
+                "limit": 1,
+                "offset": 0,
+                "hideEmpty": true
+              },
+              "children": [
+                {
+                  "id": "my-news-heading",
+                  "type": "core/heading",
+                  "version": 1,
+                  "props": {
+                    "content": "i18n:news.title",
+                    "level": 2
+                  }
+                },
+                {
+                  "id": "my-news-entries",
+                  "type": "core/post-list",
+                  "version": 1,
+                  "props": {
+                    "postType": "post",
+                    "category": "berita",
+                    "limit": 4,
+                    "offset": 0,
+                    "hideEmpty": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "my-announcements",
+              "type": "core/query-loop",
+              "version": 1,
+              "props": {
+                "postType": "post",
+                "category": "pengumuman",
+                "limit": 1,
+                "offset": 0,
+                "hideEmpty": true
+              },
+              "children": [
+                {
+                  "id": "my-announcements-heading",
+                  "type": "core/heading",
+                  "version": 1,
+                  "props": {
+                    "content": "i18n:announcements.title",
+                    "level": 2
+                  }
+                },
+                {
+                  "id": "my-announcements-entries",
+                  "type": "core/post-list",
+                  "version": 1,
+                  "props": {
+                    "postType": "post",
+                    "category": "pengumuman",
+                    "limit": 4,
+                    "offset": 0,
+                    "hideEmpty": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "my-research-community",
+              "type": "core/columns",
+              "version": 1,
+              "props": {
+                "columns": 2
+              },
+              "children": [
+                {
+                  "id": "my-research",
+                  "type": "core/query-loop",
+                  "version": 1,
+                  "props": {
+                    "postType": "page",
+                    "template": "university-research",
+                    "limit": 1,
+                    "offset": 0,
+                    "hideEmpty": true
+                  },
+                  "children": [
+                    {
+                      "id": "my-research-layout",
+                      "type": "core/columns",
+                      "version": 1,
+                      "props": {
+                        "columns": 2
+                      },
+                      "children": [
+                        {
+                          "id": "my-research-cover",
+                          "type": "core/featured-image",
+                          "version": 1,
+                          "props": {
+                            "priority": false
+                          }
+                        },
+                        {
+                          "id": "my-research-copy",
+                          "type": "core/group",
+                          "version": 1,
+                          "props": {},
+                          "children": [
+                            {
+                              "id": "my-research-eyebrow",
+                              "type": "core/paragraph",
+                              "version": 1,
+                              "props": {
+                                "content": "i18n:research.title"
+                              }
+                            },
+                            {
+                              "id": "my-research-title",
+                              "type": "core/post-title",
+                              "version": 1,
+                              "props": {
+                                "level": 2
+                              }
+                            },
+                            {
+                              "id": "my-research-body",
+                              "type": "core/post-content",
+                              "version": 1,
+                              "props": {}
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "my-community",
+                  "type": "core/query-loop",
+                  "version": 1,
+                  "props": {
+                    "postType": "page",
+                    "template": "university-community",
+                    "limit": 1,
+                    "offset": 0,
+                    "hideEmpty": true
+                  },
+                  "children": [
+                    {
+                      "id": "my-community-layout",
+                      "type": "core/columns",
+                      "version": 1,
+                      "props": {
+                        "columns": 2
+                      },
+                      "children": [
+                        {
+                          "id": "my-community-cover",
+                          "type": "core/featured-image",
+                          "version": 1,
+                          "props": {
+                            "priority": false
+                          }
+                        },
+                        {
+                          "id": "my-community-copy",
+                          "type": "core/group",
+                          "version": 1,
+                          "props": {},
+                          "children": [
+                            {
+                              "id": "my-community-eyebrow",
+                              "type": "core/paragraph",
+                              "version": 1,
+                              "props": {
+                                "content": "i18n:community.title"
+                              }
+                            },
+                            {
+                              "id": "my-community-title",
+                              "type": "core/post-title",
+                              "version": 1,
+                              "props": {
+                                "level": 2
+                              }
+                            },
+                            {
+                              "id": "my-community-body",
+                              "type": "core/post-content",
+                              "version": 1,
+                              "props": {}
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "my-campus",
+              "type": "core/query-loop",
+              "version": 1,
+              "props": {
+                "postType": "page",
+                "template": "university-campus",
+                "limit": 1,
+                "offset": 0,
+                "hideEmpty": true
+              },
+              "children": [
+                {
+                  "id": "my-campus-layout",
+                  "type": "core/columns",
+                  "version": 1,
+                  "props": {
+                    "columns": 2
+                  },
+                  "children": [
+                    {
+                      "id": "my-campus-cover",
+                      "type": "core/featured-image",
+                      "version": 1,
+                      "props": {
+                        "priority": false
+                      }
+                    },
+                    {
+                      "id": "my-campus-copy",
+                      "type": "core/group",
+                      "version": 1,
+                      "props": {},
+                      "children": [
+                        {
+                          "id": "my-campus-eyebrow",
+                          "type": "core/paragraph",
+                          "version": 1,
+                          "props": {
+                            "content": "i18n:campus.title"
+                          }
+                        },
+                        {
+                          "id": "my-campus-title",
+                          "type": "core/post-title",
+                          "version": 1,
+                          "props": {
+                            "level": 2
+                          }
+                        },
+                        {
+                          "id": "my-campus-body",
+                          "type": "core/post-content",
+                          "version": 1,
+                          "props": {}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "my-events",
+              "type": "core/query-loop",
+              "version": 1,
+              "props": {
+                "postType": "post",
+                "category": "agenda",
+                "limit": 1,
+                "offset": 0,
+                "hideEmpty": true
+              },
+              "children": [
+                {
+                  "id": "my-events-heading",
+                  "type": "core/heading",
+                  "version": 1,
+                  "props": {
+                    "content": "i18n:events.title",
+                    "level": 2
+                  }
+                },
+                {
+                  "id": "my-events-entries",
+                  "type": "core/post-list",
+                  "version": 1,
+                  "props": {
+                    "postType": "post",
+                    "category": "agenda",
+                    "limit": 4,
+                    "offset": 0,
+                    "hideEmpty": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "my-footer-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "footer"
+          }
+        }
+      ],
+      "synced": false,
+      "locked": false
+    },
+    "page": {
+      "id": "page",
+      "name": "Page",
+      "type": "template",
+      "blocks": [
+        {
+          "id": "my-header-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "header"
+          }
+        },
+        {
+          "id": "my-article",
+          "type": "core/container",
+          "version": 1,
+          "props": {
+            "tag": "main"
+          },
+          "children": [
+            {
+              "id": "my-breadcrumb",
+              "type": "core/button",
+              "version": 1,
+              "props": {
+                "label": "i18n:home",
+                "href": "/"
+              }
+            },
+            {
+              "id": "my-page-title",
+              "type": "core/post-title",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-meta",
+              "type": "core/post-meta",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-cover",
+              "type": "core/featured-image",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-prose",
+              "type": "core/post-content",
+              "version": 1,
+              "props": {}
+            }
+          ]
+        },
+        {
+          "id": "my-footer-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "footer"
+          }
+        }
+      ],
+      "synced": false,
+      "locked": false
+    },
+    "search": {
+      "id": "search",
+      "name": "University search",
+      "type": "template",
+      "blocks": [
+        {
+          "id": "my-header-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "header"
+          }
+        },
+        {
+          "id": "my-search-page",
+          "type": "core/container",
+          "version": 1,
+          "props": {
+            "tag": "main"
+          },
+          "children": [
+            {
+              "id": "my-search-title",
+              "type": "core/heading",
+              "version": 1,
+              "props": {
+                "content": "i18n:search.title",
+                "level": 1
+              }
+            },
+            {
+              "id": "my-search-form",
+              "type": "core/search",
+              "version": 1,
+              "props": {
+                "placeholder": "i18n:search.placeholder"
+              }
+            }
+          ]
+        },
+        {
+          "id": "my-footer-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "footer"
+          }
+        }
+      ],
+      "synced": false,
+      "locked": false
+    },
+    "single": {
+      "id": "single",
+      "name": "Article",
+      "type": "template",
+      "blocks": [
+        {
+          "id": "my-header-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "header"
+          }
+        },
+        {
+          "id": "my-article",
+          "type": "core/container",
+          "version": 1,
+          "props": {
+            "tag": "main"
+          },
+          "children": [
+            {
+              "id": "my-breadcrumb",
+              "type": "core/button",
+              "version": 1,
+              "props": {
+                "label": "i18n:home",
+                "href": "/"
+              }
+            },
+            {
+              "id": "my-page-title",
+              "type": "core/post-title",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-meta",
+              "type": "core/post-meta",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-cover",
+              "type": "core/featured-image",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-prose",
+              "type": "core/post-content",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-related",
+              "type": "core/related-posts",
+              "version": 1,
+              "props": {
+                "postType": "post",
+                "limit": 3,
+                "offset": 0,
+                "hideEmpty": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "my-footer-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "footer"
+          }
+        }
+      ],
+      "synced": false,
+      "locked": false
+    },
+    "singular": {
+      "id": "singular",
+      "name": "Content",
+      "type": "template",
+      "blocks": [
+        {
+          "id": "my-header-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "header"
+          }
+        },
+        {
+          "id": "my-article",
+          "type": "core/container",
+          "version": 1,
+          "props": {
+            "tag": "main"
+          },
+          "children": [
+            {
+              "id": "my-breadcrumb",
+              "type": "core/button",
+              "version": 1,
+              "props": {
+                "label": "i18n:home",
+                "href": "/"
+              }
+            },
+            {
+              "id": "my-page-title",
+              "type": "core/post-title",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-meta",
+              "type": "core/post-meta",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-cover",
+              "type": "core/featured-image",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-prose",
+              "type": "core/post-content",
+              "version": 1,
+              "props": {}
+            }
+          ]
+        },
+        {
+          "id": "my-footer-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "footer"
+          }
+        }
+      ],
+      "synced": false,
+      "locked": false
+    },
+    "university-admissions": {
+      "id": "university-admissions",
+      "name": "Admissions",
+      "type": "template",
+      "blocks": [
+        {
+          "id": "my-header-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "header"
+          }
+        },
+        {
+          "id": "my-article",
+          "type": "core/container",
+          "version": 1,
+          "props": {
+            "tag": "main"
+          },
+          "children": [
+            {
+              "id": "my-breadcrumb",
+              "type": "core/button",
+              "version": 1,
+              "props": {
+                "label": "i18n:home",
+                "href": "/"
+              }
+            },
+            {
+              "id": "my-page-title",
+              "type": "core/post-title",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-meta",
+              "type": "core/post-meta",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-cover",
+              "type": "core/featured-image",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-prose",
+              "type": "core/post-content",
+              "version": 1,
+              "props": {}
+            }
+          ]
+        },
+        {
+          "id": "my-footer-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "footer"
+          }
+        }
+      ],
+      "synced": false,
+      "locked": false
+    },
+    "university-campus": {
+      "id": "university-campus",
+      "name": "Campus life",
+      "type": "template",
+      "blocks": [
+        {
+          "id": "my-header-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "header"
+          }
+        },
+        {
+          "id": "my-article",
+          "type": "core/container",
+          "version": 1,
+          "props": {
+            "tag": "main"
+          },
+          "children": [
+            {
+              "id": "my-breadcrumb",
+              "type": "core/button",
+              "version": 1,
+              "props": {
+                "label": "i18n:home",
+                "href": "/"
+              }
+            },
+            {
+              "id": "my-page-title",
+              "type": "core/post-title",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-meta",
+              "type": "core/post-meta",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-cover",
+              "type": "core/featured-image",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-prose",
+              "type": "core/post-content",
+              "version": 1,
+              "props": {}
+            }
+          ]
+        },
+        {
+          "id": "my-footer-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "footer"
+          }
+        }
+      ],
+      "synced": false,
+      "locked": false
+    },
+    "university-community": {
+      "id": "university-community",
+      "name": "Community engagement",
+      "type": "template",
+      "blocks": [
+        {
+          "id": "my-header-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "header"
+          }
+        },
+        {
+          "id": "my-article",
+          "type": "core/container",
+          "version": 1,
+          "props": {
+            "tag": "main"
+          },
+          "children": [
+            {
+              "id": "my-breadcrumb",
+              "type": "core/button",
+              "version": 1,
+              "props": {
+                "label": "i18n:home",
+                "href": "/"
+              }
+            },
+            {
+              "id": "my-page-title",
+              "type": "core/post-title",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-meta",
+              "type": "core/post-meta",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-cover",
+              "type": "core/featured-image",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-prose",
+              "type": "core/post-content",
+              "version": 1,
+              "props": {}
+            }
+          ]
+        },
+        {
+          "id": "my-footer-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "footer"
+          }
+        }
+      ],
+      "synced": false,
+      "locked": false
+    },
+    "university-directory": {
+      "id": "university-directory",
+      "name": "Staff directory",
+      "type": "template",
+      "blocks": [
+        {
+          "id": "my-header-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "header"
+          }
+        },
+        {
+          "id": "my-article",
+          "type": "core/container",
+          "version": 1,
+          "props": {
+            "tag": "main"
+          },
+          "children": [
+            {
+              "id": "my-breadcrumb",
+              "type": "core/button",
+              "version": 1,
+              "props": {
+                "label": "i18n:home",
+                "href": "/"
+              }
+            },
+            {
+              "id": "my-page-title",
+              "type": "core/post-title",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-meta",
+              "type": "core/post-meta",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-cover",
+              "type": "core/featured-image",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-prose",
+              "type": "core/post-content",
+              "version": 1,
+              "props": {}
+            }
+          ]
+        },
+        {
+          "id": "my-footer-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "footer"
+          }
+        }
+      ],
+      "synced": false,
+      "locked": false
+    },
+    "university-faculty": {
+      "id": "university-faculty",
+      "name": "Faculty",
+      "type": "template",
+      "blocks": [
+        {
+          "id": "my-header-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "header"
+          }
+        },
+        {
+          "id": "my-article",
+          "type": "core/container",
+          "version": 1,
+          "props": {
+            "tag": "main"
+          },
+          "children": [
+            {
+              "id": "my-breadcrumb",
+              "type": "core/button",
+              "version": 1,
+              "props": {
+                "label": "i18n:home",
+                "href": "/"
+              }
+            },
+            {
+              "id": "my-page-title",
+              "type": "core/post-title",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-meta",
+              "type": "core/post-meta",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-cover",
+              "type": "core/featured-image",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-prose",
+              "type": "core/post-content",
+              "version": 1,
+              "props": {}
+            }
+          ]
+        },
+        {
+          "id": "my-footer-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "footer"
+          }
+        }
+      ],
+      "synced": false,
+      "locked": false
+    },
+    "university-profile": {
+      "id": "university-profile",
+      "name": "University profile",
+      "type": "template",
+      "blocks": [
+        {
+          "id": "my-header-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "header"
+          }
+        },
+        {
+          "id": "my-article",
+          "type": "core/container",
+          "version": 1,
+          "props": {
+            "tag": "main"
+          },
+          "children": [
+            {
+              "id": "my-breadcrumb",
+              "type": "core/button",
+              "version": 1,
+              "props": {
+                "label": "i18n:home",
+                "href": "/"
+              }
+            },
+            {
+              "id": "my-page-title",
+              "type": "core/post-title",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-meta",
+              "type": "core/post-meta",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-cover",
+              "type": "core/featured-image",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-prose",
+              "type": "core/post-content",
+              "version": 1,
+              "props": {}
+            }
+          ]
+        },
+        {
+          "id": "my-footer-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "footer"
+          }
+        }
+      ],
+      "synced": false,
+      "locked": false
+    },
+    "university-program": {
+      "id": "university-program",
+      "name": "Study program",
+      "type": "template",
+      "blocks": [
+        {
+          "id": "my-header-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "header"
+          }
+        },
+        {
+          "id": "my-article",
+          "type": "core/container",
+          "version": 1,
+          "props": {
+            "tag": "main"
+          },
+          "children": [
+            {
+              "id": "my-breadcrumb",
+              "type": "core/button",
+              "version": 1,
+              "props": {
+                "label": "i18n:home",
+                "href": "/"
+              }
+            },
+            {
+              "id": "my-page-title",
+              "type": "core/post-title",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-meta",
+              "type": "core/post-meta",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-cover",
+              "type": "core/featured-image",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-prose",
+              "type": "core/post-content",
+              "version": 1,
+              "props": {}
+            }
+          ]
+        },
+        {
+          "id": "my-footer-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "footer"
+          }
+        }
+      ],
+      "synced": false,
+      "locked": false
+    },
+    "university-report": {
+      "id": "university-report",
+      "name": "Institutional report",
+      "type": "template",
+      "blocks": [
+        {
+          "id": "my-header-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "header"
+          }
+        },
+        {
+          "id": "my-article",
+          "type": "core/container",
+          "version": 1,
+          "props": {
+            "tag": "main"
+          },
+          "children": [
+            {
+              "id": "my-breadcrumb",
+              "type": "core/button",
+              "version": 1,
+              "props": {
+                "label": "i18n:home",
+                "href": "/"
+              }
+            },
+            {
+              "id": "my-page-title",
+              "type": "core/post-title",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-meta",
+              "type": "core/post-meta",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-cover",
+              "type": "core/featured-image",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-prose",
+              "type": "core/post-content",
+              "version": 1,
+              "props": {}
+            }
+          ]
+        },
+        {
+          "id": "my-footer-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "footer"
+          }
+        }
+      ],
+      "synced": false,
+      "locked": false
+    },
+    "university-research": {
+      "id": "university-research",
+      "name": "Research and publications",
+      "type": "template",
+      "blocks": [
+        {
+          "id": "my-header-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "header"
+          }
+        },
+        {
+          "id": "my-article",
+          "type": "core/container",
+          "version": 1,
+          "props": {
+            "tag": "main"
+          },
+          "children": [
+            {
+              "id": "my-breadcrumb",
+              "type": "core/button",
+              "version": 1,
+              "props": {
+                "label": "i18n:home",
+                "href": "/"
+              }
+            },
+            {
+              "id": "my-page-title",
+              "type": "core/post-title",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-meta",
+              "type": "core/post-meta",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-page-cover",
+              "type": "core/featured-image",
+              "version": 1,
+              "props": {}
+            },
+            {
+              "id": "my-prose",
+              "type": "core/post-content",
+              "version": 1,
+              "props": {}
+            }
+          ]
+        },
+        {
+          "id": "my-footer-part",
+          "type": "core/template-part",
+          "version": 1,
+          "props": {
+            "slug": "footer"
+          }
+        }
+      ],
+      "synced": false,
+      "locked": false
+    }
+  },
+  "parts": {
+    "footer": {
+      "id": "footer",
+      "name": "Institutional footer",
+      "type": "part",
+      "blocks": [
+        {
+          "id": "my-footer",
+          "type": "core/footer",
+          "version": 1,
+          "props": {},
+          "children": [
+            {
+              "id": "my-footer-brand",
+              "type": "core/group",
+              "version": 1,
+              "props": {},
+              "children": [
+                {
+                  "id": "my-footer-name",
+                  "type": "core/site-title",
+                  "version": 1,
+                  "props": {}
+                },
+                {
+                  "id": "my-footer-description",
+                  "type": "core/site-tagline",
+                  "version": 1,
+                  "props": {}
+                },
+                {
+                  "id": "my-contact",
+                  "type": "core/widget-area",
+                  "version": 1,
+                  "props": {
+                    "name": "institutional-contact"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "my-footer-links",
+              "type": "core/navigation",
+              "version": 1,
+              "props": {
+                "location": "footer",
+                "responsive": false
+              }
+            },
+            {
+              "id": "my-social",
+              "type": "core/navigation",
+              "version": 1,
+              "props": {
+                "location": "social",
+                "responsive": false
+              }
+            }
+          ]
+        }
+      ],
+      "synced": false,
+      "locked": false
+    },
+    "header": {
+      "id": "header",
+      "name": "University masthead",
+      "type": "part",
+      "blocks": [
+        {
+          "id": "my-utility",
+          "type": "core/row",
+          "version": 1,
+          "props": {},
+          "children": [
+            {
+              "id": "my-utility-links",
+              "type": "core/navigation",
+              "version": 1,
+              "props": {
+                "location": "utility",
+                "responsive": false
+              }
+            },
+            {
+              "id": "my-search",
+              "type": "core/search",
+              "version": 1,
+              "props": {
+                "placeholder": "i18n:search.placeholder",
+                "compact": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "my-masthead",
+          "type": "core/header",
+          "version": 1,
+          "props": {},
+          "children": [
+            {
+              "id": "my-brand",
+              "type": "core/row",
+              "version": 1,
+              "props": {},
+              "children": [
+                {
+                  "id": "my-crest",
+                  "type": "core/site-logo",
+                  "version": 1,
+                  "props": {}
+                },
+                {
+                  "id": "my-name",
+                  "type": "core/site-title",
+                  "version": 1,
+                  "props": {}
+                }
+              ]
+            },
+            {
+              "id": "my-primary",
+              "type": "core/navigation",
+              "version": 1,
+              "props": {
+                "location": "primary",
+                "responsive": true
+              }
+            },
+            {
+              "id": "my-apply",
+              "type": "core/navigation",
+              "version": 1,
+              "props": {
+                "location": "admissions",
+                "responsive": false
+              }
+            }
+          ]
+        }
+      ],
+      "synced": false,
+      "locked": false
+    }
+  },
+  "patterns": {
+    "admissions-detail": {
+      "id": "admissions-detail",
+      "name": "Admissions information",
+      "type": "pattern",
+      "blocks": [
+        {
+          "id": "my-admissions-heading",
+          "type": "core/heading",
+          "version": 1,
+          "props": {
+            "content": "i18n:admissions.label",
+            "level": 2
+          }
+        },
+        {
+          "id": "my-admissions-prompt",
+          "type": "core/paragraph",
+          "version": 1,
+          "props": {
+            "content": "i18n:admissions.prompt"
+          }
+        },
+        {
+          "id": "my-admissions-apply",
+          "type": "core/navigation",
+          "version": 1,
+          "props": {
+            "location": "admissions",
+            "responsive": false
+          }
+        }
+      ],
+      "synced": false,
+      "locked": false
+    },
+    "program-detail": {
+      "id": "program-detail",
+      "name": "Program details",
+      "type": "pattern",
+      "blocks": [
+        {
+          "id": "my-program-heading",
+          "type": "core/heading",
+          "version": 1,
+          "props": {
+            "content": "i18n:program.details",
+            "level": 2
+          }
+        },
+        {
+          "id": "my-program-prompt",
+          "type": "core/paragraph",
+          "version": 1,
+          "props": {
+            "content": "i18n:program.prompt"
+          }
+        },
+        {
+          "id": "my-program-apply",
+          "type": "core/navigation",
+          "version": 1,
+          "props": {
+            "location": "admissions",
+            "responsive": false
+          }
+        }
+      ],
+      "synced": false,
+      "locked": false
+    },
+    "research-report": {
+      "id": "research-report",
+      "name": "Research report",
+      "type": "pattern",
+      "blocks": [
+        {
+          "id": "my-report-heading",
+          "type": "core/heading",
+          "version": 1,
+          "props": {
+            "content": "i18n:report.title",
+            "level": 2
+          }
+        },
+        {
+          "id": "my-report-prompt",
+          "type": "core/paragraph",
+          "version": 1,
+          "props": {
+            "content": "i18n:report.prompt"
+          }
+        }
+      ],
+      "synced": false,
+      "locked": false
+    },
+    "university-introduction": {
+      "id": "university-introduction",
+      "name": "University introduction",
+      "type": "pattern",
+      "blocks": [
+        {
+          "id": "my-pattern-intro",
+          "type": "core/columns",
+          "version": 1,
+          "props": {
+            "columns": 2
+          },
+          "children": [
+            {
+              "id": "my-pattern-media",
+              "type": "core/image",
+              "version": 1,
+              "props": {
+                "src": "",
+                "alt": "",
+                "width": 1200,
+                "height": 800
+              }
+            },
+            {
+              "id": "my-pattern-copy",
+              "type": "core/group",
+              "version": 1,
+              "props": {},
+              "children": [
+                {
+                  "id": "my-pattern-heading",
+                  "type": "core/heading",
+                  "version": 1,
+                  "props": {
+                    "content": "i18n:profile.label",
+                    "level": 2
+                  }
+                },
+                {
+                  "id": "my-pattern-body",
+                  "type": "core/paragraph",
+                  "version": 1,
+                  "props": {
+                    "content": "i18n:profile.prompt"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "synced": false,
+      "locked": false
+    },
+    "verified-metrics": {
+      "id": "verified-metrics",
+      "name": "Verified institutional metrics",
+      "type": "pattern",
+      "blocks": [
+        {
+          "id": "my-verified-values",
+          "type": "core/statistics",
+          "version": 1,
+          "props": {
+            "items": []
+          }
+        }
+      ],
+      "synced": false,
+      "locked": false
+    }
+  },
+  "variations": {
+    "compact": {
+      "settings": {
+        "material": {
+          "density": "compact",
+          "corners": "rounded"
+        }
+      }
+    },
+    "dark": {
+      "settings": {
+        "material": {
+          "mode": "dark"
+        }
+      }
+    },
+    "light": {
+      "settings": {
+        "material": {
+          "mode": "light"
+        }
+      }
+    }
+  },
+  "assets": [],
+  "css": "\n@layer zp-motion{@media(prefers-reduced-motion:reduce){.zp-site,.zp-site *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}}\n.zp-site[data-zp-material] { line-height:1.5; }\n.zp-site[data-zp-material] .container { max-width:var(--zp-content-width); padding:var(--zp-section-space) 32px; }\n.zp-site[data-zp-material] .zp-node:empty { display:none; }\n.zp-site[data-zp-material] h1 { font-size:clamp(2.25rem,4.2vw,var(--zp-font-size-h1)); line-height:1.12; font-weight:500; letter-spacing:-.04em; max-width:17ch; }\n.zp-site[data-zp-material] h2 { font-weight:500; line-height:1.25; letter-spacing:-.025em; }\n.zp-site[data-zp-material] h3 { font-weight:600; }\n.zp-site[data-zp-material] p { line-height:1.5; max-width:72ch; }\n.zp-site[data-zp-material] a { text-underline-offset:.22em; }\n.zp-site[data-zp-material] a:focus-visible, .zp-site[data-zp-material] button:focus-visible, .zp-site[data-zp-material] summary:focus-visible, .zp-site[data-zp-material] input:focus-visible, .zp-site[data-zp-material] select:focus-visible { outline:3px solid var(--zp-primary); outline-offset:3px; }\n.zp-site[data-zp-material] .zp-action { min-height:48px; border-radius:999px; padding:12px 24px; font-size:14px; font-weight:600; }\n.zp-site[data-zp-material] input, .zp-site[data-zp-material] select, .zp-site[data-zp-material] textarea { min-height:48px; border:1px solid var(--zp-outline); background:var(--zp-surface-container-high); color:var(--zp-on-surface); border-radius:var(--zp-editorial-radius); }\n.zp-site[data-zp-material] [data-zp-block=\"my-utility\"] { max-width:var(--zp-wide-width); margin:auto; padding:8px 32px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-utility\"] > .row { justify-content:space-between; gap:12px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-utility-links\"] { flex:1; }\n.zp-site[data-zp-material] [data-zp-block=\"my-utility\"] nav a { font-size:14px; color:var(--zp-on-surface-variant); min-height:48px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-search\"] .zp-search { margin:0; gap:8px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-search\"] input { width:220px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-masthead\"] { border-bottom:1px solid var(--zp-outline-variant); }\n.zp-site[data-zp-material] [data-zp-block=\"my-masthead\"] > .header { padding:12px 32px; border:0; gap:12px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-brand\"] { margin-inline-end:auto; max-width:320px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-brand\"] > .row { flex-wrap:nowrap; gap:12px; }\n.zp-site[data-zp-material] .zp-site[data-zp-material]-title { font-size:20px; font-weight:650; line-height:1.25; color:var(--zp-on-surface); }\n.zp-site[data-zp-material] .zp-logo { width:auto; max-width:64px; max-height:56px; border-radius:0; }\n.zp-site[data-zp-material] [data-zp-block=\"my-apply\"] nav a, .zp-site[data-zp-material] [data-zp-block=\"my-hero-programs\"] a, .zp-site[data-zp-material] [data-zp-block=\"my-admissions\"] .zp-action { min-height:48px; border-radius:999px; padding:12px 24px; background:var(--zp-primary); color:var(--zp-on-primary); text-decoration:none; font-size:14px; font-weight:600; }\n.zp-site[data-zp-material] [data-zp-block=\"my-hero-about\"] a { min-height:48px; border:1px solid var(--zp-outline); border-radius:999px; padding:12px 24px; color:var(--zp-on-surface); text-decoration:none; font-size:14px; font-weight:600; }\n.zp-site[data-zp-material] [data-zp-block=\"my-home\"] > main { padding-top:32px; padding-bottom:0; }\n.zp-site[data-zp-material] [data-zp-block=\"my-hero\"] > .group { background:var(--zp-surface-container); border-radius:var(--zp-expressive-radius); padding:clamp(28px,5vw,64px); gap:0; min-height:520px; justify-content:center; }\n.zp-site[data-zp-material] [data-zp-block=\"my-hero-label\"] p { font-size:14px; color:var(--zp-on-surface-variant); margin-bottom:32px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-intro\"] p { font-size:18px; max-width:52ch; margin:8px 0 24px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-hero-programs\"], .zp-site[data-zp-material] [data-zp-block=\"my-hero-about\"] { margin-top:12px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-hero\"]:has(img) > .group { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); column-gap:40px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-hero\"]:has(img) [data-zp-block=\"my-hero-photo\"] { grid-column:2; grid-row:1 / span 6; align-self:stretch; }\n.zp-site[data-zp-material] [data-zp-block=\"my-hero-photo\"] img { width:100%; height:100%; max-height:480px; object-fit:cover; border-radius:var(--zp-expressive-radius) 8px var(--zp-expressive-radius) var(--zp-expressive-radius); }\n.zp-site[data-zp-material] [data-zp-block=\"my-home-content\"] { max-width:72ch; }\n.zp-site[data-zp-material] [data-zp-block=\"my-research-community\"]:not(:has(article)) { display:none; }\n.zp-site[data-zp-material] [data-zp-block=\"my-research-community\"] > .columns { gap:64px; }\n.zp-site[data-zp-material] .zp-navigation details { padding:0; border:0; }\n.zp-site[data-zp-material] [data-zp-block=\"my-home\"] > main > .zp-node:not([data-zp-block=\"my-hero\"]) { margin-block:var(--zp-section-space); }\n.zp-site[data-zp-material] [data-zp-block=\"my-quick-access\"] nav ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); gap:12px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-quick-access\"] nav li { min-width:0; }\n.zp-site[data-zp-material] [data-zp-block=\"my-quick-access\"] a { width:100%; padding:20px 24px; min-height:80px; background:var(--zp-secondary-container); color:var(--zp-on-secondary-container); border-radius:var(--zp-editorial-radius); text-decoration:none; font-weight:600; }\n.zp-site[data-zp-material] [data-zp-block=\"my-overview\"] > .zp-posts, .zp-site[data-zp-material] [data-zp-block=\"my-admissions\"] > .zp-posts, .zp-site[data-zp-material] [data-zp-block=\"my-research\"] > .zp-posts, .zp-site[data-zp-material] [data-zp-block=\"my-community\"] > .zp-posts, .zp-site[data-zp-material] [data-zp-block=\"my-campus\"] > .zp-posts { display:block; }\n.zp-site[data-zp-material] [data-zp-block=\"my-overview\"] article, .zp-site[data-zp-material] [data-zp-block=\"my-admissions\"] article, .zp-site[data-zp-material] [data-zp-block=\"my-research\"] article, .zp-site[data-zp-material] [data-zp-block=\"my-community\"] article, .zp-site[data-zp-material] [data-zp-block=\"my-campus\"] article { padding:0; background:transparent; border:0; }\n.zp-site[data-zp-material] [data-zp-block$=\"-layout\"] > .columns { gap:clamp(24px,4vw,64px); align-items:center; }\n.zp-site[data-zp-material] [data-zp-block$=\"-layout\"] > .columns:not(:has(img)) { grid-template-columns:minmax(0,1fr); }\n.zp-site[data-zp-material] [data-zp-block$=\"-cover\"] img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:var(--zp-expressive-radius); }\n.zp-site[data-zp-material] [data-zp-block$=\"-eyebrow\"] p { color:var(--zp-on-surface-variant); font-size:14px; margin-bottom:16px; }\n.zp-site[data-zp-material] [data-zp-block$=\"-copy\"] > .group { gap:0; }\n.zp-site[data-zp-material] [data-zp-block=\"my-admissions\"] { padding:clamp(24px,4vw,48px); background:var(--zp-primary-container); color:var(--zp-on-primary-container); border-radius:8px var(--zp-expressive-radius) var(--zp-expressive-radius) var(--zp-expressive-radius); }\n.zp-site[data-zp-material] [data-zp-block=\"my-admissions\"] p { color:inherit; }\n.zp-site[data-zp-material] [data-zp-block=\"my-academics\"] > .zp-posts, .zp-site[data-zp-material] [data-zp-block=\"my-news\"] > .zp-posts, .zp-site[data-zp-material] [data-zp-block=\"my-announcements\"] > .zp-posts, .zp-site[data-zp-material] [data-zp-block=\"my-events\"] > .zp-posts { display:block; }\n.zp-site[data-zp-material] [data-zp-block=\"my-academics\"] > .zp-posts > article, .zp-site[data-zp-material] [data-zp-block=\"my-news\"] > .zp-posts > article, .zp-site[data-zp-material] [data-zp-block=\"my-announcements\"] > .zp-posts > article, .zp-site[data-zp-material] [data-zp-block=\"my-events\"] > .zp-posts > article { padding:0; background:transparent; border:0; }\n.zp-site[data-zp-material] [data-zp-block=\"my-program-list\"] .zp-posts { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-program-list\"] article { padding:24px; border:1px solid var(--zp-outline-variant); border-radius:var(--zp-editorial-radius); background:var(--zp-surface-container-low); }\n.zp-site[data-zp-material] .zp-posts h2 { font-weight:550; }\n.zp-site[data-zp-material] [data-zp-block=\"my-news-entries\"] .zp-post-list { display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); align-items:start; gap:24px 40px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-news-entries\"] article:first-child { grid-row:span 3; }\n.zp-site[data-zp-material] [data-zp-block=\"my-news-entries\"] article:first-child h2 { font-size:32px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-news-entries\"] article:not(:first-child) { border-top:1px solid var(--zp-outline-variant); padding-top:16px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-news-entries\"] article:not(:first-child) img { display:none; }\n.zp-site[data-zp-material] [data-zp-block=\"my-announcements\"] article article, .zp-site[data-zp-material] [data-zp-block=\"my-events\"] article article { padding-block:16px; border-bottom:1px solid var(--zp-outline-variant); }\n.zp-site[data-zp-material] .zp-statistics { justify-content:space-between; gap:24px; padding-block:32px; border-block:1px solid var(--zp-outline-variant); }\n.zp-site[data-zp-material] .zp-statistics dd { font-size:clamp(32px,4vw,48px); color:var(--zp-primary); font-weight:500; }\n.zp-site[data-zp-material] [data-zp-block=\"my-article\"] > main { max-width:var(--zp-wide-width); }\n.zp-site[data-zp-material] [data-zp-block=\"my-prose\"] { max-width:72ch; margin:32px auto 64px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-prose\"]:has(.zp-data-grid), .zp-site[data-zp-material] [data-zp-block=\"my-prose\"]:has(.zp-chart) { max-width:100%; }\n.zp-site[data-zp-material] [data-zp-block=\"my-page-title\"], .zp-site[data-zp-material] [data-zp-block=\"my-page-meta\"] { max-width:900px; margin-inline:auto; }\n.zp-site[data-zp-material] [data-zp-block=\"my-page-cover\"] img { width:100%; max-height:580px; object-fit:cover; border-radius:var(--zp-expressive-radius); margin-top:32px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-breadcrumb\"] { max-width:900px; margin:0 auto 32px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-breadcrumb\"] a { padding:0; border-radius:0; color:var(--zp-on-surface-variant); background:transparent; text-decoration:underline; }\n.zp-site[data-zp-material] [data-zp-block=\"my-footer\"] { background:var(--zp-surface-container); margin-top:var(--zp-section-space); }\n.zp-site[data-zp-material] [data-zp-block=\"my-footer\"] > .footer { align-items:start; border:0; padding:48px 32px 32px; margin-top:0; }\n.zp-site[data-zp-material] [data-zp-block=\"my-footer-brand\"] { flex:1 1 40%; }\n.zp-site[data-zp-material] [data-zp-block=\"my-footer-brand\"] > .group { gap:16px; max-width:48ch; }\n.zp-site[data-zp-material] [data-zp-block=\"my-footer-links\"] ul { display:grid; gap:0; }\n.zp-site[data-zp-material] [data-zp-block=\"my-footer\"] nav a { color:var(--zp-on-surface); min-height:48px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-footer\"] small { flex-basis:100%; padding-top:32px; border-top:1px solid var(--zp-outline-variant); color:var(--zp-on-surface-variant); }\n.zp-site[data-zp-material] .zp-data-card { border-radius:var(--zp-editorial-radius); background:var(--zp-surface-container-low); color:var(--zp-on-surface); }\n.zp-site[data-zp-material] .zp-initials { display:flex; align-items:center; justify-content:center; width:64px; height:64px; border-radius:20px; background:var(--zp-secondary-container); color:var(--zp-on-secondary-container); font-size:24px; font-weight:500; margin-bottom:24px; }\n.zp-site[data-zp-material] .zp-data-controls button[hidden] { display:none; }\n.zp-site[data-zp-material] .zp-pagination { gap:24px; margin-top:32px; }\n.zp-site[data-zp-material] .zp-pagination a { min-height:48px; padding:12px 20px; border:1px solid var(--zp-outline); border-radius:999px; }\n.zp-site[data-zp-material] .zp-meta { font-size:14px; color:var(--zp-on-surface-variant); }\n.zp-site[data-zp-material] .zp-search { display:flex; flex-wrap:wrap; gap:12px; align-items:end; }\n.zp-site[data-zp-material] .zp-search label { flex:1; min-width:0; font-size:14px; }\n.zp-site[data-zp-material] [data-zp-search-results] { margin-top:24px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-missing\"] { min-height:55vh; }\n@media(max-width:1023px) {\n.zp-site[data-zp-material] .container, .zp-site[data-zp-material] [data-zp-block=\"my-utility\"], .zp-site[data-zp-material] [data-zp-block=\"my-masthead\"] > .header { padding-inline:24px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-primary\"] { order:3; }\n.zp-site[data-zp-material] [data-zp-block=\"my-program-list\"] .zp-posts { grid-template-columns:repeat(2,minmax(0,1fr)); }\n.zp-site[data-zp-material] [data-zp-block=\"my-brand\"] { max-width:50%; }\n}\n@media(max-width:599px) {\n.zp-site[data-zp-material] .container { padding:40px 16px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-home\"] > main { padding-top:16px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-utility\"] { padding:8px 16px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-search\"] { width:100%; }\n.zp-site[data-zp-material] [data-zp-block=\"my-search\"] input { width:100%; }\n.zp-site[data-zp-material] [data-zp-block=\"my-masthead\"] > .header { padding:12px 16px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-brand\"] { max-width:calc(100% - 84px); }\n.zp-site[data-zp-material] [data-zp-block=\"my-apply\"] { flex-basis:100%; order:4; }\n.zp-site[data-zp-material] [data-zp-block=\"my-apply\"] nav a { justify-content:center; width:100%; }\n.zp-site[data-zp-material] [data-zp-block=\"my-hero\"] > .group { min-height:0; padding:32px 24px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-hero\"]:has(img) > .group { grid-template-columns:minmax(0,1fr); }\n.zp-site[data-zp-material] [data-zp-block=\"my-hero\"]:has(img) [data-zp-block=\"my-hero-photo\"] { grid-column:1; grid-row:auto; margin-top:24px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-hero-photo\"] img { max-height:320px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-home\"] > main > .zp-node:not([data-zp-block=\"my-hero\"]) { margin-block:48px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-program-list\"] .zp-posts, .zp-site[data-zp-material] [data-zp-block=\"my-news-entries\"] .zp-post-list { grid-template-columns:minmax(0,1fr); }\n.zp-site[data-zp-material] [data-zp-block=\"my-news-entries\"] article:first-child { grid-row:auto; }\n.zp-site[data-zp-material] [data-zp-block=\"my-quick-access\"] nav ul { grid-template-columns:repeat(2,minmax(0,1fr)); }\n.zp-site[data-zp-material] [data-zp-block=\"my-quick-access\"] a { padding:16px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-footer\"] > .footer { padding:40px 16px 24px; }\n.zp-site[data-zp-material] [data-zp-block=\"my-footer-brand\"] { flex-basis:100%; }\n}\n",
+  "locales": {
+    "en": {
+      "dataset.unitPage": "Unit on this page",
+      "dataset.allUnits": "All units on this page",
+      "dataset.records": "public records",
+      "dataset.searchPage": "Search this page",
+      "dataset.search": "Search dataset",
+      "dataset.sort": "Sort by",
+      "dataset.original": "Original order",
+      "dataset.direction": "Direction",
+      "dataset.ascending": "Ascending",
+      "dataset.descending": "Descending",
+      "dataset.view": "View",
+      "dataset.empty": "No public records available.",
+      "pagination.label": "Page navigation",
+      "home": "Home",
+      "hero.label": "Education · Research · Community",
+      "profile.label": "About the university",
+      "profile.prompt": "Add the official university profile, vision, mission and history.",
+      "academics.title": "Faculties and study programs",
+      "admissions.label": "Admissions",
+      "admissions.prompt": "Add approved pathways, requirements, dates, tuition and application links.",
+      "news.title": "Campus news",
+      "announcements.title": "Announcements",
+      "research.title": "Research and innovation",
+      "community.title": "Community engagement",
+      "campus.title": "Campus life",
+      "events.title": "Campus events",
+      "search": "Search",
+      "search.results": "results",
+      "pagination.previous": "Previous page",
+      "pagination.next": "Next page",
+      "search.title": "Search",
+      "search.placeholder": "Search university information",
+      "navigation.menu": "Menu",
+      "navigation.close": "Close menu",
+      "navigation.primary": "Main navigation",
+      "skip": "Skip to content",
+      "content.empty": "No published content yet.",
+      "missing.label": "404",
+      "missing.title": "Page not found",
+      "missing.body": "This address may have changed. Return home or use search.",
+      "program.details": "Study program information",
+      "program.prompt": "Add the degree, curriculum, entry requirements and official program contact.",
+      "report.title": "Institutional report",
+      "report.prompt": "Add a summary, source, period, units and chart with a table from an approved public dataset."
+    },
+    "id": {
+      "dataset.unitPage": "Unit pada halaman ini",
+      "dataset.allUnits": "Semua unit pada halaman ini",
+      "dataset.records": "data publik",
+      "dataset.searchPage": "Cari pada halaman ini",
+      "dataset.search": "Cari data",
+      "dataset.sort": "Urutkan menurut",
+      "dataset.original": "Urutan awal",
+      "dataset.direction": "Arah",
+      "dataset.ascending": "Naik",
+      "dataset.descending": "Turun",
+      "dataset.view": "Lihat",
+      "dataset.empty": "Belum ada data publik.",
+      "pagination.label": "Navigasi halaman",
+      "home": "Beranda",
+      "hero.label": "Pendidikan · Penelitian · Pengabdian",
+      "profile.label": "Mengenal universitas",
+      "profile.prompt": "Tambahkan profil, visi, misi, dan sejarah resmi universitas.",
+      "academics.title": "Fakultas dan program studi",
+      "admissions.label": "Penerimaan mahasiswa",
+      "admissions.prompt": "Tambahkan jalur, persyaratan, jadwal, biaya, dan tautan pendaftaran yang telah disetujui.",
+      "news.title": "Kabar dari kampus",
+      "announcements.title": "Pengumuman",
+      "research.title": "Penelitian dan inovasi",
+      "community.title": "Pengabdian kepada masyarakat",
+      "campus.title": "Kehidupan kampus",
+      "events.title": "Agenda kampus",
+      "search": "Cari",
+      "search.results": "hasil",
+      "pagination.previous": "Halaman sebelumnya",
+      "pagination.next": "Halaman berikutnya",
+      "search.title": "Pencarian",
+      "search.placeholder": "Cari informasi universitas",
+      "navigation.menu": "Menu",
+      "navigation.close": "Tutup menu",
+      "navigation.primary": "Navigasi utama",
+      "skip": "Lewati ke konten",
+      "content.empty": "Belum ada konten yang diterbitkan.",
+      "missing.label": "404",
+      "missing.title": "Halaman tidak ditemukan",
+      "missing.body": "Alamat halaman mungkin berubah. Kembali ke beranda atau gunakan pencarian.",
+      "program.details": "Informasi program studi",
+      "program.prompt": "Isi jenjang, kurikulum, persyaratan masuk, dan kontak resmi program studi.",
+      "report.title": "Laporan institusi",
+      "report.prompt": "Tambahkan ringkasan, sumber, periode, satuan, serta grafik dan tabel dari dataset publik yang disetujui."
+    }
+  }
+}

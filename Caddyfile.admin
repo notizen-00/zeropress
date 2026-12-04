@@ -1,0 +1,8 @@
+:80 {
+  encode zstd gzip
+  @api path /api/* /uploads/*
+  reverse_proxy @api api:4000
+  reverse_proxy admin:3000
+  header X-Content-Type-Options nosniff
+  header Referrer-Policy strict-origin-when-cross-origin
+}

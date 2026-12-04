@@ -1,0 +1,15 @@
+{
+  "id": "blank-page",
+  "name": "Blank page",
+  "type": "template",
+  "blocks": [
+    {
+      "id": "body",
+      "type": "core/post-content",
+      "version": 1,
+      "props": {}
+    }
+  ],
+  "synced": false,
+  "locked": false
+}
