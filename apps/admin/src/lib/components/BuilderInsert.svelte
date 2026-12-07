@@ -58,7 +58,7 @@
     {:else if tab==='New Row'}
       <div class="preset-import">
         <div><strong>Layout presets</strong><p>Insert a preset or export it as a portable .zplayout file.</p></div>
-        <label class="import-button"><Icon name="upload" size={15}/> Import preset<input type="file" accept=".zplayout,.json,application/json" onchange={e=>onimportpreset(e.currentTarget.files?.[0])}/></label>
+        <label class="import-button"><Icon name="upload" size={15}/> Import preset<input type="file" accept=".zplayout,.json,application/json" onchange={e=>{onimportpreset(e.currentTarget.files?.[0]);e.currentTarget.value="";}}/></label>
       </div>
       <div class="preset-list">
         {#each presetGroups as group}
