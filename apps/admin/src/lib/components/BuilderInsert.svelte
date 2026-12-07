@@ -7,8 +7,16 @@
     catalog:[string,(typeof coreBlockRegistry)[CoreBlockType]][];
     library:{name:string;doc:BuilderDocument}[];
     oninsert:(type:CoreBlockType)=>void;onrow:(preset:string)=>void;
-    onreuse:(doc:BuilderDocument)=>void;onclose:()=>void;
+    onreuse:(doc:BuilderDocument)=>void;onai:(prompt:string)=>Promise<void>;onclose:()=>void;
   }=$props();
+  let aiPrompt=$state(''),aiBusy=$state(false),aiError=$state('');
+  async function generate(){
+    if(aiPrompt.trim().length<10){aiError='Describe the block you want in at least 10 characters.';return;}
+    aiBusy=true;aiError='';
+    try{await onai(aiPrompt.trim());}
+    catch(error:any){aiError=error?.message||'Could not generate this block.';}
+    finally{aiBusy=false;}
+  }
   const rowPresets=[
     [2],[2,2],[3,3],[2,1],[1,2],[3,2],[2,3],[3,1],[1,3],[3,3,3],[4,4],[2,2,2],
   ];
@@ -39,7 +47,7 @@
 
 <dialog use:open oncancel={onclose} aria-labelledby="insert-title">
   <div class="heading"><h2 id="insert-title">Insert Module Or Row</h2><button class="close" aria-label="Close insert dialog" onclick={onclose}><Icon name="close" size={16}/></button></div>
-  <div class="insert-tabs">{#each ['New Module','New Row','Add From Library'] as name}<button aria-pressed={name===tab} onclick={()=>tab=name}>{name}</button>{/each}</div>
+  <div class="insert-tabs">{#each ['New Module','New Row','Add From Library','AI Generator'] as name}<button aria-pressed={name===tab} onclick={()=>tab=name}>{name}</button>{/each}</div>
   <div class="choices">
     {#if tab==='New Module'}
       <div class="filters"><label><Icon name="search" size={14}/><input aria-label="Search modules" placeholder="Search for a module" bind:value={search}/></label>
@@ -63,8 +71,17 @@
           </section>
         {/each}
       </div>
-    {:else}
+    {:else if tab==='Add From Library'}
       {#each library as item}<button class="saved" onclick={()=>onreuse(item.doc)}><Icon name="layers" size={16}/>{item.name}</button>{:else}<p>Save a module or section to your library to use it here.</p>{/each}
+    {:else}
+      <section class="ai-generator">
+        <div class="ai-intro"><Icon name="sparkles" size={22}/><div><h3>Generate with AI</h3><p>Describe the component you need. ZeroPress will build it from registered Core Blocks.</p></div></div>
+        <label for="ai-block-prompt">Describe your block</label>
+        <textarea id="ai-block-prompt" bind:value={aiPrompt} rows="5" maxlength="4000" placeholder="Create a responsive feature card with an icon, title, short description and a button. Use a modern editorial style, subtle shadow, rounded corners and a hover effect."></textarea>
+        <p class="ai-hint">AI uses the CMS block registry and theme tokens. Custom styling is compiled into scoped block CSS, so it remains editable and does not affect other modules.</p>
+        {#if aiError}<p class="ai-error" role="alert">{aiError}</p>{/if}
+        <button class="ai-submit" type="button" disabled={aiBusy||aiPrompt.trim().length<10} onclick={()=>void generate()}><Icon name={aiBusy?'clock':'sparkles'} size={16}/>{aiBusy?'Generating block…':'Generate block'}</button>
+      </section>
     {/if}
   </div>
 </dialog>
@@ -79,6 +96,7 @@
   .filters input,.filters select{min-height:30px;padding:4px 6px;width:100%;border-radius:3px}.filters input{padding-left:28px}.filters select{width:auto;max-width:32%;cursor:pointer}
   .grid,.rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:12px}.grid button,.rows button{min-height:74px;display:grid;place-content:center;justify-items:center;gap:8px;padding:5px;overflow-wrap:anywhere}
   .rows{grid-template-columns:repeat(2,1fr)}.diagram{display:flex;gap:3px;width:68px;height:20px}.diagram i{flex:1;background:#16805e;border-radius:2px}.saved{display:flex;align-items:center;gap:8px;padding:9px;width:100%}
+  .ai-generator{display:grid;gap:10px}.ai-intro{display:flex;align-items:flex-start;gap:10px;padding:10px;border:1px solid var(--border);border-radius:5px;background:var(--surface-soft)}.ai-intro>svg{flex:none;color:var(--accent)}.ai-intro h3{margin:0 0 3px;font-size:14px;color:var(--ink)}.ai-intro p,.ai-hint{margin:0;color:var(--muted);font-size:12px;line-height:1.5}.ai-generator>label{font-weight:600}.ai-generator textarea{width:100%;min-height:112px;resize:vertical;padding:9px;border:1px solid var(--border);border-radius:4px;background:var(--field);color:var(--ink);font:inherit}.ai-submit{display:flex;align-items:center;justify-content:center;gap:8px;min-height:38px;background:var(--accent);color:white;border-color:var(--accent)}.ai-submit:disabled{opacity:.5;cursor:not-allowed}.ai-error{margin:0;color:#c33;font-size:12px}
   .preset-list{display:block;width:100%}
   .preset-group{display:block;padding:2px 0 14px;margin:0 0 14px;border-bottom:1px solid var(--border)}
   .preset-group:last-child{border-bottom:0;margin-bottom:0}

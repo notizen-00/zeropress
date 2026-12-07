@@ -198,6 +198,35 @@
     const list=siblings(doc,p),at=p===selected||!node?list.length:list.indexOf(selected)+(where==='before'?0:1);
     stage('Insert module',next=>{added=insertBranch(next,branch,p,at,!!themeSource);});if(doc.nodes[added]) pick(added);
   }
+  async function generateBlocks(prompt:string){
+    const brief=[
+      'Generate a reusable component for the ZeroPress Visual Builder.',
+      'Use only registered core/* block types and their supported props. Prefer semantic structure such as core/container, core/group, core/stack, core/row, core/grid, core/heading, core/paragraph, core/image, core/button, core/icon and core/separator.',
+      'Return a compact block tree, not a full page. Do not use legacy blocks, core/custom, raw HTML, scripts, event handlers, external stylesheets or invented image URLs.',
+      'Use meaningful Indonesian copy unless the request explicitly asks for another language. Use active theme design tokens and accessible semantic structure.',
+      'For visual styling, provide CSS in the supported block props.css field. The server compiles this into the block appearance.rules scoped CSS system. Style the root and its descendants with a unique className; include responsive layout, spacing, typography, border, shadow and hover/focus states when appropriate. Never use global selectors or styles that leak outside this block.',
+      'Do not invent institutional facts, statistics, testimonials, prices, contact details or URLs. Use clearly editable placeholder copy when details are missing.',
+      'Component request: '+prompt,
+      'Editor theme: '+(theme||'active theme')+'. Current document: '+(title||documentId)+'.'
+    ].join('\\n');
+    const queued=await send('ai/generate',{prompt:brief});
+    let generation:any;
+    for(let attempt=0;attempt<45;attempt++){
+      await new Promise(resolve=>setTimeout(resolve,2000));
+      const list=await api<any[]>('ai/generations');
+      generation=list.find(item=>item.id===queued.id);
+      if(generation?.status==='completed')break;
+      if(generation?.status==='failed')throw new Error(generation.error||'AI block generation failed.');
+    }
+    if(generation?.status!=='completed'||!Array.isArray(generation.result?.blocks))
+      throw new Error('AI generation timed out. Please try again.');
+    const blocks=generation.result.blocks.filter((block:any)=>block&&typeof block.type==='string'&&Object.hasOwn(coreBlockRegistry,block.type));
+    if(!blocks.length)throw new Error('AI did not return any supported ZeroPress Core Blocks.');
+    if(blocks.length>30)throw new Error('Generated component exceeds the 30-block limit.');
+    add(fromBlocks(blocks));
+    panel='';
+    mobileInspector=true;
+  }
   function insert(type:CoreBlockType){
     const block=newCoreBlock(type,crypto.randomUUID());
     if(type==='core/navigation')block.props={...block.props,builder:true,responsive:true};
@@ -347,7 +376,7 @@
   <hr/>{@render icon('inspector','Toggle inspector',toggleInspector,false,inspect)}{@render icon('list','Wireframe',()=>wire=!wire,false,wire)}{@render icon('maximize','X-ray',()=>xray=!xray,wire,xray)}
   <hr/>{@render icon('settings','Open page settings',pageSettings)}<ThemeToggle/>
 </nav>
-{#if panel==='Modules'}<BuilderInsert {catalog} {library} oninsert={insert} onrow={layoutPreset} onreuse={doc=>add(doc)} onclose={()=>panel=''}/>
+{#if panel==='Modules'}<BuilderInsert {catalog} {library} oninsert={insert} onrow={layoutPreset} onreuse={doc=>add(doc)} onai={generateBlocks} onclose={()=>panel=''}/>
 {:else if panel}<aside class="library"><div class="panel-head"><h2>{panel}</h2>{@render icon('close','Close panel',()=>panel='')}</div>
 {#if panel==='Layers'}
 <input aria-label="Search layers" placeholder="Find a layer" bind:value={search}/>{#if search}{#each Object.keys(doc.nodes).filter(id=>label(id).toLowerCase().includes(search.toLowerCase())) as id}<button class="entry" onclick={()=>pick(id)}>{label(id)}</button>{/each}{:else}{@render tree(doc.roots)}{/if}
