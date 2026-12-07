@@ -102,13 +102,14 @@
   }
   function replayAnimation(){
     if(!active || !selected)return;
-    const root=[...document.querySelectorAll('[data-zp-block]')].find(el=>el.dataset.zpBlock===selected);
+    const root=[...document.querySelectorAll('[data-zp-block]')].find(el=>el.getAttribute('data-zp-block')===selected);
     if(!root)return;
     for(const target of [root,...root.querySelectorAll('*')]){
+      if(!(target instanceof HTMLElement || target instanceof SVGElement))continue;
       const style=getComputedStyle(target);
       if(style.animationName==='none' || style.animationDuration==='0s')continue;
       target.style.setProperty('animation-name','none','important');
-      void target.offsetWidth;
+      target.getBoundingClientRect();
       target.style.removeProperty('animation-name');
     }
   }
@@ -121,12 +122,14 @@
     document.documentElement.toggleAttribute('data-zpb-editing',active);
     document.documentElement.toggleAttribute('data-zpb-xray',active && event.data.xray===true);
     if(!active){hovered?.removeAttribute('data-zpb-hover');hovered=null;}
+    document.dispatchEvent(new CustomEvent('zp-builder-selection',{detail:{selected,active}}));
     mark();
     if(selectionChanged || animationChanged)requestAnimationFrame(replayAnimation);
     reportStyle();
   });
   document.addEventListener('click', event=>{
     if(!active || (event.target instanceof Node && (editing?.contains(event.target) || toolbar.contains(event.target) || addButton.contains(event.target)))) return;
+    if(event.target instanceof Element && event.target.closest('[data-zp-carousel-control]'))return;
     event.preventDefault(); event.stopImmediatePropagation();
     const el=find(event.target);
     if(el?.dataset.zpBlock) post('select',{id:el.dataset.zpBlock});

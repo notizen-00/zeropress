@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { localTheme } from '../../../themes/local/catalog';
 import { confinedPath } from './fs-path';
@@ -426,6 +426,8 @@ export function themeFiles(bundle: ThemeBundle): ThemeFiles {
   const local = localTheme(bundle.manifest);
   if (local) {
     const root = resolve('themes/local', local.id);
+    const license = resolve(root, 'LICENSE');
+    if (existsSync(license)) files.set('LICENSE', readFileSync(license));
     for (const path of bundle.assets || []) {
       files.set(path, readFileSync(confinedPath(root, themePathSchema.parse(path))));
     }

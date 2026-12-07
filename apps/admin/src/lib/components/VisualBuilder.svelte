@@ -17,6 +17,12 @@
   const documents=$derived<Record<string,ThemeTemplate>>(themeDraft ? kind==='widgets'
     ? Object.fromEntries([...new Set(['sidebar',...Object.keys(themeDraft.widgets)])].map(id=>[id,{id,name:id,type:'part',blocks:themeDraft?.widgets[id]||[],synced:false,locked:false}]))
     : {...packaged[kind],...themeDraft[kind]} : {});
+  const templateNames = [
+    ['front-page','Homepage'], ['single','Single content'], ['page','Single page'], ['search','Search'], ['404','Page not found'],
+  ];
+  const documentOptions=$derived(kind==='templates'
+    ? templateNames.filter(([id])=>documents[id]).map(([id,name])=>({...documents[id],name}))
+    : Object.values(documents));
   const customization=$derived.by(()=>{
     if(!themeDraft)return;
     const draft=structuredClone(themeDraft);
@@ -184,7 +190,7 @@
   async function switchDocument(nextKind:typeof kind,nextId?:string){
     await save('autosave');
     if(dirty || busy || conflict)return;
-    kind=nextKind;documentId=nextId||Object.keys(documents)[0];openDocument();
+    kind=nextKind;documentId=nextId||(nextKind==='templates'?'front-page':Object.keys(documents)[0]);openDocument();
   }
   function guard(){return !dirty || confirm('Leave with unsaved changes? A recovery copy stays in this tab.');}
   beforeNavigate(({cancel})=>{if(!guard())cancel();});
@@ -199,6 +205,7 @@
     stage('Insert module',next=>{added=insertBranch(next,branch,p,at,!!themeSource);});if(doc.nodes[added]) pick(added);
   }
   async function generateBlocks(prompt:string){
+    const targetDocument=themeSource?theme+':'+kind+':'+documentId:contentId;
     const brief=[
       'Generate a reusable component for the ZeroPress Visual Builder.',
       'Use only registered core/* block types and their supported props. Prefer semantic structure such as core/container, core/group, core/stack, core/row, core/grid, core/heading, core/paragraph, core/image, core/button, core/icon and core/separator.',
@@ -220,10 +227,16 @@
     }
     if(generation?.status!=='completed'||!Array.isArray(generation.result?.blocks))
       throw new Error('AI generation did not finish within 200 seconds. Check the provider status in AI Studio and try again.');
-    const blocks=generation.result.blocks.filter((block:any)=>block&&typeof block.type==='string'&&Object.hasOwn(coreBlockRegistry,block.type));
+    if(targetDocument!==(themeSource?theme+':'+kind+':'+documentId:contentId))
+      throw new Error('The document changed while AI was generating. Open the original document before inserting the result.');
+    const blocks=generation.result.blocks;
     if(!blocks.length)throw new Error('AI did not return any supported ZeroPress Core Blocks.');
     if(blocks.length>30)throw new Error('Generated component exceeds the 30-block limit.');
-    add(fromBlocks(blocks));
+    const branch=parseBuilder(fromBlocks(blocks),!!themeSource);
+    if(Object.values(branch.nodes).some(node=>!isCore(node.block)||node.block.type==='core/custom'))
+      throw new Error('AI must return registered native Core Blocks.');
+    if(Object.keys(branch.nodes).length>30)throw new Error('Generated component exceeds the 30-block limit.');
+    add(branch);
     panel='';
     mobileInspector=true;
   }
@@ -365,7 +378,7 @@
     {@render icon('settings','Page settings',()=>{preview=false;pageSettings();},!ready)}
     {#if themeSource && themeDraft}
       <select aria-label="Document collection" value={kind} onchange={e=>void switchDocument(e.currentTarget.value as typeof kind)}><option value="templates">Templates</option><option value="parts">Header &amp; footer</option><option value="patterns">Patterns</option><option value="widgets">Widgets</option></select>
-      <select aria-label="Document" value={documentId} onchange={e=>void switchDocument(kind,e.currentTarget.value)}>{#each Object.values(documents) as document}<option value={document.id}>{document.name}</option>{/each}</select>
+      <select aria-label="Document" value={documentId} onchange={e=>void switchDocument(kind,e.currentTarget.value)}>{#each documentOptions as document}<option value={document.id}>{document.name}</option>{/each}</select>
     {:else if item}<select class="pages"  aria-label="Switch page" title={title} value={contentId} onchange={e=>{const input=e.currentTarget;void goto('/builder/'+input.value);input.value=contentId;}}>{#each pages as p}<option value={p.id}>{p.id===contentId?'Main Canvas':p.title}</option>{/each}</select>{/if}
     {@render icon('template','Layouts',()=>{preview=false;void show('Layouts');},!item,panel==='Layouts'&&!preview)}
   </div>

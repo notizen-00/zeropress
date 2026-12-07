@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { advancedSchema } from '../../shared/src/builder-advanced';
+import { validRichText } from '../../shared/src/rich-text';
+import {backgroundMaskSchema,gradientSchema} from '../../shared/src/background';
 import {
   markupPropsSchema,
   markupRulesSchema,
@@ -35,6 +37,18 @@ export const themeUrlSchema = z
     (value) => !/^\/(?:api|preview)(?:\/|$)/i.test(value),
     'Private API and preview paths cannot be used by public themes',
   );
+export const heroFields = {
+  subtitle: z.string().max(500).optional(),
+  secondaryLabel: z.string().max(500).optional(),
+  secondaryHref: themeUrlSchema.optional(),
+  logo: themeUrlSchema.optional(),
+  logoAlt: z.string().max(500).optional(),
+  image: themeUrlSchema.optional(),
+  imageAlt: z.string().max(500).optional(),
+  body: z.object({type:z.literal('doc'),content:z.array(z.unknown()).optional()}).refine(validRichText,'Invalid hero rich text').optional(),
+  showScrollIcon: z.boolean().optional(),
+  scrollTarget: themeUrlSchema.optional(),
+};
 const color = z.string().regex(/^#[a-f\d]{6}$/i);
 const length = z.string().regex(/^(?:0|(?:\d{1,4}(?:\.\d{1,2})?)(?:px|rem|em|%|vh|vw))$/);
 const font = z
@@ -745,6 +759,7 @@ export const coreBlockRegistry = {
     category: 'Marketing',
     props: z
       .object({
+        ...heroFields,
         title: short,
         description: text.default(''),
         label: short.default(''),
@@ -757,6 +772,7 @@ export const coreBlockRegistry = {
       label: '',
       href: '',
     },
+    container: true,
   },
   'core/cta': {
     title: 'Call to action',
@@ -888,6 +904,8 @@ export const blockAppearanceSchema = z
     backgroundVideo: themeUrlSchema.refine(value => !value || /\.(mp4|webm)(?:[?#]|$)/i.test(value), 'Use an MP4 or WebM video URL').optional(),
     rules: markupRulesSchema.element.extend({
       backgroundMedia: z.string().max(200).regex(/^\/uploads\/[\w-]+\.(?:webp|png|jpe?g|gif|avif|svg)$/i).optional(),
+      backgroundMask: backgroundMaskSchema.nullable().optional(),
+      gradient: gradientSchema.optional(),
     }).array().max(200),
     keyframes: markupKeyframesSchema.optional(),
   })

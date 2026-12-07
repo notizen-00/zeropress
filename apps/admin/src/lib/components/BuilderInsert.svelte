@@ -56,10 +56,6 @@
       <div class="grid">{#each results as [type,v]}<button onclick={()=>oninsert(type as CoreBlockType)}><Icon name={icons[type.slice(5)]||'file'} size={21}/>{v.title}</button>{/each}</div>
       {#if !results.length}<p>No matching modules.</p>{/if}
     {:else if tab==='New Row'}
-      <div class="preset-import">
-        <div><strong>Layout presets</strong><p>Insert a preset or export it as a portable .zplayout file.</p></div>
-        <label class="import-button"><Icon name="upload" size={15}/> Import preset<input type="file" accept=".zplayout,.json,application/json" onchange={e=>{onimportpreset(e.currentTarget.files?.[0]);e.currentTarget.value="";}}/></label>
-      </div>
       <div class="preset-list">
         {#each presetGroups as group}
           <section class="preset-group">
@@ -81,6 +77,9 @@
         {/each}
       </div>
     {:else if tab==='Add From Library'}
+      <div class="preset-import">
+        <label class="import-button"><Icon name="upload" size={15}/> Import preset<input type="file" accept=".zplayout,.json,application/json" onchange={e=>{onimportpreset(e.currentTarget.files?.[0]);e.currentTarget.value="";}}/></label>
+      </div>
       {#each library as item}<button class="saved" onclick={()=>onreuse(item.doc)}><Icon name="layers" size={16}/>{item.name}</button>{:else}<p>Save a module or section to your library to use it here.</p>{/each}
     {:else}
       <section class="ai-generator">

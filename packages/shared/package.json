@@ -8,6 +8,7 @@
     "./sdk": "./src/sdk.ts",
     "./theme": "./src/theme.ts",
     "./builder": "./src/builder.ts",
+    "./background": "./src/background.ts",
     "./theme-routing": "./src/theme-routing.ts",
     "./ThemeRenderer.svelte": "./src/ThemeRenderer.svelte",
     "./BlockRenderer.svelte": "./src/BlockRenderer.svelte",

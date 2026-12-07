@@ -1,4 +1,7 @@
+import { initializeCarousel } from './carousel';
+
 export const themeInteractions = `(() => {
+  document.querySelectorAll('[data-zp-carousel]').forEach(${initializeCarousel.toString()});
   document.querySelectorAll('[data-zp-filter]').forEach(select => {
     select.addEventListener('change', () => {
       const grid = document.getElementById(select.dataset.zpFilter);

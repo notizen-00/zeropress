@@ -1,7 +1,13 @@
 <script lang="ts">
   import {z} from 'zod';
+  import {send} from '$lib/api.svelte';
   import {coreBlockRegistry,legacyBlockProps,blockAppearanceSchema,blockStyleSchema,type CoreBlock,type Dataset,type Block} from '@zeropress/shared';
   import BuilderDesignField,{designGroups,type DesignField} from './BuilderDesignField.svelte';
+  import HeroContentSettings from './HeroContentSettings.svelte';
+  import HeroDesignSettings from './HeroDesignSettings.svelte';
+  import BackgroundGradientSettings from './BackgroundGradientSettings.svelte';
+  import BackgroundMaskSettings from './BackgroundMaskSettings.svelte';
+  import {gradientCss,type BackgroundGradient,type BackgroundMask} from '@zeropress/shared/background';
   import {isCore,isContainer,type BuilderNode} from '@zeropress/shared/builder';
   import type {Snippet} from 'svelte';
   import BlockFields from './BlockFields.svelte';
@@ -19,15 +25,63 @@
   }=$props();
   let tab=$state('Content'),pseudo=$state('default'), prop=$state('padding'), cssValue=$state(''), error=$state('');
   let backgroundTab=$state('image'),backgroundPicker=$state(false),logoPicker=$state(false);
+  let customCss=$state(''),cssBusy=$state(false);
+  const cssSource=$derived.by(()=>{
+    const declaration=(values:Record<string,string>)=>Object.entries(values).map(([key,value])=>key+': '+value+';').join('\n');
+    const rules=(block.appearance?.rules||[]).filter(rule=>Object.keys(rule.declarations).length).map(rule=>{
+      const css=(rule.selector||'.zp-node')+' {\n'+declaration(rule.declarations)+'\n}';
+      return (rule.conditions||[]).reduceRight((body,condition)=>'@'+condition.type+' '+condition.query+' {\n'+body+'\n}',css);
+    });
+    const frames=(block.appearance?.keyframes||[]).map(frame=>'@keyframes '+frame.name+' {\n'+frame.steps.map(step=>step.selector+' {\n'+declaration(step.declarations)+'\n}').join('\n')+'\n}');
+    return [...rules,...frames].join('\n\n');
+  });
+  $effect(()=>{customCss=cssSource;});
+  async function applyCss(){
+    const target=block.id,previous=JSON.stringify(block.appearance);
+    cssBusy=true;error='';
+    try{
+      const compiled=await send<{scope:string;rules:NonNullable<Block['appearance']>['rules'];keyframes?:NonNullable<Block['appearance']>['keyframes']}>('v1/ai/compile/css',{css:customCss});
+      if(block.id!==target||JSON.stringify(block.appearance)!==previous)throw new Error('The selection changed. Apply CSS again.');
+      const previousRules=block.appearance?.rules||[];
+      const sameRule=(a:typeof previousRules[number],b:typeof previousRules[number])=>a.selector===b.selector&&JSON.stringify(a.conditions||[])===JSON.stringify(b.conditions||[]);
+      const next=compiled.rules.map(rule=>{
+        const old=previousRules.findLast(item=>sameRule(item,rule));
+        return {...rule,...old?.backgroundMedia?{backgroundMedia:old.backgroundMedia}:{},...old?.backgroundMask!==undefined?{backgroundMask:old.backgroundMask}:{},...old?.gradient&&gradientCss(old.gradient)===rule.declarations['background-image']?{gradient:old.gradient}:{}};
+      });
+      for(const old of previousRules)if((old.backgroundMedia||old.backgroundMask!==undefined)&&!next.some(rule=>sameRule(rule,old)))next.push({...old,declarations:{},gradient:undefined});
+      const appearance={...block.appearance,scope:block.appearance?.scope||compiled.scope,rules:next,keyframes:compiled.keyframes};
+      const result=blockAppearanceSchema.safeParse(appearance);
+      if(!result.success)throw new Error('CSS could not be saved.');
+      onpatch({...block,appearance:result.data},'advanced:css');
+    }catch(cause:any){error=cause.message;}
+    finally{cssBusy=false;}
+  }
   let borderSide=$state('all'),radiusLinked=$state(true),marginLinked=$state(false),paddingLinked=$state(true);
   let spacingOpen=$state(false),borderOpen=$state(false);
   const block=$derived(node.block);
   const core=$derived(isCore(block)?block:null);
-  const selector=$derived((core?.type==='core/accordion-item'?'> details > .zp-accordion-content':'> :not(style)')+(pseudo==='default'?'':':'+pseudo));
+  const isHero=$derived(block.type==='core/hero'||block.type==='Hero');
+  let ruleTarget=$state('');
+  const styleContext=$derived(block.id+':'+device+':'+pseudo);
+  $effect(()=>{styleContext;ruleTarget='';});
+  const contentSelector=$derived((isHero?'> .zp-dynamic-hero':core?.type==='core/accordion-item'?'> details > .zp-accordion-content':'> :not(style)')+(pseudo==='default'?'':':'+pseudo));
   const oldSelector=$derived((pseudo==='default'?'':':'+pseudo+' ')+(core?.type==='core/accordion-item'?'> details > .zp-accordion-content':'> :not(style)'));
   const query=$derived(device==='mobile'?'(max-width: 767px)':device==='tablet'?'(min-width: 768px) and (max-width: 1023px)':'');
   const rules=$derived(block.appearance?.rules||[]);
-  const index=$derived(rules.findLastIndex(r=>(r.selector===selector || r.selector===oldSelector) && (query?r.conditions?.length===1 && r.conditions[0].type==='media' && r.conditions[0].query===query:!r.conditions?.length)));
+  type AppearanceRule=typeof rules[number];
+  const ruleHasContent=(rule:AppearanceRule)=>!!rule.backgroundMedia||rule.backgroundMask!==undefined||Object.keys(rule.declarations).length>0;
+  const ruleKey=(rule:typeof rules[number])=>JSON.stringify([rule.selector,rule.conditions||[]]);
+  const sameViewport=(rule:typeof rules[number])=>query
+    ? rule.conditions?.length===1 && rule.conditions[0].type==='media' && rule.conditions[0].query.replace(/\s/g,'')===query.replace(/\s/g,'')
+    : !rule.conditions?.length;
+  const index=$derived.by(()=>{
+    if(ruleTarget && ruleTarget!=='content')return rules.findLastIndex(rule=>ruleKey(rule)===ruleTarget);
+    const visual=rules.findLastIndex(rule=>(rule.selector===contentSelector||rule.selector===oldSelector)&&sameViewport(rule));
+    if(visual>=0 || ruleTarget==='content')return visual;
+    const roots=['.zp-node',...(core?.className||'').split(/\s+/).filter(Boolean).map(name=>'.'+name)];
+    return rules.findLastIndex(rule=>roots.includes(rule.selector)&&sameViewport(rule));
+  });
+  const selector=$derived(index>=0?rules[index].selector:contentSelector);
   const override=$derived(index<0?'':rules[index].declarations[prop] || '');
   $effect(()=>{cssValue=override; error='';});
   const tokens=z.toJSONSchema(blockStyleSchema,{target:'draft-7'});
@@ -38,7 +92,7 @@
   const contentSchema=$derived(z.toJSONSchema(isCore(block)?(block.type==='core/navigation'?coreBlockRegistry['core/navigation'].props.omit({items:true}):coreBlockRegistry[block.type].props):legacyBlockProps[block.type],{target:'draft-7'}));
   const linkKeys=['href','target','rel'];
   const contentGroups=$derived.by(()=>{
-    if(block.type==='RichText'||block.type==='core/navigation')return [];
+    if(isHero||block.type==='RichText'||block.type==='core/navigation')return [];
     const defaults:Record<string,unknown>=core?coreBlockRegistry[core.type].defaults:{};
     return [contentGroup,'Link'].map(title=>{
       const fields=Object.entries(contentSchema.properties||{}).filter(([key])=>
@@ -52,13 +106,13 @@
     {title:'Text',keys:['color','fontSize','textAlign']},{title:'Sizing',keys:['width']}
   ];
   const fieldLabel=(key:string)=>key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase());
-  const groups=$derived(styleGroups.map(g=>({...g,keys:g.keys.filter(key=>(matches(g.title)||matches(fieldLabel(key)))&&(!modified||core?.style?.[key]!==undefined))})).filter(g=>g.keys.length));
+  const groups=$derived(styleGroups.filter(g=>!isHero||g.title!=='Text').map(g=>({...g,keys:g.keys.filter(key=>(matches(g.title)||matches(fieldLabel(key)))&&(!modified||core?.style?.[key]!==undefined))})).filter(g=>g.keys.length));
   const background=$derived(!!core && matches('Background color') && (!modified||core.style?.background!==undefined));
   const elements=$derived(isContainer(block) && matches('Elements add element') && (!modified||childrenOfNode.length>0));
   const order=$derived(matches('Order move into container') && !modified);
   const meta=$derived(matches('Meta layer name admin label') && (!modified||!!node.label));
   const responsive=$derived(matches('Custom CSS Responsive styles State CSS property CSS value') && (!modified||index>=0));
-  const fields=$derived(designGroups.filter(g=>g.title!=='Background').map(g=>({...g,fields:g.fields.filter(f=>(matches(g.title)||matches(f.label)||matches(f.property)) &&
+  const fields=$derived(designGroups.filter(g=>g.title!=='Background'&&(!isHero||g.title!=='Text')).map(g=>({...g,fields:g.fields.filter(f=>(matches(g.title)||matches(f.label)||matches(f.property)) &&
     (!modified || rules[index]?.declarations[f.property] || (f.image && rules[index]?.backgroundMedia)))})).filter(g=>g.fields.length));
   const contentBackground=$derived(fields.find(g=>g.title==='Background'));
   function setStyle(key:StyleKey,value:string){
@@ -70,25 +124,29 @@
   function design(property:string,value:string,media?:string){
     designValues({[property]:value},media);
   }
-  function designValues(values:Record<string,string>,media?:string){
+  function designValues(values:Record<string,string>,media?:string,target=selector){
     error='';
     for(const [property,value] of Object.entries(values))
       if(value && !CSS.supports(property,value)){error='Enter a valid value for '+property+'.';return;}
     const next=structuredClone($state.snapshot(rules));
-    const rule=next[index] || {selector,declarations:{},...(query?{conditions:[{type:'media' as const,query}]}:{})};
-    if('background-image' in values) {if(media)rule.backgroundMedia=media;else delete rule.backgroundMedia;}
+    const targetIndex=target===selector?index:rules.findLastIndex(rule=>rule.selector===target&&sameViewport(rule));
+    const rule=next[targetIndex] || {selector:target,declarations:{},...(query?{conditions:[{type:'media' as const,query}]}:{})};
+    if('background-image' in values) {if(media)rule.backgroundMedia=media;else delete rule.backgroundMedia;delete rule.gradient;}
     for(const [property,value] of Object.entries(values)){
       if(value)rule.declarations[property]=value;else delete rule.declarations[property];
     }
-    if(index<0){
+    if(targetIndex<0){
       if(!media && !Object.values(values).some(Boolean))return;
-      const before=query?-1:next.findIndex(r=>r.selector===selector && r.conditions?.length);
+      const before=query?-1:next.findIndex(r=>r.selector===target && r.conditions?.length);
       next.splice(before<0?next.length:before,0,rule);
-    }else if(!rule.backgroundMedia && !Object.keys(rule.declarations).length)next.splice(index,1);
+    }else if(!ruleHasContent(rule))next.splice(targetIndex,1);
     const appearance={...block.appearance,scope:block.appearance?.scope || 'zp-custom-'+crypto.randomUUID().replaceAll('-','').slice(0,16),rules:next};
     if(!blockAppearanceSchema.safeParse(appearance).success){error='This style cannot be saved. Use a supported CSS value or an image from the media library.';return;}
     onpatch({...block,appearance: appearance.backgroundVideo || appearance.advanced || next.length || appearance.keyframes?.length ? appearance : undefined},[device,pseudo,Object.keys(values).join(',')].join(':'));
   }
+  const heroSelector=(target:string)=>target+(pseudo==='default'?'':':'+pseudo);
+  const heroStyles=(target:string)=>rules.findLast(rule=>rule.selector===heroSelector(target)&&sameViewport(rule))?.declarations||{};
+  const heroDesign=(target:string,values:Record<string,string>)=>designValues(values,undefined,heroSelector(target));
   const borderDeclarations=$derived(rules[index]?.declarations||{});
   const spacingDeclarations=$derived(rules[index]?.declarations||{});
   const spacingProperties=['margin','padding','gap','margin-top','margin-right','margin-bottom','margin-left','padding-top','padding-right','padding-bottom','padding-left'];
@@ -148,7 +206,7 @@
     for(const property of ['animation-name','animation-duration','animation-delay','animation-timing-function','animation-fill-mode']) delete current.declarations[property];
     let keyframes=structuredClone($state.snapshot(block.appearance?.keyframes||[]));
     if(effect==='none'){
-      if(index>=0){if(!current.backgroundMedia&&!Object.keys(current.declarations).length)next.splice(index,1);else next[index]=current;}
+      if(index>=0){if(!ruleHasContent(current))next.splice(index,1);else next[index]=current;}
       keyframes=keyframes.filter(frame=>!frame.name.startsWith('zp-'));
     }else{
       const preset=animationPresets[effect];
@@ -171,7 +229,7 @@
     error='';
     onpatch({...block,appearance:appearance.backgroundVideo||appearance.advanced||next.length||keyframes.length?appearance:undefined},'animation:'+effect);
   }
-  const backgroundIndex=$derived(rules.findLastIndex(r=>(r.selector===selector || (pseudo==='default' && r.selector==='')) && (query?r.conditions?.length===1 && r.conditions[0].type==='media' && r.conditions[0].query===query:!r.conditions?.length)));
+  const backgroundIndex=$derived(ruleTarget && ruleTarget!=='content'?index:rules.findLastIndex(r=>(r.selector===selector || (pseudo==='default' && r.selector==='')) && sameViewport(r)));
   const backgroundRule=$derived(backgroundIndex<0?undefined:rules[backgroundIndex]);
   const backgroundImage=$derived(backgroundRule?.backgroundMedia||'');
   const backgroundColor=$derived(backgroundRule?.declarations['background-color']||'');
@@ -181,28 +239,35 @@
   const backgroundRepeat=$derived(backgroundRule?.declarations['background-repeat']||'no-repeat');
   const backgroundBlend=$derived(backgroundRule?.declarations['background-blend-mode']||'normal');
   const backgroundParallax=$derived(backgroundRule?.declarations['background-attachment']==='fixed');
-  function setBackground(property:string,value:string,media?:string){
+  const backgroundMask=$derived(backgroundRule?.backgroundMask!==undefined?backgroundRule.backgroundMask:rules.findLast(rule=>rule.selector===selector&&!rule.conditions?.length)?.backgroundMask);
+  function patchBackground(update:(rule:AppearanceRule)=>void,field:string){
     error='';
-    if(value && !CSS.supports(property,value)){error='Enter a valid value for '+property+'.';return;}
     const next=structuredClone($state.snapshot(rules));
     const rule=next[backgroundIndex] || {selector,declarations:{},...(query?{conditions:[{type:'media' as const,query}]}:{})};
     if(!rule.selector && Object.keys(rule.declarations).every(key=>key.startsWith('background')))rule.selector=selector;
-    if(property==='background-image'){if(media)rule.backgroundMedia=media;else delete rule.backgroundMedia;}
-    if(value)rule.declarations[property]=value;else delete rule.declarations[property];
+    update(rule);
     if(backgroundIndex<0){
-      if(!media&&!value)return;
+      if(!ruleHasContent(rule))return;
       const before=query?-1:next.findIndex(r=>r.selector===selector && r.conditions?.length);
       next.splice(before<0?next.length:before,0,rule);
-    }else if(!rule.backgroundMedia&&!Object.keys(rule.declarations).length)next.splice(backgroundIndex,1);
+    }else if(!ruleHasContent(rule))next.splice(backgroundIndex,1);
     const appearance={...block.appearance,scope:block.appearance?.scope||'zp-custom-'+crypto.randomUUID().replaceAll('-','').slice(0,16),rules:next};
     if(!blockAppearanceSchema.safeParse(appearance).success){error='Background settings could not be saved.';return;}
-    onpatch({...block,appearance:appearance.backgroundVideo||appearance.advanced||next.length||appearance.keyframes?.length?appearance:undefined},'background:'+property);
+    onpatch({...block,appearance:appearance.backgroundVideo||appearance.advanced||next.length||appearance.keyframes?.length?appearance:undefined},'background:'+field);
   }
+  function setBackground(property:string,value:string){
+    if(value&&!CSS.supports(property,value)){error='Enter a valid value for '+property+'.';return;}
+    patchBackground(rule=>{if(value)rule.declarations[property]=value;else delete rule.declarations[property];if(property==='background-image')delete rule.gradient;},property);
+  }
+  function setBackgroundImage(value:string){patchBackground(rule=>{if(value)rule.backgroundMedia=value;else delete rule.backgroundMedia;},'image');}
+  function setGradient(value:BackgroundGradient){patchBackground(rule=>{rule.gradient=value;rule.declarations['background-image']=gradientCss(value);},'gradient');}
+  function setMask(value:BackgroundMask|null){patchBackground(rule=>rule.backgroundMask=value,'mask');}
   function clearBackground(){
     const next=structuredClone($state.snapshot(rules));
     if(backgroundIndex>=0){
       const rule=next[backgroundIndex];
       delete rule.backgroundMedia;
+      delete rule.backgroundMask;delete rule.gradient;
       for(const key of Object.keys(rule.declarations))if(key.startsWith('background'))delete rule.declarations[key];
       if(!Object.keys(rule.declarations).length)next.splice(backgroundIndex,1);
     }
@@ -251,6 +316,47 @@
 {#snippet layerName()}
   <label>Layer name<input value={node.label || ''} maxlength="100" onchange={e=>onlabel(e.currentTarget.value)}/></label>
 {/snippet}
+{#snippet backgroundSettings()}
+  {#if matches('Background Background color Background image Background video Background mask Gradient Gradient Stops Mask Color Mask Transform Mask Aspect Ratio Mask Size Mask Blend Mode Parallax Background image size Background image position Background image repeat Background image blend') }
+    <details class="background-editor" open={!!term}>
+      <summary>Background <span class="modified-dot">•</span></summary>
+      <div class="background-tabs" role="group" aria-label="Background type">
+        {#each [{id:'color',label:'Color',icon:'appearance'},{id:'gradient',label:'Gradient',icon:'gradient'},{id:'image',label:'Image',icon:'media'},{id:'video',label:'Video',icon:'play'},{id:'mask',label:'Mask',icon:'mask'}] as item}
+          <button type="button" class:active={backgroundTab===item.id} aria-pressed={backgroundTab===item.id} aria-label={item.label} title={item.label} onclick={()=>backgroundTab=item.id}>
+            {#if item.id==='gradient'}<svg viewBox="0 0 18 18" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M1 1h3v16H1z"/><path fill="currentColor" opacity=".65" d="M5 1h3v16H5z"/><path fill="currentColor" opacity=".4" d="M9 1h3v16H9z"/><path fill="currentColor" opacity=".2" d="M13 1h4v16h-4z"/></svg>
+            {:else if item.id==='mask'}<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M1 1h7c-4 6 5 10 1 16H1z"/><path fill="none" stroke="currentColor" d="M1 1h16v16H1z"/></svg>
+            {:else}<Icon name={item.icon} size={18}/>{/if}
+          </button>
+        {/each}
+      </div>
+      {#if backgroundTab==='color'}
+        <label>Background Color<div class="unit-input"><input type="color" aria-label="Pick background color" value={/^#[0-9a-f]{6}$/i.test(backgroundColor)?backgroundColor:'#ffffff'} oninput={e=>setBackground('background-color',e.currentTarget.value)}/><input aria-label="Background color value" value={backgroundColor} placeholder="Choose a color" oninput={e=>setBackground('background-color',e.currentTarget.value)}/></div></label>
+      {:else if backgroundTab==='gradient'}
+        <BackgroundGradientSettings value={backgroundGradient} settings={backgroundRule?.gradient} onchange={setGradient} oncss={css=>setBackground('background-image',css)}/>
+      {:else if backgroundTab==='mask'}
+        <BackgroundMaskSettings value={backgroundMask} onchange={setMask}/>
+      {:else if backgroundTab==='video'}
+        <label>Background Video URL<input type="url" value={block.appearance?.backgroundVideo || ''} placeholder="https://example.com/video.mp4" onchange={e=>setBackgroundVideo(e.currentTarget.value.trim())}/></label>
+        <p class="hint">Use a direct MP4 or WebM URL. Video plays muted and loops. Applies to all screen sizes.</p>
+        {#if block.appearance?.backgroundVideo}<button type="button" onclick={()=>setBackgroundVideo('')}>Remove Video</button>{/if}
+      {:else if backgroundTab==='image'}
+        <span>Background Image</span>
+        {#if backgroundImage}
+          <div class="background-preview"><img src={backgroundImage} alt="Background preview"/><div><button type="button" onclick={()=>backgroundPicker=true}>Replace Image</button><button type="button" onclick={()=>setBackgroundImage('')}>Remove</button></div></div>
+        {:else}
+          <button type="button" class="background-add" onclick={()=>backgroundPicker=true}><Icon name="plus" size={16}/> Add Background Image</button>
+        {/if}
+        <label class="check-line"><input type="checkbox" checked={backgroundParallax} onchange={e=>setBackground('background-attachment',e.currentTarget.checked?'fixed':'scroll')}/> Use Parallax Effect</label>
+        <label>Background Image Size<select aria-label="Background Image Size" value={backgroundSize} onchange={e=>setBackground('background-size',e.currentTarget.value)}><option value="cover">Cover</option><option value="contain">Contain</option><option value="auto">Actual size</option></select></label>
+        <label>Background Image Position<select value={backgroundPosition} onchange={e=>setBackground('background-position',e.currentTarget.value)}>{#each ['center','top','bottom','left','right','left top','left center','left bottom','right top','right center','right bottom','center top','center bottom'] as option}<option value={option}>{option.replace(/\b\w/g,c=>c.toUpperCase())}</option>{/each}</select></label>
+        <label>Background Image Repeat<select value={backgroundRepeat} onchange={e=>setBackground('background-repeat',e.currentTarget.value)}><option value="no-repeat">No Repeat</option><option value="repeat">Repeat</option><option value="repeat-x">Repeat X (horizontal)</option><option value="repeat-y">Repeat Y (vertical)</option><option value="space">Space</option><option value="round">Round</option></select></label>
+        <label>Background Image Blend<select value={backgroundBlend} onchange={e=>setBackground('background-blend-mode',e.currentTarget.value)}>{#each ['normal','multiply','screen','overlay','darken','lighten','color-dodge','color-burn','hard-light','soft-light','difference','exclusion','hue','saturation','color','luminosity'] as option}<option value={option}>{option.replace(/\b\w/g,c=>c.toUpperCase())}</option>{/each}</select></label>
+      {/if}
+      <button type="button" class="background-reset" onclick={clearBackground}>Reset Background</button>
+    </details>
+  {/if}
+  {#if backgroundPicker}<MediaPicker libraryOnly onclose={()=>backgroundPicker=false} onselect={url=>{backgroundPicker=false;setBackgroundImage(url);}}/>{/if}
+{/snippet}
 <div class="settings-tabs">
   {#each ['Content','Design','Advanced'] as name}<button aria-pressed={tab===name} onclick={()=>{tab=name;search='';pseudo='default';}}>{name}</button>{/each}
   <label class="device" title="Responsive view"><Icon name="down" size={10}/><Icon name={device==='desktop'?'monitor':device} size={19}/>
@@ -295,6 +401,7 @@
     </details>
     {#if logoPicker}<MediaPicker onclose={()=>logoPicker=false} onselect={url=>{logoPicker=false;navigationProp('logo',url);}}/>{/if}
   {/if}
+  {#if isHero}<HeroContentSettings {block} {matches} {modified} {onpatch}/>{@render backgroundSettings()}{/if}
   {#each contentGroups as group (group.title)}
     <details><summary>{group.title}</summary>
       <BlockFields schema={group.schema} value={block.props} {datasets} prefix={block.id} onchange={props=>onpatch({...block,props})}/>
@@ -324,8 +431,17 @@
     <button disabled={position>=count-1} onclick={()=>onmove(1)}>Move down</button>
   </div>{@render moveTo()}</details>{/if}
   {#if meta}<details><summary>Meta</summary>{@render layerName()}</details>{/if}
-  {#if !contentGroups.length && (block.type!=='RichText'||modified||!matches(contentGroup)) && !elements && !contentBackground && !order && !meta}<p>No matching settings.</p>{/if}
+  {#if !isHero && !contentGroups.length && (block.type!=='RichText'||modified||!matches(contentGroup)) && !elements && !contentBackground && !order && !meta}<p>No matching settings.</p>{/if}
 {:else if tab==='Design'}
+  {#if rules.length}
+    <label>Style target<select bind:value={ruleTarget}>
+      <option value="">Selected module (automatic)</option>
+      <option value="content">Module content</option>
+      {#each [...new Map(rules.map(rule=>[ruleKey(rule),rule])).entries()] as [key,rule]}
+        <option value={key}>{rule.selector}{#each rule.conditions||[] as condition} · @{condition.type} {condition.query}{/each}</option>
+      {/each}
+    </select></label>
+  {/if}
   {#if block.type==='core/navigation'}
     <details open><summary>Menu styling</summary>
       <label>Navigation position<select aria-label="Navigation position" value={block.props.floating||'none'} onchange={e=>navigationProp('floating',e.currentTarget.value)}><option value="none">Normal</option><option value="sticky">Sticky</option><option value="floating">Floating</option></select></label>
@@ -348,28 +464,34 @@
     </details>
   {/if}
 
-  {#if core && matches('Layout Layout Style Flex Grid Horizontal Gap Vertical Gap Layout Direction Justify Content Align Items Layout Wrapping Align Content Grid Columns Justify Items')}
+  {#if (core||isHero) && matches('Layout Layout Style Flex Grid Horizontal Gap Vertical Gap Layout Direction Justify Content Align Items Layout Wrapping Align Content Grid Columns Justify Items Text Logo Alignment Make Fullscreen')}
     <details class="layout-controls">
       <summary>Layout <span class="modified-dot">•</span></summary>
-      <label>Layout Style<select value={rules[index]?.declarations.display||'flex'} onchange={e=>design('display',e.currentTarget.value)}>
+      {#if isHero}
+        <label>Text &amp; Logo Alignment<select value={heroStyles('.zp-hero-copy')['text-align']||core?.style?.textAlign||'center'} onchange={e=>heroDesign('.zp-hero-copy',{'text-align':e.currentTarget.value,'align-items':e.currentTarget.value==='left'?'flex-start':e.currentTarget.value==='right'?'flex-end':'center'})}>
+          <option value="left">Left</option><option value="center">Center</option><option value="right">Right</option>
+        </select></label>
+        <label class="check-line"><input type="checkbox" checked={rules[index]?.declarations['min-height']==='100svh'} onchange={e=>design('min-height',e.currentTarget.checked?'100svh':'')}/> Make Fullscreen</label>
+      {/if}
+      <label>Layout Style<select value={rules[index]?.declarations.display||'flex'} onchange={e=>designValues({display:e.currentTarget.value,...(e.currentTarget.value==='grid'&&!rules[index]?.declarations['grid-template-columns']?{'grid-template-columns':'repeat(2, minmax(0, 1fr))'}:{})})}>
         <option value="flex">Flex</option><option value="grid">Grid</option>
       </select></label>
       <div class="layout-pair">
-        <label>Horizontal Gap<div class="unit-input"><input type="number" min="0" max="500" value={parseFloat(rules[index]?.declarations.columnGap||rules[index]?.declarations.gap||'30')||0} oninput={e=>design('column-gap',e.currentTarget.value+'px')}/><span>px</span></div></label>
-        <label>Vertical Gap<div class="unit-input"><input type="number" min="0" max="500" value={parseFloat(rules[index]?.declarations.rowGap||rules[index]?.declarations.gap||'30')||0} oninput={e=>design('row-gap',e.currentTarget.value+'px')}/><span>px</span></div></label>
+        <label>Horizontal Gap<div class="unit-input"><input type="number" min="0" max="500" value={parseFloat(rules[index]?.declarations['column-gap']||rules[index]?.declarations.gap||'30')||0} oninput={e=>design('column-gap',e.currentTarget.value+'px')}/><span>px</span></div></label>
+        <label>Vertical Gap<div class="unit-input"><input type="number" min="0" max="500" value={parseFloat(rules[index]?.declarations['row-gap']||rules[index]?.declarations.gap||(isHero?'20':'30'))||0} oninput={e=>design('row-gap',e.currentTarget.value+'px')}/><span>px</span></div></label>
       </div>
       {#if (rules[index]?.declarations.display||'flex')==='flex'}
-        <label>Layout Direction<select value={rules[index]?.declarations['flex-direction']||'row'} onchange={e=>design('flex-direction',e.currentTarget.value)}>
+        <label>Layout Direction<select value={rules[index]?.declarations['flex-direction']||(isHero?'column':'row')} onchange={e=>design('flex-direction',e.currentTarget.value)}>
           <option value="row">Row →</option><option value="column">Column ↓</option><option value="row-reverse">Row reverse ←</option><option value="column-reverse">Column reverse ↑</option>
         </select></label>
         <div class="layout-option"><span>Justify Content</span><div class="option-buttons">
           {#each [{v:'flex-start',t:'Start',g:'align-left'},{v:'center',t:'Center',g:'align-horizontal-center'},{v:'flex-end',t:'End',g:'align-right'},{v:'space-between',t:'Between',g:'align-horizontal-space-between'},{v:'space-around',t:'Around',g:'align-horizontal-space-around'},{v:'space-evenly',t:'Evenly',g:'align-horizontal-distribute-center'}] as o}
-            <button type="button" class:active={(rules[index]?.declarations['justify-content']||'flex-start')===o.v} title={o.t} aria-label={o.t} onclick={()=>design('justify-content',o.v)}>{#if o.v==='flex-start'}⇤{:else if o.v==='center'}↔{:else if o.v==='flex-end'}⇥{:else if o.v==='space-between'}⇤　⇥{:else if o.v==='space-around'}↔{:else}⇆{/if}</button>
+            <button type="button" class:active={(rules[index]?.declarations['justify-content']||(isHero?'center':'flex-start'))===o.v} title={o.t} aria-label={o.t} onclick={()=>design('justify-content',o.v)}>{#if o.v==='flex-start'}⇤{:else if o.v==='center'}↔{:else if o.v==='flex-end'}⇥{:else if o.v==='space-between'}⇤　⇥{:else if o.v==='space-around'}↔{:else}⇆{/if}</button>
           {/each}
         </div></div>
         <div class="layout-option"><span>Align Items</span><div class="option-buttons">
           {#each [{v:'flex-start',t:'Start',s:'⌜'},{v:'center',t:'Center',s:'⊞'},{v:'flex-end',t:'End',s:'⌟'},{v:'stretch',t:'Stretch',s:'↕'}] as o}
-            <button type="button" class:active={(rules[index]?.declarations['align-items']||'stretch')===o.v} title={o.t} aria-label={o.t} onclick={()=>design('align-items',o.v)}>{o.s}</button>
+            <button type="button" class:active={(rules[index]?.declarations['align-items']||(isHero?'center':'stretch'))===o.v} title={o.t} aria-label={o.t} onclick={()=>design('align-items',o.v)}>{o.s}</button>
           {/each}
         </div></div>
         <div class="layout-option"><span>Layout Wrapping</span><div class="option-buttons">
@@ -389,6 +511,7 @@
       {/if}
     </details>
   {/if}
+  {#if isHero}<HeroDesignSettings {matches} {modified} styles={heroStyles} onstyle={heroDesign}/>{@render designFields()}{/if}
   {#if spacingVisible}
     <details class="spacing-controls" bind:open={spacingOpen}>
       <summary>Spacing <span class="modified-dot">•</span></summary>
@@ -455,47 +578,8 @@
   <div class="scope"><strong>{device==='mobile'?'Phone':device==='tablet'?'Tablet':'Desktop'}</strong>
     <label>State<select bind:value={pseudo}>{#each ['default','hover','focus-visible','active'] as s}<option>{s}</option>{/each}</select></label>
   </div>
-  {#each fields as group (group.title)}
-    <details><summary>{group.title}</summary>
-      {#each group.fields as field (field.property)}
-        {@render designField(field)}
-      {/each}
-    </details>
-  {/each}
-  {#if matches('Background Background color Background image Background video Gradient Parallax Background image size Background image position Background image repeat Background image blend') }
-    <details class="background-editor" open={!!term}>
-      <summary>Background <span class="modified-dot">•</span></summary>
-      <div class="background-tabs" role="group" aria-label="Background type">
-        {#each [{id:'color',label:'Color',symbol:'◈'},{id:'gradient',label:'Gradient',symbol:'▧'},{id:'image',label:'Image',symbol:'▣'},{id:'video',label:'Video',symbol:'▶'}] as item}
-          <button type="button" class:active={backgroundTab===item.id} aria-pressed={backgroundTab===item.id} aria-label={item.label} title={item.label} onclick={()=>backgroundTab=item.id}><span>{item.symbol}</span></button>
-        {/each}
-      </div>
-      {#if backgroundTab==='color'}
-        <label>Background Color<div class="unit-input"><input type="color" aria-label="Pick background color" value={/^#[0-9a-f]{6}$/i.test(backgroundColor)?backgroundColor:'#ffffff'} oninput={e=>setBackground('background-color',e.currentTarget.value)}/><input aria-label="Background color value" value={backgroundColor} placeholder="Choose a color" oninput={e=>setBackground('background-color',e.currentTarget.value)}/></div></label>
-      {:else if backgroundTab==='gradient'}
-        <label>Gradient CSS<input value={backgroundGradient.startsWith('linear-gradient')?backgroundGradient:''} placeholder="linear-gradient(90deg, #254563, #edf3f7)" onchange={e=>setBackground('background-image',e.currentTarget.value)}/></label>
-        <p class="hint">Use CSS linear-gradient syntax. A gradient overlays the background color.</p>
-      {:else if backgroundTab==='video'}
-        <label>Background Video URL<input type="url" value={block.appearance?.backgroundVideo || ''} placeholder="https://example.com/video.mp4" onchange={e=>setBackgroundVideo(e.currentTarget.value.trim())}/></label>
-        <p class="hint">Use a direct MP4 or WebM URL. Video plays muted and loops. Applies to all screen sizes.</p>
-        {#if block.appearance?.backgroundVideo}<button type="button" onclick={()=>setBackgroundVideo('')}>Remove Video</button>{/if}
-      {:else if backgroundTab==='image'}
-        <span>Background Image</span>
-        {#if backgroundImage}
-          <div class="background-preview"><img src={backgroundImage} alt="Background preview"/><div><button type="button" onclick={()=>backgroundPicker=true}>Replace Image</button><button type="button" onclick={()=>setBackground('background-image','')}>Remove</button></div></div>
-        {:else}
-          <button type="button" class="background-add" onclick={()=>backgroundPicker=true}><Icon name="plus" size={16}/> Add Background Image</button>
-        {/if}
-        <label class="check-line"><input type="checkbox" checked={backgroundParallax} onchange={e=>setBackground('background-attachment',e.currentTarget.checked?'fixed':'scroll')}/> Use Parallax Effect</label>
-        <label>Background Image Size<select value={backgroundSize} onchange={e=>setBackground('background-size',e.currentTarget.value)}><option value="cover">Cover</option><option value="contain">Contain</option><option value="auto">Actual size</option></select></label>
-        <label>Background Image Position<select value={backgroundPosition} onchange={e=>setBackground('background-position',e.currentTarget.value)}>{#each ['center','top','bottom','left','right','left top','left center','left bottom','right top','right center','right bottom','center top','center bottom'] as option}<option value={option}>{option.replace(/\b\w/g,c=>c.toUpperCase())}</option>{/each}</select></label>
-        <label>Background Image Repeat<select value={backgroundRepeat} onchange={e=>setBackground('background-repeat',e.currentTarget.value)}><option value="no-repeat">No Repeat</option><option value="repeat">Repeat</option><option value="repeat-x">Repeat X (horizontal)</option><option value="repeat-y">Repeat Y (vertical)</option><option value="space">Space</option><option value="round">Round</option></select></label>
-        <label>Background Image Blend<select value={backgroundBlend} onchange={e=>setBackground('background-blend-mode',e.currentTarget.value)}>{#each ['normal','multiply','screen','overlay','darken','lighten','color-dodge','color-burn','hard-light','soft-light','difference','exclusion','hue','saturation','color','luminosity'] as option}<option value={option}>{option.replace(/\b\w/g,c=>c.toUpperCase())}</option>{/each}</select></label>
-      {/if}
-      <button type="button" class="background-reset" onclick={clearBackground}>Reset Background</button>
-    </details>
-  {/if}
-  {#if backgroundPicker}<MediaPicker libraryOnly onclose={()=>backgroundPicker=false} onselect={url=>{backgroundPicker=false;setBackground('background-image','',url);}}/>{/if}
+  {#if isHero}<HeroDesignSettings effects {matches} {modified} styles={heroStyles} onstyle={heroDesign}/>{:else}{@render designFields()}{/if}
+  {#if !isHero}{@render backgroundSettings()}{/if}
   {#if core && groups.length}<details><summary>Theme presets (all devices)</summary>
     {#each groups as group}{#each group.keys as key}
         {#if key==='width'}
@@ -536,6 +620,13 @@
     </details>
   {/if}
 {:else if tab==='Advanced'}
+  {#if matches('Custom CSS')}
+    <details><summary>Custom CSS</summary>
+      <label>Block CSS<textarea rows="10" bind:value={customCss} spellcheck="false"/></label>
+      <p class="hint">CSS is scoped to this block. Use .zp-node for its wrapper and classes for its content.</p>
+      <button type="button" disabled={cssBusy} onclick={()=>void applyCss()}>{cssBusy?'Applying CSS…':'Apply CSS'}</button>
+    </details>
+  {/if}
   {@const classes=core && matches('CSS classes') && (!modified||core.className)}
   {#if matches('Visibility Disable On Horizontal overflow Vertical overflow')}
     <details><summary>Visibility</summary>
@@ -581,6 +672,13 @@
   <BuilderDesignField {field} value={rules[index]?.declarations[field.property]||''} inherited={computed[field.property]} media={field.image?rules[index]?.backgroundMedia:undefined}
     onchange={(v,media)=>design(field.property,v,media)}/>
 {/snippet}
+{#snippet designFields()}
+  {#each fields as group (group.title)}
+    <details><summary>{group.title}</summary>
+      {#each group.fields as field (field.property)}{@render designField(field)}{/each}
+    </details>
+  {/each}
+{/snippet}
 <style>
   .settings-tabs,.search-row,details{margin-inline:-16px;border-bottom:1px solid var(--border)}
   .settings-tabs{display:flex;align-items:stretch;padding:0 7px;min-height:40px}
@@ -601,14 +699,14 @@
   details[open]>summary{color:var(--accent)}details[open]>summary::before{transform:rotate(90deg)}
   label{display:grid;gap:5px;margin:8px 0;font-size:12px}input,select{width:100%;min-width:0}
   .scope,.scope label{display:flex;align-items:center;gap:8px}.scope{justify-content:space-between;font-size:12px}
-  .background-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--border);margin:4px 0 14px}
-  .background-tabs button{display:grid;place-items:center;min-height:36px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--muted);font-size:19px}
+  .background-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-bottom:1px solid var(--border);margin:4px 0 10px}
+  .background-tabs button{display:grid;place-items:center;min-width:0;min-height:36px;height:36px;padding:4px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--muted);line-height:1}
   .background-tabs button.active{border-bottom-color:var(--accent);color:var(--accent)}
   .background-add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:125px;border:1px solid var(--border);border-radius:4px;background:var(--field);color:var(--ink)}
   .background-preview{display:grid;gap:8px}.background-preview img{width:100%;height:140px;object-fit:cover;border:1px solid var(--border);border-radius:4px}
   .background-preview>div{display:flex;gap:8px}.background-preview button,.background-reset{padding:6px 9px;color:var(--accent)}
   .background-reset{margin-top:10px;border:1px solid var(--border);border-radius:4px}
-  .check-line{display:flex;align-items:center;gap:8px}.check-line input{width:auto}
+  .check-line{display:flex;flex-direction:row;align-items:center;gap:8px}.check-line input{width:auto}
   .animation-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 14px}
   .animation-grid button{display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;min-height:58px;padding:6px 3px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:11px}
   .animation-grid button span{font-size:19px;line-height:1.2}

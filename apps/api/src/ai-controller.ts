@@ -19,10 +19,19 @@ import {
 } from './ai-service';
 import { getProvider, generatePage } from './ai';
 import { success, input, ThemeErrors } from './theme-controller';
+import { z } from 'zod';
+import { compileMarkup } from './ai-markup';
 @Controller('api/v1/ai')
 @UseGuards(AuthGuard)
 @UseFilters(ThemeErrors)
 export class AIController {
+  @Post('compile/css')
+  async css(@Body() raw:unknown, @Req() req:Request) {
+    requireRole(req.user, 'administrator', 'designer', 'editor', 'author');
+    const { css } = input(z.object({css:z.string().max(50000)}).strict(),raw);
+    const compiled = await compileMarkup({language:'html',sourceCode:'<div></div>',css});
+    return success({scope:compiled.scope,rules:compiled.rules,keyframes:compiled.keyframes});
+  }
   @Get('theme-context') context(@Req() req: Request) {
     requireRole(req.user, 'administrator', 'designer', 'editor', 'author');
     return success(aiThemeContext());

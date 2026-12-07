@@ -816,6 +816,7 @@
           "additionalProperties": false
         },
         "appearance": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
           "type": "object",
           "properties": {
             "scope": {
@@ -1065,6 +1066,11 @@
               },
               "additionalProperties": false
             },
+            "backgroundVideo": {
+              "type": "string",
+              "maxLength": 2048,
+              "pattern": "^(?:$|#[a-zA-Z][a-zA-Z0-9_.:-]{0,159}|[hH][tT][tT][pP][sS]?:\\/\\/[^\\s\\\\<>\"']+|\\/(?!\\/)[^\\s\\\\<>\"']*|asset:assets\\/(?:images|fonts)\\/[a-zA-Z0-9_-]+\\.(?:webp|png|jpe?g|avif|woff2))$"
+            },
             "rules": {
               "maxItems": 200,
               "type": "array",
@@ -1118,6 +1124,182 @@
                     "type": "string",
                     "maxLength": 200,
                     "pattern": "^\\/uploads\\/[\\w-]+\\.(?:webp|png|jpe?g|gif|avif|svg)$"
+                  },
+                  "backgroundMask": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "shape": {
+                            "type": "string",
+                            "enum": [
+                              "blob",
+                              "wave",
+                              "arc",
+                              "diagonal",
+                              "chevron",
+                              "steps",
+                              "circle",
+                              "oval",
+                              "triangle",
+                              "hexagon",
+                              "stripes",
+                              "corner"
+                            ]
+                          },
+                          "color": {
+                            "type": "string",
+                            "pattern": "^#[\\da-f]{6}(?:[\\da-f]{2})?$"
+                          },
+                          "opacity": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "flipX": {
+                            "type": "boolean"
+                          },
+                          "flipY": {
+                            "type": "boolean"
+                          },
+                          "rotate": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 270,
+                            "multipleOf": 90
+                          },
+                          "invert": {
+                            "type": "boolean"
+                          },
+                          "aspect": {
+                            "type": "string",
+                            "enum": [
+                              "landscape",
+                              "square",
+                              "portrait"
+                            ]
+                          },
+                          "size": {
+                            "type": "string",
+                            "enum": [
+                              "stretch",
+                              "cover",
+                              "contain"
+                            ]
+                          },
+                          "blend": {
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "multiply",
+                              "screen",
+                              "overlay",
+                              "darken",
+                              "lighten",
+                              "difference",
+                              "exclusion",
+                              "hue",
+                              "saturation",
+                              "color",
+                              "luminosity"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "shape",
+                          "color",
+                          "opacity",
+                          "flipX",
+                          "flipY",
+                          "rotate",
+                          "invert",
+                          "aspect",
+                          "size",
+                          "blend"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "gradient": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "linear",
+                          "radial",
+                          "conic"
+                        ]
+                      },
+                      "angle": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 360
+                      },
+                      "position": {
+                        "type": "string",
+                        "enum": [
+                          "center",
+                          "top",
+                          "bottom",
+                          "left",
+                          "right",
+                          "left top",
+                          "right top",
+                          "left bottom",
+                          "right bottom"
+                        ]
+                      },
+                      "repeat": {
+                        "type": "boolean"
+                      },
+                      "length": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 200
+                      },
+                      "aboveImage": {
+                        "type": "boolean"
+                      },
+                      "stops": {
+                        "minItems": 2,
+                        "maxItems": 12,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "color": {
+                              "type": "string",
+                              "pattern": "^#[\\da-f]{6}(?:[\\da-f]{2})?$"
+                            },
+                            "position": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 100
+                            }
+                          },
+                          "required": [
+                            "color",
+                            "position"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "angle",
+                      "position",
+                      "repeat",
+                      "length",
+                      "aboveImage",
+                      "stops"
+                    ],
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -1173,11 +1355,6 @@
                 ],
                 "additionalProperties": false
               }
-            },
-            "backgroundVideo": {
-              "type": "string",
-              "maxLength": 2048,
-              "pattern": "^(?:$|#[a-zA-Z][a-zA-Z0-9_.:-]{0,159}|[hH][tT][tT][pP][sS]?:\\/\\/[^\\s\\\\<>\"']+|\\/(?!\\/)[^\\s\\\\<>\"']*|asset:assets\\/(?:images|fonts)\\/[a-zA-Z0-9_-]+\\.(?:webp|png|jpe?g|avif|woff2))$"
             }
           },
           "required": [

@@ -14,6 +14,7 @@
   import CustomFieldValues from './CustomFieldValues.svelte';
   import PublicNavigation from './PublicNavigation.svelte';
   import BackgroundVideo from './BackgroundVideo.svelte';
+  import HeroRenderer from './HeroRenderer.svelte';
   import { queryContent, routePageSize } from './theme-routing';
   import { localizeBlockProps, themeText } from './theme';
   import { renderMarkup, renderBlockCss } from './markup';
@@ -524,7 +525,11 @@
               </div>
             </details>
           </figure>
-        {:else if block.type === 'core/hero' || block.type === 'core/cta'}<section
+        {:else if block.type === 'core/hero'}
+          <HeroRenderer props={p} blockId={key+'-'+block.id} {context} width={block.style?.width} alignment={block.style?.textAlign}>
+            {@render renderNodes(block.children||[],level+1,key)}
+          </HeroRenderer>
+        {:else if block.type === 'core/cta'}<section
             class="zp-hero-section"
           >
             <svelte:element this={context?.item ? 'h2' : 'h1'}>{p.title}</svelte:element>

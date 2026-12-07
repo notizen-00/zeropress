@@ -37,7 +37,9 @@
   const id=$props.id();
   const displayed=$derived(value || inherited);
   const slider=$derived(field.range);
-  const numeric=$derived(displayed.match(/^(-?[\d.]+)(px|%|rem|em)?$/));
+  const numeric=$derived(displayed.match(/^(-?[\d.]+)(px|%|rem|em|vw|vh|svh|dvh)?$/));
+  const dimension=$derived(['width','max-width','height','min-height'].includes(field.property));
+  const unit=$derived(dimension?(numeric?.[2]||'px'):(slider?.[3]||''));
   const gradient=$derived(value.match(/^linear-gradient\((\d+)deg, (#[\da-f]{6}), (#[\da-f]{6})\)$/i));
   const imageMode=$derived.by(()=>{
     if(media)return 'image';
@@ -83,11 +85,14 @@
     <div class="controls">
       {#if field.color}<input type="color" aria-label={'Pick '+field.label.toLowerCase()} value={colorHex(displayed)} oninput={e=>onchange(e.currentTarget.value)}/>{/if}
       <input {id} type="text" {value} placeholder={inherited || 'Inherit'} spellcheck="false"
-        onchange={e=>{const raw=e.currentTarget.value.trim();onchange(slider && /^-?(?:\d+|\d*\.\d+)$/.test(raw)?raw+slider[3]:raw);}}/>
+        onchange={e=>{const raw=e.currentTarget.value.trim();onchange(slider && /^-?(?:\d+|\d*\.\d+)$/.test(raw)?raw+unit:raw);}}/>
+      {#if dimension}<select class="unit" aria-label={field.label+' unit'} value={unit} onchange={e=>onchange((numeric?.[1]||'100')+e.currentTarget.value)}>
+        {#each ['px','%','vw','vh','rem','em','svh','dvh'] as sizeUnit}<option>{sizeUnit}</option>{/each}
+      </select>{/if}
     </div>
     {#if slider}
-      <input type="range" aria-label={field.label+' slider'+(slider[3]?' ('+slider[3]+')':'')} min={slider[0]} max={slider[1]} step={slider[2]}
-        value={numeric && (numeric[2]||'')===slider[3]?Number(numeric[1]):Math.max(0,slider[0])} oninput={e=>onchange(e.currentTarget.value+slider[3])}/>
+      <input type="range" aria-label={field.label+' slider'+(unit?' ('+unit+')':'')} min={slider[0]} max={dimension&&unit!=='px'?100:slider[1]} step={slider[2]}
+        value={numeric && (numeric[2]||'')===unit?Number(numeric[1]):Math.max(0,slider[0])} oninput={e=>onchange(e.currentTarget.value+unit)}/>
     {/if}
   {/if}
 </div>
@@ -98,6 +103,7 @@
   .heading{justify-content:space-between;min-height:24px}.heading label{font-weight:600}
   button{font:inherit;cursor:pointer;color:var(--accent);background:transparent;border:0;padding:4px}
   input,select{width:100%;min-width:0}input[type=color]{width:42px;height:32px;padding:2px;flex:none;cursor:pointer}
+  select.unit{width:64px;flex:none}
   input[type=range]{min-height:24px;padding:0;accent-color:var(--accent);cursor:pointer}
   .stops label{display:grid;gap:4px;flex:1}.stops input{width:100%}.media img{width:50px;height:32px;object-fit:cover}
 </style>

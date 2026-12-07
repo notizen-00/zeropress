@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { advancedCss,type Advanced } from './builder-advanced';
+import {maskCss,type BackgroundMask,type BackgroundGradient} from './background';
 export const markupTags = [
   'div',
   'section',
@@ -506,7 +507,7 @@ type ScopedStyles = {
   backgroundVideo?: string;
   advanced?: Advanced;
   scope: string;
-  rules: (z.infer<typeof markupRulesSchema>[number] & { backgroundMedia?: string })[];
+  rules: (z.infer<typeof markupRulesSchema>[number] & { backgroundMedia?: string; backgroundMask?:BackgroundMask|null; gradient?:BackgroundGradient })[];
   keyframes?: z.infer<typeof markupKeyframesSchema>;
 };
 export function renderBlockCss(appearance: ScopedStyles) {
@@ -548,9 +549,15 @@ export function renderMarkupCss(props: ScopedStyles, wrapper = '') {
             : [root];
         })
         .join(',');
+      const values={...rule.declarations};
+      if(rule.backgroundMedia) {
+        const image=`url("${rule.backgroundMedia}")`,gradient=values['background-image'];
+        values['background-image']=gradient&&gradient!=='none'?(rule.gradient?.aboveImage===false?image+', '+gradient:gradient+', '+image):image;
+        values['background-size']||='cover';values['background-position']||='center';
+      }
       return (rule.conditions || []).reduceRight(
         (css, condition) => `@${condition.type} ${condition.query}{${css}}`,
-        `${selectors}{${rule.backgroundMedia ? `background-image:url("${rule.backgroundMedia}")!important;background-size:cover!important;background-position:center!important;` : ''}${declarations(rule.declarations)}}`,
+        `${selectors}{${declarations(values)}}${rule.backgroundMask!==undefined?maskCss(selectors,rule.backgroundMask):''}`,
       );
     })
     .join('');

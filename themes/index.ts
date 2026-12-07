@@ -3,6 +3,7 @@ import { builtinThemes as baseThemes } from '../packages/shared/src/builtin-them
 import { localThemes } from './local/catalog';
 import { configureStudyCenter } from './local/study-center/defaults';
 import { configureFaculty } from './local/fkg-unej/defaults';
+import { configureMaterialYou } from './local/material-you/defaults';
 
 export const builtinThemes: ThemeBundle[] = [];
 const baseTheme = baseThemes[0];
@@ -13,6 +14,7 @@ for (const metadata of localThemes) {
   bundle.manifest = { ...bundle.manifest, ...metadata };
   if (metadata.id === 'study-center') configureStudyCenter(bundle);
   if (metadata.id === 'fkg-unej') configureFaculty(bundle);
+  if (metadata.id === 'material-you') configureMaterialYou(bundle);
   if (metadata.id === 'atlas') {
     const front = bundle.templates['front-page'].blocks;
     const main = front.find(block => block.id === 'intro')!;

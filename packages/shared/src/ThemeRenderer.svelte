@@ -36,7 +36,7 @@
   function needsScripts(
     nodes: any[],
     seen = new Set<string>(),
-    types = ['core/data-filter', 'core/search', 'core/tabs'],
+    types = ['core/data-filter', 'core/search', 'core/tabs', 'core/carousel'],
     item = context.item,
   ): boolean {
     return nodes.some((block) => {
@@ -143,6 +143,34 @@
 {/if}
 
 <style>
+  @media (max-width: 767px) {
+    :global(html .zp-site .zp-node .zp-posts),
+    :global(html .zp-site .zp-node .zp-data-grid),
+    :global(html .zp-site .zp-node .zp-gallery),
+    :global(html .zp-site .zp-node .grid),
+    :global(html .zp-site .zp-node .columns),
+    :global(html .zp-site .zp-node .zp-statistics),
+    :global(html .zp-site .zp-blocks .zp-grid),
+    :global(html .zp-site .zp-blocks .zp-stats) {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+    :global(html .zp-site .zp-node .row:not(.header *):not(nav *)) {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+    }
+    :global(html .zp-site .zp-node .row:not(.header *):not(nav *) > .zp-node) {
+      flex: 0 0 auto !important;
+      width: 100% !important;
+    }
+    :global(html .zp-site .zp-node .grid > *),
+    :global(html .zp-site .zp-node .columns > *) {
+      grid-column: auto !important;
+      grid-row: auto !important;
+      min-width: 0;
+    }
+  }
   .zp-site .zp-skip {
     position: absolute;
     top: -100px;
@@ -447,15 +475,6 @@
     grid-template-columns: repeat(var(--zp-columns), minmax(0, 1fr));
     gap: var(--zp-spacing-md);
   }
-  .zp-site :global(.zp-carousel) {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-  }
-  .zp-site :global(.zp-carousel a) {
-    flex: 0 0 80%;
-    scroll-snap-align: start;
-  }
   .zp-site :global(.zp-carousel img) {
     width: 100%;
     object-fit: cover;
@@ -499,7 +518,7 @@
     border: 0;
     border-top: 1px solid var(--zp-color-border);
   }
-  .zp-site :global(.zp-hero-section) {
+  .zp-site :global(.zp-hero-section:not(.zp-dynamic-hero)) {
     max-width: var(--zp-wide-width);
     margin: auto;
     padding: var(--zp-spacing-xl) var(--zp-spacing-lg);

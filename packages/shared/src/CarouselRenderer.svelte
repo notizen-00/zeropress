@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { CoreBlock } from './theme';
+  import { initializeCarousel } from './carousel';
 
   let {
     block,
@@ -14,7 +15,7 @@
     renderSlide: Snippet<[CoreBlock, number, string]>;
   } = $props();
 
-  const legacySlides = $derived((block.props.images || []).map((image: {src: string; alt: string}, index: number) => ({
+  const legacySlides = $derived((block.props.images || []).filter((image: {src: string}) => image.src).map((image: {src: string; alt: string}, index: number) => ({
     id: `${block.id}-legacy-${index}`,
     type: 'core/image' as const,
     version: 1 as const,
@@ -33,45 +34,16 @@
       : 'auto',
     effect: block.props.effect === 'fade' ? 'fade' : 'slide',
   });
-
-  let current = $state(0);
-  let paused = $state(false);
-  let pointerStart = 0;
-
-  function goTo(index: number) {
-    if (!slides.length) return;
-    current = settings.loop
-      ? (index + slides.length) % slides.length
-      : Math.max(0, Math.min(slides.length - 1, index));
-  }
-  function previous() { goTo(current - 1); }
-  function next() { goTo(current + 1); }
-
+  let element = $state<HTMLElement>();
   $effect(() => {
-    const count = slides.length;
-    if (current >= count) current = Math.max(0, count - 1);
-    if (!settings.autoplay || paused || count < 2) return;
-    const timer = setInterval(next, settings.interval);
-    return () => clearInterval(timer);
+    slides; settings;
+    if (element) return initializeCarousel(element);
   });
-
-  function keydown(event: KeyboardEvent) {
-    if (event.key === 'ArrowLeft') { event.preventDefault(); previous(); }
-    if (event.key === 'ArrowRight') { event.preventDefault(); next(); }
-  }
-  function pointerDown(event: PointerEvent) {
-    if (event.pointerType === 'mouse') return;
-    pointerStart = event.clientX;
-  }
-  function pointerUp(event: PointerEvent) {
-    const delta = event.clientX - pointerStart;
-    if (Math.abs(delta) > 45) delta < 0 ? next() : previous();
-    pointerStart = 0;
-  }
 </script>
 
 {#if slides.length}
   <section
+    bind:this={element}
     class="zp-carousel"
     class:fade={settings.effect === 'fade'}
     class:has-indicators={settings.showIndicators}
@@ -79,28 +51,22 @@
     class:height-medium={settings.height === 'medium'}
     class:height-large={settings.height === 'large'}
     class:height-full={settings.height === 'full'}
+    data-zp-carousel={JSON.stringify(settings)}
+    role="region"
     aria-roledescription="carousel"
     aria-label="Content carousel"
     tabindex="0"
-    onkeydown={keydown}
-    onmouseenter={() => { if (settings.pauseOnHover) paused = true; }}
-    onmouseleave={() => { paused = false; }}
-    onfocusin={() => { if (settings.pauseOnHover) paused = true; }}
-    onfocusout={() => { paused = false; }}
-    onpointerdown={pointerDown}
-    onpointerup={pointerUp}
-    onpointercancel={() => { pointerStart = 0; }}
   >
     <div
       class="zp-carousel-track"
-      style={settings.effect === 'slide' ? `transform:translateX(-${current * 100}%)` : undefined}
+      style={settings.effect === 'slide' ? 'transform:translateX(0%)' : undefined}
     >
       {#each slides as slide, index (slide.id)}
         <div
           class="zp-carousel-slide"
-          class:active={index === current}
-          aria-hidden={index !== current}
-          inert={index !== current}
+          class:active={index === 0}
+          aria-hidden={index !== 0}
+          inert={index !== 0}
           aria-roledescription="slide"
           aria-label={`${index + 1} of ${slides.length}`}
         >
@@ -110,8 +76,8 @@
     </div>
 
     {#if settings.showArrows && slides.length > 1}
-      <button class="arrow previous" type="button" aria-label="Previous slide" onclick={previous} disabled={!settings.loop && current === 0}>‹</button>
-      <button class="arrow next" type="button" aria-label="Next slide" onclick={next} disabled={!settings.loop && current === slides.length - 1}>›</button>
+      <button class="arrow previous" type="button" aria-label="Previous slide" data-zp-carousel-control="previous" disabled={!settings.loop}>‹</button>
+      <button class="arrow next" type="button" aria-label="Next slide" data-zp-carousel-control="next">›</button>
     {/if}
 
     {#if settings.showIndicators && slides.length > 1}
@@ -119,14 +85,18 @@
         {#each slides as slide, index (slide.id)}
           <button
             type="button"
-            class:active={index === current}
+            class:active={index === 0}
             aria-label={`Go to slide ${index + 1}`}
-            aria-current={index === current ? 'true' : undefined}
-            onclick={() => goTo(index)}
+            aria-current={index === 0 ? 'true' : undefined}
+            data-zp-carousel-control={index}
           ></button>
         {/each}
       </div>
     {/if}
+    {#if settings.autoplay && slides.length > 1}
+      <button class="autoplay-toggle" type="button" data-zp-carousel-control="toggle">Pause slideshow</button>
+    {/if}
+    <span class="slide-status" aria-live="polite" aria-atomic="true" data-zp-carousel-status>1 of {slides.length}</span>
   </section>
 {:else}
   <div class="zp-carousel-empty" role="note">
@@ -152,7 +122,10 @@
   .zp-carousel .indicators{position:absolute;z-index:2;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:9px;padding:8px 12px;border-radius:30px;background:#10182055}
   .zp-carousel .indicators button{width:9px;height:9px;padding:0;border:0;border-radius:50%;background:#ffffffa0;cursor:pointer;transition:width .2s,background .2s}
   .zp-carousel .indicators button.active{width:24px;border-radius:8px;background:white}
+  .autoplay-toggle{position:absolute;z-index:2;top:12px;right:12px;padding:8px 12px;border:1px solid #fff8;border-radius:6px;background:#101820e6;color:white;font:600 12px/1.4 sans-serif;cursor:pointer}
+  .slide-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .zp-carousel-empty{display:grid;gap:5px;padding:20px;border:1px dashed var(--zp-color-border,#9ca3af);border-radius:8px;color:inherit}
   .zp-carousel-empty span{font-size:.9em;opacity:.7}
   @media(prefers-reduced-motion:reduce){.zp-carousel-track,.zp-carousel.fade .zp-carousel-slide,.zp-carousel .indicators button{transition:none}}
+  :global(html[data-zpb-editing]) .zp-carousel-track,:global(html[data-zpb-editing]) .zp-carousel-slide{transition:none}
 </style>

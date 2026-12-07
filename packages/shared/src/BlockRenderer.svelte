@@ -4,18 +4,21 @@
   import CoreBlocks from './CoreBlocks.svelte';
   import { renderBlockCss } from './markup';
   import BackgroundVideo from './BackgroundVideo.svelte';
+  import HeroRenderer from './HeroRenderer.svelte';
   let {
     blocks,
     datasets = [],
     context,
     depth = 0,
     scope,
+    embedded = false,
   }: {
     blocks: Block[];
     datasets?: Dataset[];
     context?: ThemeRenderContext;
     depth?: number;
     scope?: string;
+    embedded?: boolean;
   } = $props();
   const text = (value: unknown) =>
     value == null ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value);
@@ -71,7 +74,7 @@
   {/if}
 {/snippet}
 
-<div class="zp-blocks">
+<div class="zp-blocks" class:embedded>
   {#each blocks as block (block.id)}
     {@const p = block.props as any}
     {@const dataset = datasets.find((d) => d.id === block.binding?.datasetId)}
@@ -84,16 +87,8 @@
       />
     {:else}
     {#snippet classic()}
-    {#if block.type === 'RichText'}{@render rich(p.doc,block.id)}
-    {:else if block.type === 'Hero'}<section class="zp-hero" data-zp-block={block.id}>
-        <svelte:element this={context?.item ? 'h2' : 'h1'}>{p.title}</svelte:element>
-        {#if p.description}<p>{p.description}</p>{/if}{#if p.label && p.url}<a
-            class="zp-button"
-            href={safe(p.url)}
-          >
-            {p.label}
-          </a>{/if}
-      </section>
+    {#if block.type === 'RichText'}{@render rich(p.doc,embedded?undefined:block.id)}
+    {:else if block.type === 'Hero'}<HeroRenderer props={p} blockId={block.id} {context} legacy/>
     {:else if block.type === 'Heading'}<svelte:element this={`h${p.level || 2}`} data-zp-block={block.id}>
         {p.text}
       </svelte:element>
@@ -172,6 +167,8 @@
     overflow-wrap: anywhere;
     color: inherit;
   }
+  .zp-blocks.embedded { line-height: inherit; }
+  .zp-blocks.embedded :global(:where(p, li, blockquote)) { font: inherit; color: inherit; letter-spacing: inherit; text-align: inherit; }
   .zp-blocks :global(h1),
   .zp-blocks :global(h2),
   .zp-blocks :global(h3) {
