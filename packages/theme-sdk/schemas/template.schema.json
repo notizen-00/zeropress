@@ -1173,6 +1173,11 @@
                 ],
                 "additionalProperties": false
               }
+            },
+            "backgroundVideo": {
+              "type": "string",
+              "maxLength": 2048,
+              "pattern": "^(?:$|#[a-zA-Z][a-zA-Z0-9_.:-]{0,159}|[hH][tT][tT][pP][sS]?:\\/\\/[^\\s\\\\<>\"']+|\\/(?!\\/)[^\\s\\\\<>\"']*|asset:assets\\/(?:images|fonts)\\/[a-zA-Z0-9_-]+\\.(?:webp|png|jpe?g|avif|woff2))$"
             }
           },
           "required": [

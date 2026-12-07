@@ -2,6 +2,7 @@ import type { ThemeBundle } from '../packages/theme-sdk/src/contracts';
 import { builtinThemes as baseThemes } from '../packages/shared/src/builtin-themes';
 import { localThemes } from './local/catalog';
 import { configureStudyCenter } from './local/study-center/defaults';
+import { configureFaculty } from './local/fkg-unej/defaults';
 
 export const builtinThemes: ThemeBundle[] = [];
 const baseTheme = baseThemes[0];
@@ -11,6 +12,7 @@ for (const metadata of localThemes) {
   const bundle = structuredClone(baseTheme);
   bundle.manifest = { ...bundle.manifest, ...metadata };
   if (metadata.id === 'study-center') configureStudyCenter(bundle);
+  if (metadata.id === 'fkg-unej') configureFaculty(bundle);
   if (metadata.id === 'atlas') {
     const front = bundle.templates['front-page'].blocks;
     const main = front.find(block => block.id === 'intro')!;
@@ -24,6 +26,7 @@ for (const metadata of localThemes) {
     });
     for (const id of ['page', 'single', 'singular']) {
       const template = bundle.templates[id];
+      template.blocks = structuredClone(template.blocks);
       const article = template.blocks.find(block => block.id === 'article');
       if (!article?.children) continue;
       article.children = article.children.filter(block => block.type !== 'core/post-title');

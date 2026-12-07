@@ -503,13 +503,16 @@ export function renderMarkup(input: unknown, rows: Record<string, unknown>[] = [
 }
 
 type ScopedStyles = {
+  backgroundVideo?: string;
   advanced?: Advanced;
   scope: string;
   rules: (z.infer<typeof markupRulesSchema>[number] & { backgroundMedia?: string })[];
   keyframes?: z.infer<typeof markupKeyframesSchema>;
 };
 export function renderBlockCss(appearance: ScopedStyles) {
-  return renderMarkupCss(appearance, '.zp-node') + (appearance.advanced ? advancedCss('.zp-node.'+appearance.scope,appearance.advanced) : '');
+  return renderMarkupCss(appearance, '.zp-node') +
+    (appearance.backgroundVideo ? '.zp-node.'+appearance.scope+'{position:relative;isolation:isolate}.zp-node.'+appearance.scope+' > :not(style):not(.zp-background-video){background-color:transparent!important;background-image:none!important}' : '') +
+    (appearance.advanced ? advancedCss('.zp-node.'+appearance.scope,appearance.advanced) : '');
 }
 export function renderMarkupCss(props: ScopedStyles, wrapper = '') {
   const names = new Map(

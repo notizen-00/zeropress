@@ -87,7 +87,7 @@
     }else if(!rule.backgroundMedia && !Object.keys(rule.declarations).length)next.splice(index,1);
     const appearance={...block.appearance,scope:block.appearance?.scope || 'zp-custom-'+crypto.randomUUID().replaceAll('-','').slice(0,16),rules:next};
     if(!blockAppearanceSchema.safeParse(appearance).success){error='This style cannot be saved. Use a supported CSS value or an image from the media library.';return;}
-    onpatch({...block,appearance: appearance.advanced || next.length || appearance.keyframes?.length ? appearance : undefined},[device,pseudo,Object.keys(values).join(',')].join(':'));
+    onpatch({...block,appearance: appearance.backgroundVideo || appearance.advanced || next.length || appearance.keyframes?.length ? appearance : undefined},[device,pseudo,Object.keys(values).join(',')].join(':'));
   }
   const borderDeclarations=$derived(rules[index]?.declarations||{});
   const spacingDeclarations=$derived(rules[index]?.declarations||{});
@@ -169,7 +169,7 @@
     const appearance={...block.appearance,scope:block.appearance?.scope||'zp-custom-'+crypto.randomUUID().replaceAll('-','').slice(0,16),rules:next,keyframes:keyframes.length?keyframes:undefined};
     if(!blockAppearanceSchema.safeParse(appearance).success){error='Animation settings could not be saved.';return;}
     error='';
-    onpatch({...block,appearance:appearance.advanced||next.length||keyframes.length?appearance:undefined},'animation:'+effect);
+    onpatch({...block,appearance:appearance.backgroundVideo||appearance.advanced||next.length||keyframes.length?appearance:undefined},'animation:'+effect);
   }
   const backgroundIndex=$derived(rules.findLastIndex(r=>(r.selector===selector || (pseudo==='default' && r.selector==='')) && (query?r.conditions?.length===1 && r.conditions[0].type==='media' && r.conditions[0].query===query:!r.conditions?.length)));
   const backgroundRule=$derived(backgroundIndex<0?undefined:rules[backgroundIndex]);
@@ -196,7 +196,7 @@
     }else if(!rule.backgroundMedia&&!Object.keys(rule.declarations).length)next.splice(backgroundIndex,1);
     const appearance={...block.appearance,scope:block.appearance?.scope||'zp-custom-'+crypto.randomUUID().replaceAll('-','').slice(0,16),rules:next};
     if(!blockAppearanceSchema.safeParse(appearance).success){error='Background settings could not be saved.';return;}
-    onpatch({...block,appearance:appearance.advanced||next.length||appearance.keyframes?.length?appearance:undefined},'background:'+property);
+    onpatch({...block,appearance:appearance.backgroundVideo||appearance.advanced||next.length||appearance.keyframes?.length?appearance:undefined},'background:'+property);
   }
   function clearBackground(){
     const next=structuredClone($state.snapshot(rules));
@@ -206,10 +206,17 @@
       for(const key of Object.keys(rule.declarations))if(key.startsWith('background'))delete rule.declarations[key];
       if(!Object.keys(rule.declarations).length)next.splice(backgroundIndex,1);
     }
-    const appearance={...block.appearance,scope:block.appearance?.scope||'zp-custom-'+crypto.randomUUID().replaceAll('-','').slice(0,16),rules:next};
-    onpatch({...block,appearance:appearance.advanced||next.length||appearance.keyframes?.length?appearance:undefined},'background:reset');
+    const appearance={...block.appearance,backgroundVideo:undefined,scope:block.appearance?.scope||'zp-custom-'+crypto.randomUUID().replaceAll('-','').slice(0,16),rules:next};
+    onpatch({...block,appearance:appearance.backgroundVideo||appearance.advanced||next.length||appearance.keyframes?.length?appearance:undefined},'background:reset');
   }
   type Advanced = NonNullable<NonNullable<Block['appearance']>['advanced']>;
+  function setBackgroundVideo(value:string){
+    const appearance={...block.appearance,scope:block.appearance?.scope||'zp-custom-'+crypto.randomUUID().replaceAll('-','').slice(0,16),rules,backgroundVideo:value||undefined};
+    const result=blockAppearanceSchema.safeParse(appearance);
+    if(!result.success){error='Enter a direct MP4 or WebM URL using HTTPS or a local path.';return;}
+    error='';
+    onpatch({...block,appearance:result.data},'background:video');
+  }
   const advanced=$derived(block.appearance?.advanced || {} as Advanced);
   function setAdvanced(key:keyof Advanced,value:unknown){
     const settings={...advanced,[key]:value};
@@ -455,11 +462,11 @@
       {/each}
     </details>
   {/each}
-  {#if matches('Background Background color Background image Gradient Parallax Background image size Background image position Background image repeat Background image blend') }
+  {#if matches('Background Background color Background image Background video Gradient Parallax Background image size Background image position Background image repeat Background image blend') }
     <details class="background-editor" open={!!term}>
       <summary>Background <span class="modified-dot">•</span></summary>
       <div class="background-tabs" role="group" aria-label="Background type">
-        {#each [{id:'color',label:'Color',symbol:'◈'},{id:'gradient',label:'Gradient',symbol:'▧'},{id:'image',label:'Image',symbol:'▣'}] as item}
+        {#each [{id:'color',label:'Color',symbol:'◈'},{id:'gradient',label:'Gradient',symbol:'▧'},{id:'image',label:'Image',symbol:'▣'},{id:'video',label:'Video',symbol:'▶'}] as item}
           <button type="button" class:active={backgroundTab===item.id} aria-pressed={backgroundTab===item.id} aria-label={item.label} title={item.label} onclick={()=>backgroundTab=item.id}><span>{item.symbol}</span></button>
         {/each}
       </div>
@@ -468,6 +475,10 @@
       {:else if backgroundTab==='gradient'}
         <label>Gradient CSS<input value={backgroundGradient.startsWith('linear-gradient')?backgroundGradient:''} placeholder="linear-gradient(90deg, #254563, #edf3f7)" onchange={e=>setBackground('background-image',e.currentTarget.value)}/></label>
         <p class="hint">Use CSS linear-gradient syntax. A gradient overlays the background color.</p>
+      {:else if backgroundTab==='video'}
+        <label>Background Video URL<input type="url" value={block.appearance?.backgroundVideo || ''} placeholder="https://example.com/video.mp4" onchange={e=>setBackgroundVideo(e.currentTarget.value.trim())}/></label>
+        <p class="hint">Use a direct MP4 or WebM URL. Video plays muted and loops. Applies to all screen sizes.</p>
+        {#if block.appearance?.backgroundVideo}<button type="button" onclick={()=>setBackgroundVideo('')}>Remove Video</button>{/if}
       {:else if backgroundTab==='image'}
         <span>Background Image</span>
         {#if backgroundImage}

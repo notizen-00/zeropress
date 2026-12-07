@@ -76,7 +76,7 @@
       if(!appearance)continue;
       // The preview ticket needs the media references. Ordinary design edits stay in the live stylesheet.
       const rules=appearance.rules.filter(rule=>rule.backgroundMedia).map(rule=>({...rule,declarations:{}}));
-      nodes[id]={...node,block:{...node.block,appearance:{scope:appearance.scope,rules}}};
+      nodes[id]={...node,block:{...node.block,appearance:{scope:appearance.scope,rules,backgroundVideo:appearance.backgroundVideo}}};
     }
     return toBlocks({...doc,nodes});
   });

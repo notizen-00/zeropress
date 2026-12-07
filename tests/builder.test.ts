@@ -19,6 +19,16 @@ test('builder preserves classic content, stable moves and independent nested clo
   d.nodes[clone].children.push('copy');assert.throws(()=>parseBuilder(d));
 });
 
+test('background video survives serialization and rejects executable or unsupported URLs',()=>{
+  const block=newCoreBlock('core/container','video-section');
+  block.appearance={scope:'zp-custom-1111111111111111',rules:[],backgroundVideo:'https://example.test/campus.webm'};
+  assert.deepEqual(toBlocks(parseBuilder(JSON.parse(JSON.stringify(fromBlocks([block])))))[0].appearance,block.appearance);
+  for(const source of ['javascript:alert(1)','https://example.test/video.html','/api/private.mp4']){
+    block.appearance.backgroundVideo=source;
+    assert.equal(coreBlockSchema.safeParse(block).success,false);
+  }
+});
+
 test('background images survive copying with their own scope and must use upload filenames',()=>{
   const block=newCoreBlock('core/paragraph','intro');
   block.appearance={scope:'zp-custom-1111111111111111',rules:[{selector:'> :not(style)',declarations:{},backgroundMedia:'/uploads/paper.webp'}]};

@@ -31,7 +31,7 @@ export function configureFaculty(bundle: ThemeBundle) {
   bundle.config.settings.typography.fontFamily = { body: 'system-ui, sans-serif', heading: 'system-ui, sans-serif' };
   bundle.manifest.screenshot = 'assets/images/preview.webp';
   bundle.manifest.license = 'MIT (code). Faculty imagery and logos belong to their respective owners.';
-  bundle.assets = ['assets/images/kampus.webp', 'assets/images/identitas.png', bundle.manifest.screenshot];
+  bundle.assets = ['assets/images/kampus.webp', 'assets/images/gedung.webp', 'assets/images/identitas.png', bundle.manifest.screenshot];
   bundle.parts.header.blocks = [block('faculty-header', 'core/header', {}, [
     block('utility', 'core/row', {}, [
       block('identity', 'core/image', { src: 'asset:assets/images/identitas.png', alt: 'Fakultas Kedokteran Gigi Universitas Jember', width: 384, height: 70, priority: true }),
@@ -57,6 +57,21 @@ export function configureFaculty(bundle: ThemeBundle) {
       ]),
     ]),
     block('body', 'core/post-content'),
+    block('footer-part', 'core/template-part', { slug: 'footer' }),
+  ];
+  bundle.templates.page.blocks = [
+    block('header-part', 'core/template-part', { slug: 'header' }),
+    block('page-banner', 'core/group', {}, [
+      block('page-photo', 'core/image', { src: 'asset:assets/images/gedung.webp', alt: '', width: 1536, height: 864, priority: true }),
+      block('page-title', 'core/post-title'),
+      block('page-breadcrumb', 'core/row', {}, [
+        block('breadcrumb-home', 'core/button', { label: 'Home', href: '/' }),
+        block('breadcrumb-current', 'core/post-title', { level: 2 }),
+      ]),
+    ]),
+    block('page-article', 'core/container', { tag: 'main' }, [
+      block('body', 'core/post-content'),
+    ]),
     block('footer-part', 'core/template-part', { slug: 'footer' }),
   ];
 }

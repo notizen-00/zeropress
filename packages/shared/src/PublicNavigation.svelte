@@ -96,7 +96,9 @@
   .builder-menu :global(details > ul){background:var(--menu-panel);color:var(--menu-panel-text);border-radius:4px;border:1px solid currentColor}
   .builder-menu :global(details > ul a),.builder-menu :global(details > ul summary){color:var(--menu-panel-text)}
   .builder-menu :global(.mega){position:static}
-  .builder-menu :global(.mega > details[open] > ul){grid-template-columns:repeat(var(--menu-columns),minmax(0,1fr));width:min(900px,90vw);max-width:90vw;inset-inline-end:0;padding:20px}
+  :global(.zp-node:has(> .builder-menu .mega)){flex:1;min-width:0}
+  .builder-menu :global(.mega > details[open] > ul){grid-template-columns:repeat(var(--menu-columns),minmax(0,1fr));box-sizing:border-box;width:100%;min-width:0;max-width:100%;top:100%;inset-inline:0;padding:20px}
+  .builder-menu :global(.mega > details[open] > ul a){white-space:normal;overflow-wrap:anywhere}
   .builder-menu dialog{background:var(--menu-panel);color:var(--menu-panel-text)}
   .builder-menu dialog :global(.mega > details[open] > ul){grid-template-columns:1fr;width:100%;max-width:100%}
   @media(max-width:1023px){

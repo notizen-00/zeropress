@@ -3,6 +3,7 @@
   import type { CoreBlock, ThemeRenderContext } from './theme';
   import CoreBlocks from './CoreBlocks.svelte';
   import { renderBlockCss } from './markup';
+  import BackgroundVideo from './BackgroundVideo.svelte';
   let {
     blocks,
     datasets = [],
@@ -158,6 +159,7 @@
       <div class={'zp-node '+block.appearance.scope}>
         {@html `<style>${renderBlockCss(block.appearance)}</style>`}
         {@render classic()}
+        {#if block.appearance.backgroundVideo}<BackgroundVideo src={safe(block.appearance.backgroundVideo)}/>{/if}
       </div>
     {:else}{@render classic()}{/if}
     {/if}

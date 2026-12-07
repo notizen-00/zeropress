@@ -62,6 +62,21 @@
   .faculty :global([data-zp-block="intro"] p) { margin: 0; color: #61d6c5; font-size: clamp(1.05rem, 1.55vw, 1.5rem); font-weight: 700; }
   .faculty :global([data-zp-block="headline"] h1) { margin: 0 auto; max-width: 36ch; color: inherit; font-size: clamp(2rem, 3.6vw, 3.4rem); line-height: 1.03; font-weight: 800; letter-spacing: -.025em; text-wrap: balance; }
   .faculty :global([data-zp-block="description"] p) { margin: 0 auto; max-width: 80rem; font-size: clamp(1rem, 1.28vw, 1.25rem); line-height: 1.23; font-weight: 650; text-wrap: balance; }
+  .faculty :global(.zp-node:has(> .zp-node > .header):has(+ [data-zp-block="page-banner"])) { position: absolute; inset: 0 0 auto; z-index: 3; }
+  .faculty :global(.zp-node:has(+ [data-zp-block="page-banner"]) .header) { background: transparent; }
+  .faculty :global([data-zp-block="page-banner"] > .group) { position: relative; isolation: isolate; min-height: 28.5rem; padding: 17rem 1.25rem 6rem; background: #192d35; color: white; text-align: center; }
+  .faculty :global([data-zp-block="page-photo"]) { position: absolute; inset: 0; z-index: -1; }
+  .faculty :global([data-zp-block="page-photo"] figure) { height: 100%; margin: 0; }
+  .faculty :global([data-zp-block="page-photo"] img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; filter: brightness(.45); }
+  .faculty :global([data-zp-block="page-title"] h1) { margin: 0 0 1.5rem; color: inherit; font-size: clamp(1.6rem, 2vw, 2rem); line-height: 1.2; }
+  .faculty :global([data-zp-block="page-breadcrumb"] > .row) { justify-content: center; gap: .65rem; }
+  .faculty :global([data-zp-block="page-breadcrumb"] a), .faculty :global([data-zp-block="page-breadcrumb"] h2) { margin: 0; font-size: .75rem; font-weight: 700; text-transform: uppercase; }
+  .faculty :global([data-zp-block="page-breadcrumb"] a) { color: #65dfc5; text-decoration: none; }
+  .faculty :global([data-zp-block="breadcrumb-current"]) { display: flex; align-items: center; gap: .65rem; }
+  .faculty :global([data-zp-block="breadcrumb-current"]::before) { content: '›'; }
+  .faculty :global([data-zp-block="page-article"] > .container) { width: min(100% - 2.5rem, 81rem); padding-block: clamp(3rem, 5.25vw, 6.25rem); line-height: 1.65; }
+  .faculty :global([data-zp-block="page-article"] h2) { color: var(--zp-color-primary); font-size: 1.5rem; line-height: 1.35; }
+  .faculty :global([data-zp-block="page-article"] p), .faculty :global([data-zp-block="page-article"] li) { font-size: 1rem; }
   @media (max-width: 1023px) {
     .faculty :global(.header) { padding: 1rem; }
     .faculty :global(.header .builder-menu) { margin-top: 1rem; }

@@ -885,6 +885,7 @@ export const blockAppearanceSchema = z
   .object({
     scope: z.string().regex(/^zp-custom-[a-f0-9]{16}$/),
     advanced: advancedSchema.optional(),
+    backgroundVideo: themeUrlSchema.refine(value => !value || /\.(mp4|webm)(?:[?#]|$)/i.test(value), 'Use an MP4 or WebM video URL').optional(),
     rules: markupRulesSchema.element.extend({
       backgroundMedia: z.string().max(200).regex(/^\/uploads\/[\w-]+\.(?:webp|png|jpe?g|gif|avif|svg)$/i).optional(),
     }).array().max(200),

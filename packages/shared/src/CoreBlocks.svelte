@@ -13,6 +13,7 @@
   import BlockRenderer from './BlockRenderer.svelte';
   import CustomFieldValues from './CustomFieldValues.svelte';
   import PublicNavigation from './PublicNavigation.svelte';
+  import BackgroundVideo from './BackgroundVideo.svelte';
   import { queryContent, routePageSize } from './theme-routing';
   import { localizeBlockProps, themeText } from './theme';
   import { renderMarkup, renderBlockCss } from './markup';
@@ -605,6 +606,7 @@
                 </p>{/each}
             </div>{/if}
         {/if}
+        {#if block.appearance?.backgroundVideo}<BackgroundVideo src={url(block.appearance.backgroundVideo)}/>{/if}
       </div>
     {/each}{/if}
 {/snippet}
