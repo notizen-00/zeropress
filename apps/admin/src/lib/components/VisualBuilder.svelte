@@ -243,40 +243,42 @@
     }
     add(fromBlocks([block]));
   }
-  function layoutPreset(preset:string){
+  function createLayoutPreset(preset:string):BuilderDocument{
     const [kind,shapeText]=preset.split(':');
     const shape=shapeText?.split('-').map(Number) || [];
-    if(!shape.length || shape.some(n=>!Number.isInteger(n)||n<1||n>6))return;
+    if(!['flex-row','flex-column','grid-row','grid-column'].includes(kind)||!shape.length||shape.some(n=>!Number.isInteger(n)||n<1||n>6))throw new Error('Invalid built-in layout preset');
     const create=(type:CoreBlockType)=>newCoreBlock(type,crypto.randomUUID());
     const cell=()=>({...create('core/group'),children:[create('core/paragraph')]});
     let layout:CoreBlock;
     if(kind==='flex-column'||kind==='grid-column'){
       const columns=create('core/columns');
       columns.props.columns=shape.length;
-      columns.children=shape.map(rows=>({...create('core/group'),children:[
-        {...create('core/stack'),children:Array.from({length:rows},cell)},
-      ]}));
+      columns.children=shape.map(rows=>({...create('core/group'),children:[{...create('core/stack'),children:Array.from({length:rows},cell)}]}));
       layout=columns;
     }else{
       const stack=create('core/stack');
       stack.children=shape.map(count=>{
         if(kind==='grid-row'){
-          const grid=create('core/grid');
-          grid.props.columns=count;
-          grid.children=Array.from({length:count},cell);
-          return grid;
+          const grid=create('core/grid');grid.props.columns=count;grid.children=Array.from({length:count},cell);return grid;
         }
-        const row=create('core/row');
-        row.children=Array.from({length:count},cell);
-        return row;
+        const row=create('core/row');row.children=Array.from({length:count},cell);return row;
       });
       layout=stack;
     }
-    const section=create('core/container');
-    section.style={width:'wide'};
-    section.children=[layout];
-    add(fromBlocks([section]));
+    const section=create('core/container');section.style={width:'wide'};section.children=[layout];
+    return fromBlocks([section]);
   }
+  function layoutPreset(preset:string){try{add(createLayoutPreset(preset));}catch(e:any){error=e.message;}}
+  function downloadPreset(data:BuilderDocument,name:string,scope:'preset'|'page'='preset'){
+    try{
+      const validated=parseBuilder(data,!!themeSource);
+      const payload={format:'zeropress-layout',version:1,scope,name:name.slice(0,100),sourceTheme:theme||undefined,exportedAt:new Date().toISOString(),document:validated};
+      const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
+      const a=document.createElement('a');a.href=url;a.download=(name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'layout')+'.zplayout';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }catch(e:any){error=e.message;}
+  }
+  function exportBuiltinPreset(preset:string){const [kind,shape]=preset.split(':');downloadPreset(createLayoutPreset(preset),kind+' '+shape.replaceAll('-', ' by '));}
+  function exportLibraryPreset(item:{name:string;doc:BuilderDocument}){downloadPreset(item.doc,item.name);}
   function remove(){if(!node)return;stage('Remove module',next=>{const list=siblings(next,parent);list.splice(list.indexOf(selected),1);for(const id of Object.keys(copyBranch(next,selected).nodes))delete next.nodes[id];});}
   function duplicate(){if(node)add(copyBranch(doc,selected),'after');}
   function shift(delta:number){const list=siblings(doc,parent),index=list.indexOf(selected);if(index+delta<0||index+delta>=list.length)return;stage('Move module',next=>moveNode(next,selected,parent,index+(delta>0?2:-1)));}
@@ -310,8 +312,23 @@
   async function show(name:string){panel=panel===name?'':name;mobileInspector=false;search='';if(panel==='History'&&!themeSource)try{history=await api(route+'/revisions');}catch(e:any){error=e.message;}}
   function takeLayout(data:BuilderDocument,name:string,replace=false){stage(name,next=>{if(replace){next.nodes={};next.roots=[];}insertBranch(next,data,null,next.roots.length,!!themeSource);});}
   function keep(){if(!node)return;const name=prompt('Name this reusable layout',label(selected))?.trim();if(!name)return;try{const next=[{name:name.slice(0,100),doc:copyBranch(doc,selected)},...library].slice(0,20);localStorage.setItem(libKey,JSON.stringify(next));library=next;message='Saved to layout library';}catch{error='This browser could not save the layout.';}}
-  function exportLayout(){const url=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=(item?.slug||'page')+'.layout.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  async function importLayout(file?:File){if(!file)return;try{if(file.size>1000000)throw new Error('Layout exceeds 1 MB');takeLayout(parseBuilder(JSON.parse(await file.text()),!!themeSource),'Import layout');}catch(e:any){error=e.message;}}
+  function exportLayout(){downloadPreset(doc,item?.slug||title||'page','page');}
+  async function importLayout(file?:File){
+    if(!file)return;
+    try{
+      if(file.size>1000000)throw new Error('Layout exceeds 1 MB');
+      const raw=JSON.parse(await file.text());
+      const packaged=raw?.format==='zeropress-layout';
+      if(packaged&&raw.version!==1)throw new Error('Unsupported ZeroPress layout package version.');
+      const imported=parseBuilder(packaged?raw.document:raw,!!themeSource);
+      const name=String(packaged?raw.name||file.name.replace(/\\.(zplayout|json)$/i,''):file.name.replace(/\\.(zplayout|json)$/i,'')).slice(0,100);
+      const next=[{name,doc:imported},...library.filter(entry=>entry.name!==name)].slice(0,50);
+      localStorage.setItem(libKey,JSON.stringify(next));library=next;
+      add(imported);message='Preset imported and added to Layout Library';
+    }catch(e:any){error=e.message;}
+    finally{fileInputReset();}
+  }
+  function fileInputReset(){const input=document.getElementById('layout-preset-import') as HTMLInputElement|null;if(input)input.value='';}
   async function restore(r:number){try{const old=await api(route+'/revisions/'+r);stage('Restore revision',next=>{Object.assign(next,parseBuilder(old.document));});title=old.title;change();}catch(e:any){error=e.message;}}
   function keys(e:KeyboardEvent){
     if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){e.preventDefault();void save('save');return;}
@@ -387,10 +404,10 @@
 {:else}<p>No matching pages.</p>{/each}
 {:else if panel==='Layouts'}<h3>Section layout</h3><div class="layout-options">{#each [1,2,3,4] as n}<button onclick={()=>layoutPreset('flex-row:'+n)} aria-label={'Insert '+n+' column section'}><span class="diagram">{#each Array(n) as _}<i></i>{/each}</span>{n} col</button>{/each}</div>
 <h3>Reusable layouts</h3>{#if !library.length}<p>Save a module or section from its actions to reuse it in this browser.</p>{/if}
-{#each library as l}<button class="entry" onclick={()=>add(l.doc)}>{l.name}</button>{/each}
+{#each library as l}<div class="entry-row"><button class="entry" onclick={()=>add(l.doc)}>{l.name}</button><button aria-label={'Export '+l.name} title="Export preset" onclick={()=>exportLibraryPreset(l)}><Icon name="download" size={15}/></button></div>{/each}
 <label>Copy a page layout<select bind:value={cloneId}><option value="">Choose page</option>{#each pages.filter(p=>p.id!==contentId) as p}<option value={p.id}>{p.title}</option>{/each}</select></label>
 <button disabled={!cloneId} onclick={()=>{const p=pages.find(p=>p.id===cloneId);if(p)takeLayout(fromBlocks(p.blocks),'Copy page layout');}}>Insert page layout</button>
-<h3>Layout file</h3><button onclick={exportLayout}>Export JSON</button><label>Insert layout JSON<input type="file" accept=".json" onchange={e=>void importLayout(e.currentTarget.files?.[0])}/></label>
+<h3>Layout file</h3><button onclick={exportLayout}>Export current layout</button><label>Import preset or layout<input id="layout-preset-import" type="file" accept=".zplayout,.json,application/json" onchange={e=>void importLayout(e.currentTarget.files?.[0])}/></label>
 <a href="/ai">Open AI Studio</a>
 {:else}<h3>Session history</h3>{#if !past.length}<p>No edits in this session.</p>{/if}{#each past.toReversed() as s,i}<button class="entry" onclick={()=>{for(let step=0;step<=i;step++)travel();}}>Undo {s.label}</button>{/each}
 <h3>Saved revisions</h3>{#each history as h}<button class="entry" onclick={()=>restore(h.revision)}>Restore r{h.revision} · {h.action}</button>{/each}{/if}
@@ -487,6 +504,7 @@
   summary {cursor:pointer;font-weight:600;margin:10px 0}
   .builder .entry,.builder .layer-name {background:transparent;border:0;text-align:left;padding:8px 5px;display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow-wrap:anywhere}
   .builder .entry {width:100%;justify-content:space-between;border-bottom:1px solid var(--border);border-radius:0}
+  .entry-row{display:flex;align-items:center;border-bottom:1px solid var(--border)}.entry-row .entry{border:0}.entry-row>button:last-child{padding:7px;color:var(--muted)}
   .layer {display:flex;align-items:center;border-radius:3px}
   .layer.chosen {background:var(--surface-soft);box-shadow:inset 2px 0 var(--accent)}
   .layer>button:not(.layer-name) {border:0;background:transparent;padding:3px}
