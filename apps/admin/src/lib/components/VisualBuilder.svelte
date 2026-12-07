@@ -393,7 +393,7 @@
   <hr/>{@render icon('inspector','Toggle inspector',toggleInspector,false,inspect)}{@render icon('list','Wireframe',()=>wire=!wire,false,wire)}{@render icon('maximize','X-ray',()=>xray=!xray,wire,xray)}
   <hr/>{@render icon('settings','Open page settings',pageSettings)}<ThemeToggle/>
 </nav>
-{#if panel==='Modules'}<BuilderInsert {catalog} {library} oninsert={insert} onrow={layoutPreset} onreuse={doc=>add(doc)} onai={generateBlocks} onclose={()=>panel=''}/>
+{#if panel==='Modules'}<BuilderInsert {catalog} {library} oninsert={insert} onrow={layoutPreset} onreuse={doc=>add(doc)} onai={generateBlocks} onclose={()=>panel=''} onexportrow={exportBuiltinPreset} onimportpreset={importLayout}/>
 {:else if panel}<aside class="library"><div class="panel-head"><h2>{panel}</h2>{@render icon('close','Close panel',()=>panel='')}</div>
 {#if panel==='Layers'}
 <input aria-label="Search layers" placeholder="Find a layer" bind:value={search}/>{#if search}{#each Object.keys(doc.nodes).filter(id=>label(id).toLowerCase().includes(search.toLowerCase())) as id}<button class="entry" onclick={()=>pick(id)}>{label(id)}</button>{/each}{:else}{@render tree(doc.roots)}{/if}
