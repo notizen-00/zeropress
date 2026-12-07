@@ -65,9 +65,11 @@ Prefer authoring native blocks and calling fromBlocks() over manually constructi
 3. For BuilderDocument, validate with parseBuilder(); call toBlocks() when destination expects nested blocks.
 4. For native Core Block arrays, validate each block with its current schema and validateBlockTree().
 5. For a subtree, use copyBranch(); to insert into another document use insertBranch().
-6. Export BuilderDocument for Visual Builder state round-tripping; export native Core Block JSON for theme/content composition.
-7. Include a manifest stating format, schema version, source theme/version if known, intended destination and required assets. Do not invent asset URLs.
-8. Re-import into a clean document and validate before claiming round-trip compatibility.
+6. Visual Builder exports portable `.zplayout` packages with `format: zeropress-layout`, `version: 1`, `scope`, `name`, optional `sourceTheme`, `exportedAt`, and a validated `document` BuilderDocument.
+7. Import accepts `.zplayout` packages and legacy raw BuilderDocument JSON. Reject unsupported package versions and validate `document` with parseBuilder().
+8. Built-in Flex/Grid presets and saved Layout Library entries have individual export actions; imported presets are inserted into the current document and saved in the browser Layout Library.
+9. Keep page/document export distinct from reusable preset export. Do not describe localStorage Layout Library as server-synced or shared across devices.
+10. Re-import into a clean document and validate before claiming round-trip compatibility.
 
 ## Styling
 There are distinct styling layers:
