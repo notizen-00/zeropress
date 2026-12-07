@@ -184,7 +184,7 @@ export async function runGeneration(
                   : {}),
             },
             body: JSON.stringify(body),
-            signal: AbortSignal.timeout(90000),
+            signal: AbortSignal.timeout(180000),
             redirect: 'error',
           },
         );
@@ -194,7 +194,7 @@ export async function runGeneration(
             ? 'provider_timeout'
             : 'provider_unavailable',
           error instanceof Error && ['TimeoutError', 'AbortError'].includes(error.name)
-            ? 'AI provider exceeded the 90-second response limit. Check model load and provider availability.'
+            ? 'AI provider exceeded the 180-second response limit. Check model load and provider availability.'
             : 'Cannot reach AI provider. Check its endpoint and availability.',
         );
       }
