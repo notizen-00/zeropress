@@ -211,7 +211,7 @@
     ].join('\\n');
     const queued=await send('ai/generate',{prompt:brief});
     let generation:any;
-    for(let attempt=0;attempt<45;attempt++){
+    for(let attempt=0;attempt<100;attempt++){
       await new Promise(resolve=>setTimeout(resolve,2000));
       const list=await api<any[]>('ai/generations');
       generation=list.find(item=>item.id===queued.id);
@@ -219,7 +219,7 @@
       if(generation?.status==='failed')throw new Error(generation.error||'AI block generation failed.');
     }
     if(generation?.status!=='completed'||!Array.isArray(generation.result?.blocks))
-      throw new Error('AI generation timed out. Please try again.');
+      throw new Error('AI generation did not finish within 200 seconds. Check the provider status in AI Studio and try again.');
     const blocks=generation.result.blocks.filter((block:any)=>block&&typeof block.type==='string'&&Object.hasOwn(coreBlockRegistry,block.type));
     if(!blocks.length)throw new Error('AI did not return any supported ZeroPress Core Blocks.');
     if(blocks.length>30)throw new Error('Generated component exceeds the 30-block limit.');
