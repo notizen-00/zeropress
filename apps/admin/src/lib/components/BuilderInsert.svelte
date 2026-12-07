@@ -3,11 +3,12 @@
   import type {BuilderDocument} from '@zeropress/shared/builder';
   import Icon from './Icon.svelte';
 
-  let {catalog,library,oninsert,onrow,onreuse,onai,onclose}:{
+  let {catalog,library,oninsert,onrow,onreuse,onai,onclose,onexportrow,onimportpreset}:{
     catalog:[string,(typeof coreBlockRegistry)[CoreBlockType]][];
     library:{name:string;doc:BuilderDocument}[];
     oninsert:(type:CoreBlockType)=>void;onrow:(preset:string)=>void;
     onreuse:(doc:BuilderDocument)=>void;onai:(prompt:string)=>Promise<void>;onclose:()=>void;
+    onexportrow:(preset:string)=>void;onimportpreset:(file?:File)=>void;
   }=$props();
   let aiPrompt=$state(''),aiBusy=$state(false),aiError=$state('');
   async function generate(){
@@ -55,17 +56,25 @@
       <div class="grid">{#each results as [type,v]}<button onclick={()=>oninsert(type as CoreBlockType)}><Icon name={icons[type.slice(5)]||'file'} size={21}/>{v.title}</button>{/each}</div>
       {#if !results.length}<p>No matching modules.</p>{/if}
     {:else if tab==='New Row'}
+      <div class="preset-import">
+        <div><strong>Layout presets</strong><p>Insert a preset or export it as a portable .zplayout file.</p></div>
+        <label class="import-button"><Icon name="upload" size={15}/> Import preset<input type="file" accept=".zplayout,.json,application/json" onchange={e=>onimportpreset(e.currentTarget.files?.[0])}/></label>
+      </div>
       <div class="preset-list">
         {#each presetGroups as group}
           <section class="preset-group">
             <h3><span class:badge-grid={group.title==='Grid'}>{group.title}</span> {group.subtitle}</h3>
             <div class="preset-grid">
               {#each group.items as shape}
-                <button type="button" aria-label={'Insert '+group.title+' '+group.subtitle+' layout '+shape.join(' by ')} onclick={()=>onrow(presetKey(group.kind,shape))}>
-                  <span class="layout-preview" class:layout-grid={group.title==='Grid'}>
-                    {#each shape as count}<span class="preview-row">{#each Array(count) as _}<i></i>{/each}</span>{/each}
-                  </span>
-                </button>
+                {@const key=presetKey(group.kind,shape)}
+                <div class="preset-tile">
+                  <button class="insert-preset" type="button" aria-label={'Insert '+group.title+' '+group.subtitle+' layout '+shape.join(' by ')} onclick={()=>onrow(key)}>
+                    <span class="layout-preview" class:layout-grid={group.title==='Grid'}>
+                      {#each shape as count}<span class="preview-row">{#each Array(count) as _}<i></i>{/each}</span>{/each}
+                    </span>
+                  </button>
+                  <button class="export-preset" type="button" title="Export preset" aria-label={'Export '+group.title+' '+group.subtitle+' '+shape.join(' by ')} onclick={()=>onexportrow(key)}><Icon name="download" size={14}/></button>
+                </div>
               {/each}
             </div>
           </section>
@@ -104,14 +113,21 @@
   .preset-group h3>span{display:inline-block;padding:1px 4px;border:1px solid #4776d7;border-radius:3px;color:#4776d7;line-height:1.2}
   .preset-group h3>span.badge-grid{border-color:#d18b3d;color:#d18b3d}
   .preset-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px;width:100%}
-  .preset-grid>button{box-sizing:border-box;display:flex;align-items:stretch;justify-content:stretch;min-width:0;width:100%;height:52px;padding:4px;border:1px solid var(--border);border-radius:3px;background:var(--surface)}
-  .preset-grid>button:hover,.preset-grid>button:focus-visible{border-color:var(--accent);background:var(--surface-soft);outline:none}
+  .preset-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .preset-tile{display:flex;min-width:0;height:52px;border:1px solid var(--border);border-radius:3px;overflow:hidden;background:var(--surface)}
+  .preset-tile button{border-radius:0}.preset-tile .insert-preset{display:flex;flex:1;min-width:0;align-items:stretch;padding:4px}
+  .preset-tile .export-preset{display:grid;place-items:center;width:27px;flex:none;border-left:1px solid var(--border);color:var(--muted)}
+  .preset-tile:hover,.preset-tile:focus-within{border-color:var(--accent);background:var(--surface-soft)}
+  .preset-import{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;padding:10px;border:1px solid var(--border);border-radius:4px;background:var(--surface-soft)}
+  .preset-import strong{font-size:12px}.preset-import p{margin:2px 0 0;color:var(--muted);font-size:11px}
+  .import-button{position:relative;display:flex;align-items:center;gap:5px;flex:none;padding:7px 9px;border:1px solid var(--border);border-radius:4px;background:var(--surface);cursor:pointer;font-weight:600}
+  .import-button input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
   .layout-preview{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0;min-height:0;width:100%;height:100%;overflow:hidden}
   .preview-row{display:flex;flex:1;gap:3px;min-width:0;min-height:0}
   .preview-row i{display:block;flex:1;min-width:0;min-height:0;background:#d2d7e1;border-radius:1px}
   .layout-preview.layout-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:3px}
   .layout-preview.layout-grid .preview-row{display:contents}
   .layout-preview.layout-grid .preview-row i{min-width:0;min-height:0}
-  @media(max-width:680px){.preset-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.preset-grid>button{height:48px}}
-  @media(max-width:680px){dialog{inset:85px 12px auto;max-height:calc(100dvh - 100px)}.preset-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.preset-grid button{height:48px}}
+  @media(max-width:680px){.preset-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.preset-tile{height:48px}}
+  @media(max-width:680px){dialog{inset:85px 12px auto;max-height:calc(100dvh - 100px)}.preset-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.preset-tile{height:48px}}
 </style>
