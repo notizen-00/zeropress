@@ -321,7 +321,7 @@
       const packaged=raw?.format==='zeropress-layout';
       if(packaged&&raw.version!==1)throw new Error('Unsupported ZeroPress layout package version.');
       const imported=parseBuilder(packaged?raw.document:raw,!!themeSource);
-      const name=String(packaged?raw.name||file.name.replace(/\\.(zplayout|json)$/i,''):file.name.replace(/\\.(zplayout|json)$/i,'')).slice(0,100);
+      const name=String(packaged?raw.name||file.name.replace(/\.(zplayout|json)$/i,''):file.name.replace(/\.(zplayout|json)$/i,'')).slice(0,100);
       const next=[{name,doc:imported},...library.filter(entry=>entry.name!==name)].slice(0,50);
       localStorage.setItem(libKey,JSON.stringify(next));library=next;
       add(imported);message='Preset imported and added to Layout Library';
