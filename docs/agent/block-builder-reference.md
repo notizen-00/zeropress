@@ -119,6 +119,28 @@ builder-advanced.ts defines advancedSchema and advancedCss(root, advanced). Curr
 
 ## 5. Import/export procedure
 
+### Visual Builder `.zplayout` package
+
+The Visual Builder import/export UI uses a portable JSON envelope with the `.zplayout` extension:
+
+```json
+{
+  "format": "zeropress-layout",
+  "version": 1,
+  "scope": "preset",
+  "name": "Flex multi-row 2 by 2",
+  "sourceTheme": "optional-theme-id",
+  "exportedAt": "ISO-8601 timestamp",
+  "document": {
+    "schemaVersion": 1,
+    "roots": [],
+    "nodes": {}
+  }
+}
+```
+
+The `document` above is a structural placeholder; a real package must contain a valid BuilderDocument. `scope` is `preset` for reusable presets or `page` for a complete current editor layout. Export is available for built-in Flex/Grid presets and saved Layout Library entries. Import accepts this package format and legacy raw BuilderDocument JSON, validates it with `parseBuilder()`, inserts it into the current document, and saves it to the browser-local Layout Library. The Layout Library is currently stored in localStorage; it is not server-synced and is not shared across devices.
+
 ### Export
 1. Decide whether export is a selected module, complete editor layout or native Core Block tree.
 2. Selected module: copyBranch(doc, id).
