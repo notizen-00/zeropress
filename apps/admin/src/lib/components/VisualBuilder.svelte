@@ -171,7 +171,7 @@
       if(disposed)return;
       doc=parseBuilder(r.document);item=r.item;title=r.title;revision=r.revision;version=r.item.version;theme=t.id;datasets=d;pages=list.filter(p=>p.type==='page'&&p.status!=='trash');
       dirty=false;conflict=false;past=[];future=[];selected='';error='';message=r.classicChanged?'Classic editor revision loaded':'Saved';
-      try{recovery=JSON.parse(sessionStorage.getItem(cache)||'null');library=JSON.parse(localStorage.getItem(libKey)||'[]').slice(0,20);}catch{}
+      try{recovery=JSON.parse(sessionStorage.getItem(cache)||'null');library=JSON.parse(localStorage.getItem(libKey)||'[]').slice(0,50);}catch{}
     }catch(e:any){error=e.message;}
   }
   function openDocument(){
@@ -179,7 +179,7 @@
     if(!current){doc=fromBlocks([]);title=documentId||'Document';return;}
     doc=fromBlocks($state.snapshot(current.blocks));title=current.name;
     dirty=false;conflict=false;past=[];future=[];selected='';error='';message='Saved';
-    try{recovery=JSON.parse(sessionStorage.getItem(cache)||'null');library=JSON.parse(localStorage.getItem(libKey)||'[]').slice(0,20);}catch{}
+    try{recovery=JSON.parse(sessionStorage.getItem(cache)||'null');library=JSON.parse(localStorage.getItem(libKey)||'[]').slice(0,50);}catch{}
   }
   async function switchDocument(nextKind:typeof kind,nextId?:string){
     await save('autosave');
@@ -311,7 +311,7 @@
   }
   async function show(name:string){panel=panel===name?'':name;mobileInspector=false;search='';if(panel==='History'&&!themeSource)try{history=await api(route+'/revisions');}catch(e:any){error=e.message;}}
   function takeLayout(data:BuilderDocument,name:string,replace=false){stage(name,next=>{if(replace){next.nodes={};next.roots=[];}insertBranch(next,data,null,next.roots.length,!!themeSource);});}
-  function keep(){if(!node)return;const name=prompt('Name this reusable layout',label(selected))?.trim();if(!name)return;try{const next=[{name:name.slice(0,100),doc:copyBranch(doc,selected)},...library].slice(0,20);localStorage.setItem(libKey,JSON.stringify(next));library=next;message='Saved to layout library';}catch{error='This browser could not save the layout.';}}
+  function keep(){if(!node)return;const name=prompt('Name this reusable layout',label(selected))?.trim();if(!name)return;try{const next=[{name:name.slice(0,100),doc:copyBranch(doc,selected)},...library].slice(0,50);localStorage.setItem(libKey,JSON.stringify(next));library=next;message='Saved to layout library';}catch{error='This browser could not save the layout.';}}
   function exportLayout(){downloadPreset(doc,item?.slug||title||'page','page');}
   async function importLayout(file?:File){
     if(!file)return;
