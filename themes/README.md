@@ -28,6 +28,13 @@ Hero beranda dapat diubah dari templat Homepage di Site Editor. Foto hero dapat
 diganti melalui gambar latar di identitas tema. Navigasi Resources dan footer
 menggunakan menu situs. Foto bawaan berasal dari [Pexels](https://www.pexels.com/photo/5212345/).
 
+Tema [FKG UNEJ](local/fkg-unej/) menyediakan beranda dan header sebagai blok
+Visual Builder. Edit foto dan teks di **Homepage**, serta logo, menu, dan pilihan
+bahasa di **Header**. Foto kampus berasal dari [video profil fakultas](https://fkg.unej.ac.id/wp-content/uploads/2026/05/vid-profil.webm)
+dan [logo header](https://fkg.unej.ac.id/wp-content/uploads/2026/06/headerlogo.png)
+berasal dari situs FKG UNEJ. Menu awal menautkan halaman fakultas. Pilihan
+English membuka terjemahan situs fakultas melalui Google Translate.
+
 ## Tema paket
 
 Setiap tema memiliki sumber dan kontraknya sendiri: [Studio](studio/),

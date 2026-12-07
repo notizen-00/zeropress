@@ -2,6 +2,7 @@ import type { CoreBlock, ThemeBundle } from '../packages/theme-sdk/src/contracts
 import { builtinThemes as baseThemes } from '../packages/shared/src/builtin-themes';
 import { localThemes } from './local/catalog';
 import { configureStudyCenter } from './local/study-center/defaults';
+import { configureFaculty } from './local/fkg-unej/defaults';
 
 export const builtinThemes: ThemeBundle[] = [];
 const atlasBlock = (
@@ -25,6 +26,7 @@ for (const metadata of localThemes) {
   const bundle = structuredClone(baseTheme);
   bundle.manifest = { ...bundle.manifest, ...metadata };
   if (metadata.id === 'study-center') configureStudyCenter(bundle);
+  if (metadata.id === 'fkg-unej') configureFaculty(bundle);
   if (metadata.id === 'atlas') {
     const front = bundle.templates['front-page'].blocks;
     const main = front.find(block => block.id === 'intro')!;

@@ -1,4 +1,8 @@
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { localTheme } from '../../../themes/local/catalog';
+import { confinedPath } from './fs-path';
 import { crc32, inflateRawSync, deflateRawSync, constants } from 'node:zlib';
 import Ajv from 'ajv';
 import { validateThemeCss } from './theme-css';
@@ -419,5 +423,12 @@ export function themeFiles(bundle: ThemeBundle): ThemeFiles {
   for (const [name, locale] of Object.entries(bundle.locales || {}))
     json(`locales/${name}.json`, locale);
   if (bundle.css) files.set('assets/css/theme.css', Buffer.from(bundle.css));
+  const local = localTheme(bundle.manifest);
+  if (local) {
+    const root = resolve('themes/local', local.id);
+    for (const path of bundle.assets || []) {
+      files.set(path, readFileSync(confinedPath(root, themePathSchema.parse(path))));
+    }
+  }
   return files;
 }

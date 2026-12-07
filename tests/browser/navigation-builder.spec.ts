@@ -32,6 +32,10 @@ test('navigation builder creates a mega menu, styles links and preserves brand s
   await frame.locator('summary').filter({hasText:'Explore'}).click();
   await expect(frame.getByRole('link',{name:'Code',exact:true})).toBeVisible();
   expect(await frame.locator('.mega > details > ul').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(3);
+  const menuBounds = await frame.locator('.mega > details > ul').boundingBox();
+  const navigationBounds = await frame.locator('.builder-menu').boundingBox();
+  expect(menuBounds!.y).toBeCloseTo(navigationBounds!.y + navigationBounds!.height, 0);
+  expect(menuBounds!.x + menuBounds!.width).toBeCloseTo(navigationBounds!.x + navigationBounds!.width, 0);
   await page.screenshot({path:test.info().outputPath('mega-menu.png')});
   await page.getByRole('button',{name:'Exit preview'}).click();
   await page.getByRole('button',{name:'mobile viewport'}).click();

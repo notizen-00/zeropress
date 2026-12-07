@@ -44,6 +44,8 @@
   .atlas :global(nav a:hover),.atlas :global(nav summary:hover) {color:var(--zp-color-primary)}
   .atlas :global(nav ul ul) {position:absolute;z-index:10;top:100%;left:0;min-width:190px;display:grid;gap:.15rem;padding:.6rem;background:var(--zp-color-background);border:1px solid var(--zp-color-border);border-radius:10px;box-shadow:0 12px 32px #15223818}
   .atlas :global(nav ul ul a) {padding:.65rem .75rem;white-space:nowrap}
+  .atlas :global(.builder-menu nav li.mega) {position:static}
+  .atlas :global(.builder-menu nav li.mega > details > ul) {left:auto}
   .atlas :global(.atlas-cover) {background:linear-gradient(90deg,#121c29ed,#121c2988),var(--atlas-photo) center/cover;color:white;padding:clamp(3rem,8vw,7rem) max(5vw,1rem)}
   .atlas :global(.atlas-cover a),.atlas :global(.atlas-cover h1) {color:inherit}
   .atlas :global(h1) {font:600 clamp(2.25rem,5vw,4.75rem)/1.1 Georgia,serif;margin:.25em 0}
