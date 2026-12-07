@@ -3,7 +3,7 @@
   import type {BuilderDocument} from '@zeropress/shared/builder';
   import Icon from './Icon.svelte';
 
-  let {catalog,library,oninsert,onrow,onreuse,onclose}:{
+  let {catalog,library,oninsert,onrow,onreuse,onai,onclose}:{
     catalog:[string,(typeof coreBlockRegistry)[CoreBlockType]][];
     library:{name:string;doc:BuilderDocument}[];
     oninsert:(type:CoreBlockType)=>void;onrow:(preset:string)=>void;
